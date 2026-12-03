@@ -1,0 +1,15 @@
+features,kind,h,shuffled_minus_purged,embargoed_minus_wf
+all 11,ret,1,0.0351,0.0035
+all 11,ret,5,0.1383,-0.0009
+all 11,ret,21,0.27,-0.0073
+all 11,ret,63,0.325,-0.0272
+all 11,vol,5,0.0641,0.0158
+all 11,vol,21,0.0663,0.0145
+all 11,vol,63,0.0945,0.0154
+fast 6,ret,1,0.0213,0.004
+fast 6,ret,5,0.0612,-0.0024
+fast 6,ret,21,0.1077,-0.0044
+fast 6,ret,63,0.134,-0.0296
+fast 6,vol,5,0.0479,0.014
+fast 6,vol,21,0.0426,0.0138
+fast 6,vol,63,0.0641,0.0103

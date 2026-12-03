@@ -1,0 +1,6 @@
+             cpcv_pooled  cpcv_per_block
+kind family                             
+ret  rf            0.032           0.033
+     ridge        -0.013          -0.006
+vol  rf            0.763           0.743
+     ridge         0.759           0.740

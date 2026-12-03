@@ -1,0 +1,6 @@
+id,hypothesis,mean,lo,hi,n_origins,n_positive,p,p_signflip,p_holm
+H1,Row-shuffled k-fold overstates return-forecast IC vs purged k-fold (h>=5),0.24445,0.20024,0.28865,6,6,2e-05,0.01562,6e-05
+H2,"In a panel, row shuffling leaks across currencies even with 1-day labels",0.03392,0.02221,0.04563,6,6,0.00034,0.01562,0.00103
+H3,"Once folds are contiguous, purging changes IC by less than 0.01 (equivalence; all tasks except ret h=63)",0.00062,-0.0001,0.00134,6,6,0.0,,0.0
+H4,"For the persistent target (vol), purged+embargoed k-fold scores above walk-forward",0.01521,0.00787,0.02255,6,6,0.00156,0.01562,0.00312
+H5,Selecting models with row-shuffled CV costs more holdout IC (regret) than walk-forward,0.04096,0.01833,0.06359,6,6,0.00278,0.01562,0.00312

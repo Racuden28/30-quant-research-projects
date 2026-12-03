@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep Hedging Outside the Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How much of a deep hedger&#x27;s edge survives on 76 years of real S&amp;P 500 options, and what has it learned?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  /* Layout: single reading column (~68ch) with full-bleed figures; landing = tiered index of 30 rows */
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#12151a; --fg2:#4a5160; --muted:#7a8291; --rule:#dde1e7;
+  --accent:#1c5cab; --accent-soft:#e3edf9; --figure:#fcfcfb; --code:#eef1f5;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1216; --surface:#161a20; --fg:#e6e8ec; --fg2:#b4bac5; --muted:#8a92a0; --rule:#2a303a;
+  --accent:#6da7ec; --accent-soft:#16263b; --figure:#fcfcfb; --code:#1c2129; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --surface:#161a20; --fg:#e6e8ec; --fg2:#b4bac5; --muted:#8a92a0; --rule:#2a303a;
+  --accent:#6da7ec; --accent-soft:#16263b; --figure:#fcfcfb; --code:#1c2129; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:46rem;margin:0 auto;padding-block:2.5rem 4rem}
+.wide{max-width:64rem}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .6rem;font-weight:700}
+h2{font-size:1.55rem;margin:2.8rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-weight:700}
+h3{font-size:1.15rem;margin:2rem 0 .5rem;font-weight:600}
+p,li{color:var(--fg)}
+.eyebrow{font:500 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.15rem;color:var(--fg2)}
+nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  font:500 .8rem var(--mono);color:var(--muted);padding-bottom:1rem;border-bottom:1px solid var(--rule)}
+nav.top a{text-decoration:none}
+img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
+  border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.table-scroll{overflow-x:auto;margin:1.2rem 0}
+table{border-collapse:collapse;font-size:.86rem;min-width:100%}
+th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--fg2);background:var(--surface)}
+td{font-variant-numeric:tabular-nums}
+code{font:.85em var(--mono);background:var(--code);padding:.1em .35em;border-radius:3px}
+pre{background:var(--code);padding:1rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.5}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:3px solid var(--accent);color:var(--fg2)}
+hr{border:0;border-top:1px solid var(--rule);margin:2rem 0}
+hr + h2{border-top:0;padding-top:0;margin-top:1rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+/* landing */
+.hero{padding-block:2rem 1rem}
+.tier{margin-top:2.5rem}
+.tier h2{border:0;padding:0;margin:0 0 .8rem;font-size:1rem;font-family:var(--mono);font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rows{display:grid;gap:0;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:1rem;align-items:baseline;
+  padding:.85rem 0;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
+.row .n{font:600 1rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.row .t{font-weight:600;min-width:0}
+.row .q{display:block;font-weight:400;color:var(--fg2);font-size:.92rem;margin-top:.2rem}
+.row .s{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+a.row:hover .t{color:var(--accent)}
+a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;border-radius:3px}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem 2rem;margin-top:1rem}
+.principles div{font-size:.92rem;color:var(--fg2)}
+.principles b{display:block;color:var(--fg);font-family:var(--display);font-size:1rem}
+@media (max-width:480px){.row{grid-template-columns:2.4rem minmax(0,1fr)}.row .s{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 30 / 30</span></nav>
+<p class="eyebrow" style="margin-top:2rem">Working paper · Project 30</p>
+<h1>Deep Hedging Outside the Simulator</h1>
+<p><strong>A neural hedger trained in three worlds and tested on 76 years of real S&amp;P 500 options: what it learns, what survives, and where it breaks</strong></p>
+<p><em>Project 30 of <a href="../">30 Quant Research Projects</a> · Working paper, November 2026</em></p>
+<p><img alt="Sim-to-real" loading="lazy" src="figures/fig1_sim_to_real.png" /></p>
+<hr />
+<h2>Abstract</h2>
+<p>Deep hedging (Buehler, Gonon, Teichmann and Wood 2019) replaces the Black–Scholes delta with a neural
+network that chooses the hedge position by minimising a risk measure of the final P&amp;L, back-propagated
+through a simulated market. The papers that introduced it show large gains over classical rules, but
+almost always inside the same simulator the network was trained in. A desk does not hedge simulated
+paths. This paper asks how much of the edge survives on real prices, and what the network has actually
+learned.</p>
+<p>I sell a one-month at-the-money call on every trading day of the S&amp;P 500 from 1950 to 2026 (19,321
+options) at the EWMA volatility known that day, and hedge it daily with proportional costs of 0, 5 and
+20 bps. The setup is the same as in <a href="../16-delta-hedging-floor/">project 16</a>, whose engine this one
+reproduces exactly. In a walk-forward over eight decades, each network is trained only on data before
+its test decade, in one of three worlds: a textbook GBM world, a GJR-GARCH-t world fitted by maximum
+likelihood, and the real past itself. The same objective, the CVaR95 of the hedging loss, is used to
+tune six classical rules: Black–Scholes delta at a fixed or a floating volatility, Leland (1985), calendar,
+band and Whalley–Wilmott (1997).</p>
+<p><strong>Main findings</strong></p>
+<ol>
+<li><strong>In its own world, the deep hedger always wins.</strong> It beats the best classical rule tuned in the same
+   world in all 8 decades, at every cost, in both simulated worlds. It cuts CVaR95 by 5.6–7.7% (0.8–2.0
+   vol points).</li>
+<li><strong>On real options most of that edge disappears.</strong> Against the same rules, the real-data gain is
+   −1% to +5%. Against the strongest classical benchmark there is, the best rule picked <em>in hindsight</em>
+   on the test options themselves (it turns out to be Leland's 1985 formula), no deep hedger is
+   significantly better after Holm correction, at any cost, from any world. The best point estimate
+   is −0.39 vol points (−3%, CI −0.68 to −0.08, Holm p = 0.11), and the GARCH-trained network's point
+   estimates are worse than Leland's at 5 and 20 bps.</li>
+<li><strong>Depth buys nothing on real data.</strong> No network is significantly better than a linear policy
+   trained in the same way. In the GARCH world the network is significantly <em>worse</em> than its linear
+   twin at 5 and 20 bps (+0.63 and +0.82 vol points of CVaR, Holm p = 0.03). The best real-data
+   policy in the study is the linear one trained on history: 13.34 at 5 bps and 16.45 at 20 bps,
+   against 13.76 and 17.00 for Leland.</li>
+<li><strong>What the network learns is a lean, not a better delta.</strong> It holds 0.04–0.06 less stock than
+   Black–Scholes on average, the same sign and size as the leverage-effect correction of the
+   minimum-variance delta in project 16, rediscovered from prices alone (with a different shape: less
+   stock in the money, more far out of the money). A five-parameter linear lean, traded daily, matches the history-trained
+   network's real-data CVaR to within 0.01–0.18 vol points (Section 6), although it copies only about
+   two thirds of its daily trades. The lean is a bet on crashes: options
+   sold in Sep–Dec 2008 and Feb–Apr 2020 earned about 9 vol points more each than with the daily delta,
+   while the CVaR was 2–3 vol points worse than Leland's in the 1960s, 1970s and 1980s. The lean never lowers
+   the spread. At zero cost every learned policy has a <em>higher</em> standard deviation than the daily delta
+   (+2% to +9%), so none of them gets under the floor measured in project 16.</li>
+<li><strong>Trained on the real past, it breaks out of distribution.</strong> Applied with no retraining to crude
+   oil options sold in March 2020, at a quoted volatility of 121% (the S&amp;P's highest ever is 96%),
+   the history-trained network held up to 537 units of the underlying per option. Its CVaR on USO is
+   504 vol points, against 29 for the daily delta. The networks trained in simulated worlds saw the
+   same range of quotes but far more varied paths; they stay within 0.34 of delta on every ETF and decade
+   and transfer without incident.
+   Clipping the position to [0, 1] cuts the damage on USO from 504 to 49 vol points but does not
+   remove it.</li>
+<li><strong>Tuning classical rules on the past is not safe either.</strong> The classical rule picked on the real
+   training windows of each decade (a floating-vol delta or a Whalley–Wilmott band before 2000) does worse out of sample than the untuned daily delta
+   (15.16 against 13.92 at 5 bps). Comparing a network against that benchmark would show a "significant"
+   11% gain (Holm p = 0.0045 for the GBM network, 0.09 for the history one) that is really the benchmark's
+   selection error.</li>
+</ol>
+<p>The verdict for a practitioner is narrow. On the S&amp;P 500, with one hedge instrument, deep hedging is a
+data-hungry way to arrive at Leland's cost-adjusted delta plus a linear lean below it, and it needs guardrails
+outside its training range.</p>
+<hr />
+<h2>1. Motivation and question</h2>
+<p><a href="../16-delta-hedging-floor/">Project 16</a> showed that about 80% of the risk of a daily delta hedge on the
+S&amp;P 500 is a floor that rebalancing cannot remove: the volatility the option was sold at was not the one
+the month delivered, plus jumps. Two levers remained: which delta to use (a minimum-variance delta cut
+terminal variance by 23%) and how to trade around costs (a band beat calendar rules). Deep hedging
+promises to pull both levers at once, optimally, without a model: give a network the state, a cost and a
+risk measure, and let it find the policy.</p>
+<p>The evidence for that promise is almost entirely simulated. Buehler et al. (2019) train and test in Heston
+and Black–Scholes worlds. Later work adds GANs or market generators to make the simulator more realistic,
+but the test set is still drawn from the generator. A hedger that has learned the quirks of its simulator
+will look excellent on more paths from that simulator. That is the same failure as in-sample
+overfitting, one level up. Robotics calls it the <strong>sim-to-real gap</strong>.</p>
+<p><strong>Question.</strong> How much of deep hedging's advantage over the best classical rules survives on real price
+paths, out of sample, with costs? And what does the network learn that a classical rule does not
+already do?</p>
+<h3>Hypotheses (written down before the real-data evaluation)</h3>
+<ul>
+<li><strong>H1</strong> In its own training world, the deep hedger beats the best classical rule tuned in that world.</li>
+<li><strong>H2</strong> On real S&amp;P 500 options the gain is smaller than in the training world, for every world.</li>
+<li><strong>H3</strong> At zero cost, no hedging policy in the underlying gets below project 16's floor: the deep
+  hedger cannot materially lower the standard deviation of the daily-delta P&amp;L.</li>
+<li><strong>H4</strong> The network's decisions can be copied by a simple rule (a no-trade band around a shifted delta)
+  that loses little when it hedges on its own.</li>
+<li><strong>H5</strong> Policies trained on the S&amp;P 500 hedge other asset classes no worse than classical rules.</li>
+</ul>
+<hr />
+<h2>2. Design</h2>
+<h3>2.1 The book and the engine</h3>
+<p>Same contract as project 16. The desk sells one 21-trading-day at-the-money European call at the EWMA
+volatility (λ = 0.94) known at the close of the sale day and holds <code>pos</code> units of the underlying. Rates
+and dividends are set to zero, so the hedge instrument is the forward. Every day at the close the policy
+chooses a new position. Costs are κ bps of notional per unit traded, including the set-up and unwind trades. P&amp;L is
+divided by the option's vega at inception and multiplied by 100, so it is in <strong>vol points</strong>.</p>
+<p><code>src/hedger.py</code> is a torch re-implementation of project 16's engine. A test checks that it gives the same
+P&amp;L to 1e-8 for daily, calendar and band rules, with and without costs (<code>tests/test_hedger.py</code>). The
+same loop serves every policy, classical or learned, so the gradient of the final P&amp;L can flow back
+through all 21 decisions.</p>
+<h3>2.2 Policies</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>What it does</th>
+<th>Tuned?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BS daily</td>
+<td>Black–Scholes delta at the sold-at vol, every day</td>
+<td>no</td>
+</tr>
+<tr>
+<td>BS floating</td>
+<td>BS delta at today's EWMA vol</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>BS delta every 5 days</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Leland (1985)</td>
+<td>BS delta at σ√(1 + √(2/π)·2κ/(σ√Δt))</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Calendar</td>
+<td>BS delta every h ∈ {1,2,3,5,7,10} days</td>
+<td>h</td>
+</tr>
+<tr>
+<td>Band</td>
+<td>Back to delta when |delta − pos| &gt; b, b ∈ [0, 0.3]</td>
+<td>b</td>
+</tr>
+<tr>
+<td>Whalley–Wilmott</td>
+<td>No-trade band of half-width (1.5·κSΓ²/γ)^⅓, trade to the edge</td>
+<td>γ (19 values, 10⁻³–10³)</td>
+</tr>
+<tr>
+<td><strong>Linear</strong></td>
+<td>pos = BS delta + w·x</td>
+<td>learned</td>
+</tr>
+<tr>
+<td><strong>Deep</strong></td>
+<td>pos = BS delta + MLP(x), 2 × 64 SiLU, ensemble of 3 seeds</td>
+<td>learned</td>
+</tr>
+</tbody>
+</table></div>
+<p>The learned policies see eight inputs x, all known at today's close: standardised moneyness, share of
+life left, the sold-at vol, log(today's EWMA / sold-at vol), the distance of the current position from
+delta, delta itself, the cost level, and the expected one-day move of delta (Γ·S·σ√Δt). The output
+layer starts at zero, so every learned policy starts as the daily BS delta. The cost is an input, so one
+network covers all costs. It is trained on κ ∈ {0, 1, 2, 5, 10, 20, 40} bps simultaneously.</p>
+<p><strong>Objective.</strong> Mean over the seven cost levels of the CVaR95 of the loss (−P&amp;L), each level with its own
+tail. Adam, learning rate 2·10⁻³ with cosine decay, 1,000 steps, batches of 512 paths per cost level,
+gradient clipping at 5. The weights kept are those with the best validation objective (checked every
+100 steps). Every classical rule is tuned on the same objective, on the same training data, at each
+evaluation cost.</p>
+<h3>2.3 Training worlds</h3>
+<p>Each is built <strong>only from S&amp;P 500 data before January 1 of the test decade</strong> (<code>src/worlds.py</code>).</p>
+<ul>
+<li><strong>GBM.</strong> Each path has a constant volatility drawn from the past EWMA distribution, and the option
+  is sold at exactly that volatility. It is the textbook world, where BS delta is optimal at zero cost.</li>
+<li><strong>GJR-GARCH(1,1)-t,</strong> fitted by maximum likelihood to the demeaned past returns (<code>results/garch_fits.csv</code>:
+  α ≈ 0.03–0.04, γ ≈ 0.08–0.10, β ≈ 0.91–0.92, ν rising from 4.5 to 6.2 across folds). Paths start from
+  the fitted conditional variance and the EWMA of a randomly drawn past day. This is the model that
+  forecasts best in <a href="../01-monte-carlo-calibration/">project 01</a> and reproduces the hedging floor in
+  project 16. 200,000 training paths, 20,000 validation paths and 50,000 test paths per fold.</li>
+<li><strong>History.</strong> Every overlapping 21-day window of real returns before the fold (5,400 to 23,000),
+  with the sample mean return removed so the network cannot learn to harvest the equity premium. The
+  last 15% of windows, after a gap of 21 windows, validate (time-ordered, no shared days).</li>
+</ul>
+<h3>2.4 Walk-forward and evaluation</h3>
+<p>Eight folds, test decades 1950s, 1960s, …, 2010s and 2020–2026. For fold f, training uses rows dated
+before Jan 1 of year f, and testing uses every real option sold in [f, f+10). A test checks that no
+training window touches the test decade (<code>test_no_look_ahead</code>). 3 worlds × 8 folds × (linear + 3 seeds
++ ablations) = 136 trainings.</p>
+<p>Each policy is scored on (a) fresh paths of its own world ("in-world"), (b) real S&amp;P 500 options and
+(c) real options on seven ETFs from <a href="../01-monte-carlo-calibration/">project 01</a> (SPY, EEM, HYG, USO,
+TLT, GLD, URA, total-return prices, sale dates 2006–2026, same folds). Inference uses the S&amp;P-trained
+networks with no retraining.</p>
+<p><strong>Statistics.</strong> The headline metric is CVaR95 of the loss in vol points (lower is better). Differences
+between policies are paired, on the same options, with moving-block bootstrap CIs (126-day blocks,
+2,000 resamples), as in project 16. p-values are two-sided from the recentred bootstrap distribution. Holm
+corrections are applied within each family of comparisons (<code>results/tests_spx.csv</code>, column <code>p_holm</code>).</p>
+<h3>2.5 Data</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Period</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S&amp;P 500 price index (^GSPC)</td>
+<td>1928-01 to 2026-11-17</td>
+<td>Yahoo, same file as projects 03 and 16</td>
+</tr>
+<tr>
+<td>SPY, EEM, HYG, USO, TLT, GLD, URA total-return log returns</td>
+<td>2006-04 to 2026-11-20</td>
+<td>Yahoo, same file as projects 01 and 16</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reusing the universe is deliberate. These are the same options whose hedging floor project 16 measured.
+The 1928–1949 data is used only for training (the first test decade is the 1950s), so the 1929 crash
+is in every training set and in no test set.</p>
+<hr />
+<h2>3. Result 1: the sim-to-real gap (H1, H2)</h2>
+<p>Gain of the deep hedger over the best classical rule tuned in the same world, CVaR95 of the loss
+(<code>results/sim_to_real_gap.csv</code>):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>World</th>
+<th>Cost</th>
+<th>In-world gain</th>
+<th>Decades won (of 8)</th>
+<th>Real S&amp;P gain (95% CI, vol points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GBM</td>
+<td>0</td>
+<td>7.7%</td>
+<td>8</td>
+<td>3.2% (0.10 to 0.71)</td>
+</tr>
+<tr>
+<td>GBM</td>
+<td>5 bps</td>
+<td>7.3%</td>
+<td>8</td>
+<td>1.9% (−0.11 to 0.60)</td>
+</tr>
+<tr>
+<td>GBM</td>
+<td>20 bps</td>
+<td>6.6%</td>
+<td>8</td>
+<td>−0.7% (−0.54 to 0.27)</td>
+</tr>
+<tr>
+<td>GJR-t</td>
+<td>0</td>
+<td>5.6%</td>
+<td>8</td>
+<td>4.6% (−0.15 to 1.38)</td>
+</tr>
+<tr>
+<td>GJR-t</td>
+<td>5 bps</td>
+<td>6.2%</td>
+<td>8</td>
+<td>0.9% (−0.67 to 0.90)</td>
+</tr>
+<tr>
+<td>GJR-t</td>
+<td>20 bps</td>
+<td>6.7%</td>
+<td>8</td>
+<td>0.2% (−1.30 to 1.32)</td>
+</tr>
+<tr>
+<td>History</td>
+<td>0</td>
+<td>11.3%</td>
+<td>6</td>
+<td>3.1% (−0.71 to 1.79)</td>
+</tr>
+<tr>
+<td>History</td>
+<td>5 bps</td>
+<td>21.1%</td>
+<td>8</td>
+<td>11.1% (0.40 to 2.98)</td>
+</tr>
+<tr>
+<td>History</td>
+<td>20 bps</td>
+<td>15.4%</td>
+<td>7</td>
+<td>8.9% (0.33 to 2.99)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>H1 holds</strong> in both simulated worlds without exception (8 of 8 decades at every cost). <strong>H2 holds</strong>
+for all nine cells. In the simulated worlds the real-data gain is a fifth to a half of the in-world gain at zero cost, and
+close to zero at 20 bps. The "history" world looks better, but its benchmark is the classical rule
+tuned on the real past, and that benchmark is itself poor out of sample (Result 2).</p>
+<p>The fair question is therefore not "does the network beat a rule tuned the way it was trained" but "does
+it beat the best classical rule there is". Section 4 answers it.</p>
+<hr />
+<h2>4. Result 2: against the best classical rule, nothing is significant</h2>
+<p>The hardest benchmark I can build is the classical rule with the lowest CVaR <strong>on the real test options
+themselves</strong>, chosen from the whole grid (34 rules) after seeing the results. It uses look-ahead on
+purpose, so it is an upper bound on what classical tuning could do. It picks a 0.02 band at zero cost
+and Leland's formula at 5 and 20 bps (<code>results/hindsight_grid.csv</code>).</p>
+<p>All real S&amp;P 500 options sold 1950–2026, 19,321 per cost (<code>results/real_summary_spx.csv</code>):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>CVaR95, 0</th>
+<th>CVaR95, 5 bps</th>
+<th>CVaR95, 20 bps</th>
+<th>Std, 5 bps</th>
+<th>Mean, 5 bps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BS daily</td>
+<td>12.66</td>
+<td>13.92</td>
+<td>17.84</td>
+<td>5.77</td>
+<td>−0.77</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>19.36</td>
+<td>20.24</td>
+<td>22.95</td>
+<td>7.93</td>
+<td>−1.18</td>
+</tr>
+<tr>
+<td><strong>Leland (best in hindsight at 5/20 bps)</strong></td>
+<td>12.66</td>
+<td><strong>13.76</strong></td>
+<td><strong>17.00</strong></td>
+<td>5.77</td>
+<td>−0.78</td>
+</tr>
+<tr>
+<td>Best classical, tuned on the real past</td>
+<td>12.72</td>
+<td>15.16</td>
+<td>18.26</td>
+<td>6.25</td>
+<td>−1.21</td>
+</tr>
+<tr>
+<td>Deep, GBM world</td>
+<td><strong>12.25</strong></td>
+<td>13.50</td>
+<td>17.11</td>
+<td>6.10</td>
+<td>−0.82</td>
+</tr>
+<tr>
+<td>Deep, GJR-t world</td>
+<td>12.78</td>
+<td>14.38</td>
+<td>17.50</td>
+<td>6.56</td>
+<td>−1.13</td>
+</tr>
+<tr>
+<td>Deep, history</td>
+<td>12.33</td>
+<td>13.48</td>
+<td>16.64</td>
+<td>6.13</td>
+<td>−1.15</td>
+</tr>
+<tr>
+<td>Linear, history</td>
+<td>12.38</td>
+<td><strong>13.34</strong></td>
+<td><strong>16.45</strong></td>
+<td>6.00</td>
+<td>−1.12</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paired differences against the hindsight-best rule, vol points of CVaR (<code>results/tests_spx.csv</code>, family
+<code>vs_hindsight</code>, Holm over 9):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Deep hedger trained in</th>
+<th>0</th>
+<th>5 bps</th>
+<th>20 bps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GBM</td>
+<td>−0.39 (−0.68 to −0.08), Holm p 0.11</td>
+<td>−0.26 (−0.60 to 0.11), 1.00</td>
+<td>+0.12 (−0.27 to 0.53), 1.00</td>
+</tr>
+<tr>
+<td>GJR-t</td>
+<td>+0.14 (−0.57 to 0.92), 1.00</td>
+<td>+0.62 (−0.21 to 1.61), 1.00</td>
+<td>+0.51 (−0.39 to 1.47), 1.00</td>
+</tr>
+<tr>
+<td>History</td>
+<td>−0.31 (−1.78 to 0.98), 1.00</td>
+<td>−0.28 (−1.67 to 1.20), 1.00</td>
+<td>−0.36 (−1.78 to 1.07), 1.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>None survives Holm. The only unadjusted p below 0.05 is the GBM network at zero cost (p = 0.013). It is
+the cell where a GBM-trained network should be identical to the BS delta, and its gain comes from a small
+lean below delta (Section 6). The linear policy trained on history has the lowest point estimates
+at 5 and 20 bps (−0.41 and −0.55, unadjusted p 0.25 and 0.09).</p>
+<p><strong>Tuning on the past backfires.</strong> The classical rule that wins on the training windows of each decade
+loses out of sample. At 5 bps it is 1.2 vol points worse than the untuned daily delta: in the 1960s–80s
+folds it picked floating-vol deltas or wide Whalley–Wilmott bands. Against <em>that</em> benchmark, the
+GBM network looks 11% better with Holm p = 0.0045 (<code>family = primary</code>). Anyone comparing a deep hedger to
+"classical rules calibrated on the same data" can report a significant win that is only the benchmark's
+own selection error.</p>
+<p><strong>Depth.</strong> The linear policy matches the network in every world (<code>family = depth</code>, no difference
+significant except in the GJR world at 5 and 20 bps, where the network is worse by 0.63 and 0.82 vol
+points, Holm p 0.032 and 0.027). The extra capacity fits the GARCH simulator's quirks and those do not
+carry over to real prices.</p>
+<p><strong>Seeds.</strong> CVaR on real data varies by 0.04–0.19 vol points across three seeds in the simulated worlds,
+and by 0.41–0.51 in the history world, where training data is scarce (<code>results/seeds.csv</code>). The
+ensembles are within 0.03 of their best member.</p>
+<hr />
+<h2>5. Result 3: decade by decade, and in the crashes</h2>
+<p><img alt="By decade" loading="lazy" src="figures/fig2_by_decade.png" /></p>
+<p>Against Leland at 5 bps (<code>results/by_decade_spx.csv</code>), the history-trained network is better by 3.2 vol
+points in the 2000s, 1.8 in the 2020s and 1.9 in the 1950s, and worse by 2.1 in the 1960s, 3.1 in the 1970s
+and 2.6 in the 1980s. The pooled difference is small because two opposite bets cancel. The GBM network
+is the most stable, within ±1.6 of Leland in every decade.</p>
+<p><img alt="Stress windows" loading="lazy" src="figures/fig6_stress_windows.png" /></p>
+<p>Mean P&amp;L of options sold in each window, 5 bps (<code>results/stress_windows.csv</code>; descriptive, 62–209
+heavily overlapping options, no tests):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Window</th>
+<th>BS daily</th>
+<th>Leland/hindsight</th>
+<th>Deep GBM</th>
+<th>Deep GJR-t</th>
+<th>Deep history</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sep–Nov 1987</td>
+<td>16.8</td>
+<td>16.7</td>
+<td>19.4</td>
+<td>12.7</td>
+<td>11.3</td>
+</tr>
+<tr>
+<td>Sep–Dec 2008</td>
+<td>4.3</td>
+<td>4.3</td>
+<td>4.9</td>
+<td>4.8</td>
+<td><strong>13.2</strong></td>
+</tr>
+<tr>
+<td>Feb–Apr 2020</td>
+<td>8.3</td>
+<td>8.1</td>
+<td>9.0</td>
+<td>4.2</td>
+<td><strong>17.3</strong></td>
+</tr>
+<tr>
+<td>Jan–Oct 2022</td>
+<td>−2.4</td>
+<td>−2.4</td>
+<td>−2.6</td>
+<td>−2.5</td>
+<td>−1.9</td>
+</tr>
+</tbody>
+</table></div>
+<p>In 2008 and 2020 the history network earned about 9 vol points more per option than every classical
+rule, with less spread (25.3 against 26.8 in 2008, 21.9 against 28.9 in 2020). In 1987 it earned 5 less. The pattern is what a lean below delta does: a short
+call hedged with less stock loses less when the index collapses, and gives up drift when it rises.</p>
+<hr />
+<h2>6. Result 4: what the network learned (H3, H4)</h2>
+<p><img alt="Policy surface" loading="lazy" src="figures/fig3_policy_surface.png" /></p>
+<p><strong>The lean.</strong> On real test options the history network holds 0.04–0.08 less stock than BS delta depending
+on the decade (0.05–0.06 on average), and the GARCH network 0.02–0.06 less (<code>results/distill.csv</code>, column <code>lean_net</code>). Figure 3 shows its shape: with the hedge sitting on delta,
+the network holds 0.05–0.14 <em>less</em> stock than delta when the option is in the money and up to 0.05 (history)
+or 0.11 (GARCH world) <em>more</em> when it is far out of the money. Averaged over the real paths the lean is
+negative. Project 16 found the same sign and order of magnitude (−0.1 at the money) for the
+minimum-variance delta, which corrects delta for the leverage effect using VIX. The network finds a
+similar correction from prices alone, though its shape differs: the minimum-variance correction is
+largest at the money, the network's in the money. Removing today's EWMA volatility from the inputs changes nothing (−0.09 to +0.03 vol points,
+not significant), so the network does not use the volatility state beyond what the moneyness and delta
+already carry.</p>
+<p><strong>The copy.</strong> I fitted three simple rules to imitate the network's decisions on its own world's
+validation paths (no test data), then let each copy hedge the real test options on its own
+(<code>src/distill.py</code>, Figure 4):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Copy of the network trained in</th>
+<th>Cost</th>
+<th>Rule</th>
+<th>R² of daily trades (days 1–20)</th>
+<th>CVaR network</th>
+<th>CVaR copy, hedging alone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>History</td>
+<td>0</td>
+<td>lean only (5 parameters, trades daily)</td>
+<td>0.66</td>
+<td>12.28</td>
+<td><strong>12.29</strong></td>
+</tr>
+<tr>
+<td>History</td>
+<td>5 bps</td>
+<td>lean only</td>
+<td>0.65</td>
+<td>13.42</td>
+<td><strong>13.46</strong></td>
+</tr>
+<tr>
+<td>History</td>
+<td>20 bps</td>
+<td>lean only</td>
+<td>0.64</td>
+<td>16.58</td>
+<td><strong>16.76</strong></td>
+</tr>
+<tr>
+<td>History</td>
+<td>5 bps</td>
+<td>band around delta (3 parameters)</td>
+<td>0.70</td>
+<td>13.42</td>
+<td>14.51</td>
+</tr>
+<tr>
+<td>History</td>
+<td>5 bps</td>
+<td>leaning band (8 parameters)</td>
+<td>0.80</td>
+<td>13.42</td>
+<td>14.11</td>
+</tr>
+<tr>
+<td>GJR-t</td>
+<td>0</td>
+<td>band around delta</td>
+<td>0.64</td>
+<td>12.84</td>
+<td>13.14</td>
+</tr>
+<tr>
+<td>GJR-t</td>
+<td>5 bps</td>
+<td>band around delta</td>
+<td>0.60</td>
+<td>14.46</td>
+<td><strong>14.40</strong></td>
+</tr>
+<tr>
+<td>GJR-t</td>
+<td>20 bps</td>
+<td>band around delta</td>
+<td>0.56</td>
+<td>17.58</td>
+<td><strong>17.11</strong></td>
+</tr>
+<tr>
+<td>GJR-t</td>
+<td>5 bps</td>
+<td>leaning band</td>
+<td>0.79</td>
+<td>14.46</td>
+<td>15.72</td>
+</tr>
+</tbody>
+</table></div>
+<p>Means over the eight decades. Full grid in <code>results/distill.csv</code>.</p>
+<p><strong>H4 holds for results, not for decisions.</strong> No simple rule copies the network's day-to-day trades
+well: the best R² is 0.75–0.84, for the 8-parameter leaning band. But the network's <em>performance</em> can be
+copied. Five numbers (a linear lean below delta, traded daily) reproduce the history network's real-data
+CVaR to within 0.01, 0.04 and 0.18 vol points at 0, 5 and 20 bps. A plain 3-parameter band around delta
+does slightly <em>better</em> than the GARCH network at 5 and 20 bps. The leaning band, which imitates the
+trades best, hedges worst on its own: copying errors pile up over 21 days when the copy, not the
+network, sets the position it will see tomorrow. What matters for the result is the lean, and at high
+costs the band. Everything else the network does adds risk.</p>
+<p><strong>H3 holds.</strong> At zero cost, every learned policy has a higher standard deviation than the daily BS delta:
++2% (linear, GBM) to +9% (deep, GJR-t). The CVaR improvements come from moving the tail, not from
+shrinking the spread. No policy in the underlying gets below the floor measured in project 16. Breaking it
+would take a second instrument that carries volatility risk, such as another option or a variance swap,
+and that is outside this paper.</p>
+<p><strong>Drift.</strong> A network trained on history <em>without</em> removing the mean return is indistinguishable from the
+demeaned one (differences of 0.00–0.01 vol points). Over 21 days the equity premium is too small to change the
+hedge.</p>
+<hr />
+<h2>7. Result 5: transfer to other asset classes and the out-of-distribution failure (H5)</h2>
+<p><img alt="ETF transfer" loading="lazy" src="figures/fig5_etf_transfer.png" /></p>
+<p>CVaR95 at 5 bps on ETF options sold 2006–2026 (<code>results/etf_transfer.csv</code>, <code>results/guardrail.csv</code>):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>ETF</th>
+<th>BS daily</th>
+<th>Best classical (S&amp;P past)</th>
+<th>Deep GBM</th>
+<th>Deep GJR-t</th>
+<th>Deep history</th>
+<th>Deep history, clipped to [0,1]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPY</td>
+<td>17.91</td>
+<td>17.76</td>
+<td>17.15</td>
+<td>18.05</td>
+<td><strong>15.44</strong></td>
+<td>15.45</td>
+</tr>
+<tr>
+<td>EEM</td>
+<td>26.59</td>
+<td>26.37</td>
+<td>25.93</td>
+<td>24.97</td>
+<td>33.14</td>
+<td><strong>19.80</strong></td>
+</tr>
+<tr>
+<td>HYG</td>
+<td>9.78</td>
+<td>9.71</td>
+<td>9.96</td>
+<td>11.32</td>
+<td>10.33</td>
+<td>10.58</td>
+</tr>
+<tr>
+<td>USO</td>
+<td>29.83</td>
+<td>29.67</td>
+<td>29.26</td>
+<td>29.12</td>
+<td><strong>504.15</strong></td>
+<td>49.35</td>
+</tr>
+<tr>
+<td>TLT</td>
+<td>13.63</td>
+<td>13.43</td>
+<td>13.27</td>
+<td>13.33</td>
+<td>12.60</td>
+<td>13.26</td>
+</tr>
+<tr>
+<td>GLD</td>
+<td>18.61</td>
+<td>18.43</td>
+<td>17.95</td>
+<td><strong>16.90</strong></td>
+<td>19.25</td>
+<td>17.79</td>
+</tr>
+<tr>
+<td>URA</td>
+<td>28.65</td>
+<td>28.57</td>
+<td>27.55</td>
+<td>30.36</td>
+<td><strong>56.30</strong></td>
+<td>32.83</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>H5 holds for the networks trained in simulated worlds and fails for the one trained on history.</strong>
+The GBM and GJR-t networks never move more than 0.28 and 0.34 from delta on any ETF in any decade. After Holm over the seven ETFs no
+difference against the benchmark is significant except one: the GBM network is worse on HYG at 20 bps.
+The history network is the best of all on SPY (−2.3 vol points) and catastrophic on crude oil and uranium.</p>
+<p>The mechanism is extrapolation in one input. The highest quote in the S&amp;P 500's history is an EWMA of
+96%. In March 2020, USO options were sold at 121%. On the worst of them, moneyness and the relative vol
+state stayed inside the range the history network was trained on; only the quote was new. The network
+held up to 537 units of the underlying per option and lost 28,000 vol points. The GJR-t network was trained
+on the same quotes (its paths start from real past days) but on 200,000 simulated months whose EWMA went
+as high as 334%. It learned a flat response to the quote and stays near delta. The history network fitted
+about 20,000 heavily overlapping real windows and learned a steep one. Clipping positions
+to a call's delta range [0, 1] is the obvious guardrail. It turns EEM into the best result in the table
+but leaves USO at 49 vol points, still 1.7 times the daily delta.</p>
+<hr />
+<h2>8. Ablations</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Ablation</th>
+<th>What changes</th>
+<th>Effect on real CVaR (vol points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear instead of MLP</td>
+<td>no hidden layers</td>
+<td>none (GBM, history); MLP <em>worse</em> in GJR-t at 5/20 bps (Holm p 0.03)</td>
+</tr>
+<tr>
+<td>No vol-state input</td>
+<td>log(EWMA/quote) hidden</td>
+<td>−0.09 to +0.03, n.s.</td>
+</tr>
+<tr>
+<td>No position input</td>
+<td>network cannot see its current hedge, so it cannot form a band</td>
+<td>+0.25 at 20 bps in GJR-t (Holm p 0.01); n.s. elsewhere</td>
+</tr>
+<tr>
+<td>Mean return kept in the history world</td>
+<td>could learn to harvest drift</td>
+<td>0.00 to +0.01, n.s.</td>
+</tr>
+<tr>
+<td>3 seeds vs ensemble</td>
+<td></td>
+<td>seed range 0.04–0.19 (sim), 0.41–0.51 (history)</td>
+</tr>
+<tr>
+<td>Training world</td>
+<td>GBM / GJR-t / history</td>
+<td>Table in Section 4</td>
+</tr>
+<tr>
+<td>Position clipped to [0, 1]</td>
+<td>post-hoc guardrail</td>
+<td>S&amp;P −0.01 to −0.18 at 5 bps; USO 504 → 49</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>9. Validation</h2>
+<ul>
+<li><code>tests/test_hedger.py</code> (11 tests): the torch engine matches project 16's numpy engine to 1e-8 for daily,
+  calendar and band rules with costs. Untrained learned policies equal BS delta exactly. Whalley–Wilmott
+  and Leland collapse to BS delta at zero cost. Costs reduce P&amp;L by exactly the reported cost.
+  Gradients flow through the 21 decisions. Training data never touches the test decade, and the
+  validation split has a gap. The simulated EWMA path equals the real-data estimator. The GJR world has
+  the volatility of the data it was fitted to.</li>
+<li>Under GBM with no cost, the GBM-trained network should equal BS delta. In-world its CVaR is 0.76 vol points
+  better than BS delta (7.7%). That is the CVaR objective trading a little mean for tail with a small lean, not
+  a better variance hedge: its in-world std is higher than delta's (<code>results/inworld_summary.csv</code>).</li>
+<li>Training curves (Figure 7). The best validation step is 700–1,000 of 1,000 in the GBM world and 500–1,000
+  in the GJR-t world, so longer training could still improve the in-world numbers (which would only widen
+  the gap). In the history world it is 100–1,000 and early stopping does real work.</li>
+</ul>
+<hr />
+<h2>10. Referee self-review: what it changed</h2>
+<ol>
+<li><em>"Your benchmark is weak."</em> It was. The first draft compared against the classical rule tuned on
+   the training world, which in the history world was worse than the untuned daily delta. I added the
+   hindsight-best classical rule as the main benchmark (Section 4) and report the tuned-on-past benchmark
+   only to show how it misleads.</li>
+<li><em>"Whalley–Wilmott is mis-tuned."</em> In the first run the risk-aversion grid (10⁻⁵ to 10⁻¹) put every
+   optimum on the edge, giving bands far too wide. The grid now spans 10⁻³ to 10³ (19 values) and no
+   optimum lies on an edge except at 5 bps in 2020 (γ = 1000, which is a band close to zero width). The tuned
+   rules were re-evaluated, and the trained networks were not touched.</li>
+<li><em>"Your R² flatters the copy."</em> The first version included day 0, where the trade is the whole
+   delta and any sensible rule gets it right. R² is now on days 1–20 only.</li>
+<li><em>"The networks may be harvesting the equity premium."</em> The history world removes the mean, and the
+   ablation that keeps it shows no difference.</li>
+<li><em>"One seed is anecdotal."</em> Three seeds per configuration and world, ensemble reported, seed range given.</li>
+<li><em>"CVaR differences on 19,321 overlapping options have no real sample size."</em> That is why every CI is a
+   moving-block bootstrap with 6-month blocks, paired across policies.</li>
+<li><em>"You ran many comparisons."</em> Holm within each family. The headline claim, that nothing beats the
+   hindsight benchmark, is the conservative direction: multiple testing can only make it stronger.</li>
+<li>
+<p><em>"The USO blow-up is a bug."</em> It is not. The same policy on the S&amp;P is well behaved, the worst path's
+   other inputs are inside the training range, and the simulated-world networks stay bounded on the
+   same paths. It is extrapolation, and it is exactly what an unguarded
+   model would do.</p>
+</li>
+<li>
+<p><em>"You say the network rediscovers the minimum-variance delta. Does it?"</em> Only in sign and size. Its
+   correction peaks in the money, while the leverage correction peaks at the money. The claim was
+   softened to "a similar correction".</p>
+</li>
+<li><em>"The decade swings could be drift, not hedging."</em> The history network was trained on demeaned
+    returns, and the drift ablation changes nothing. The swings line up with crashes (2000s, 2020s) and
+    calm bull decades (1960s–80s), which is what a lean below delta implies. They are reported as
+    descriptive, not tested.</li>
+</ol>
+<hr />
+<h2>11. Limitations</h2>
+<ul>
+<li><strong>No traded option prices.</strong> As in project 16, options are priced at an EWMA quote with Black–Scholes.
+  The paper measures hedging error of a book, not the P&amp;L of real SPX options.</li>
+<li><strong>One hedging instrument.</strong> Deep hedging's main selling point in the literature is hedging with several
+  instruments at once (options, variance swaps). With only the underlying, the floor of project 16 cannot be broken
+  by any policy. Real option-surface data (<a href="../14-crypto-implied-surface/">project 14</a> for crypto) would be needed to test that.</li>
+<li><strong>One risk measure.</strong> CVaR95 trades mean for tail. A variance or entropic objective would give different
+  policies and possibly a different verdict on the lean.</li>
+<li><strong>Small networks, short training.</strong> 2 × 64 units, 1,000 steps. Larger networks or recurrent
+  architectures could fit more, but the depth ablation suggests the extra capacity fits the simulator,
+  not the market.</li>
+<li><strong>Daily decisions.</strong> Nothing intraday.</li>
+<li><strong>Before 1952 Saturdays were trading days.</strong> That affects training only (the first test decade is the 1950s).</li>
+<li><strong>The 2020s fold is short</strong> (Jan 2020 – Oct 2026 sale dates, 1,708 options).</li>
+<li><strong>ETF prices are total return and rounded to 4 decimals,</strong> the S&amp;P is a price index. The ETF test reuses
+  2006–2026, which overlaps the S&amp;P test decades. It tests transfer across assets, not across time.</li>
+</ul>
+<hr />
+<h2>12. Reproduce</h2>
+<pre><code class="language-bash">pip install -r requirements.txt
+bash run_all.sh          # about 75 minutes on 4 cores (training dominates); writes results/, figures/, runs tests
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Produces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/common.py</code>, <code>src/hedger.py</code>, <code>src/worlds.py</code>, <code>src/train.py</code></td>
+<td>data, engine, policies, worlds, training (no outputs)</td>
+</tr>
+<tr>
+<td><code>src/experiment.py a</code></td>
+<td>136 trained policies in <code>cache/models/</code> and <code>results/training_curves.csv</code></td>
+</tr>
+<tr>
+<td><code>src/experiment.py b</code></td>
+<td>real_pnl_spx/etf.csv.gz, inworld_summary, tuned, garch_fits</td>
+</tr>
+<tr>
+<td><code>src/hindsight.py</code></td>
+<td>hindsight_grid, real_hindsight_spx.csv.gz</td>
+</tr>
+<tr>
+<td><code>src/analysis.py</code></td>
+<td>real_summary_spx, tests_spx, sim_to_real_gap, by_decade_spx, stress_windows, etf_transfer, seeds</td>
+</tr>
+<tr>
+<td><code>src/distill.py</code></td>
+<td>distill, policy_surface</td>
+</tr>
+<tr>
+<td><code>src/guardrail.py</code></td>
+<td>guardrail</td>
+</tr>
+<tr>
+<td><code>src/figures.py</code></td>
+<td>figures/fig1–fig7</td>
+</tr>
+</tbody>
+</table></div>
+<p>Seeds are fixed (training seed + 7·fold per configuration, world seeds by fold and world).</p>
+<hr />
+<h2>13. Connections to other projects</h2>
+<ul>
+<li><a href="../16-delta-hedging-floor/">16 Delta-hedging floor</a>: same book, same engine, same paths. 16 measured the floor and
+  found two levers (the minimum-variance delta, bands). This paper shows that a network pulls exactly those two
+  levers and no third one.</li>
+<li><a href="../01-monte-carlo-calibration/">01 Monte Carlo</a> and <a href="../13-garch-shock-half-life/">13 GARCH</a>: the GJR-GARCH-t model
+  that forecasts well there is the training world whose network is the <em>worst</em> on real data here. A good
+  forecasting model is not automatically a good training simulator.</li>
+<li><a href="../12-momentum-trading-costs/">12 Momentum with costs</a>: calendar vs band rules and no-trade regions in a trading
+  context.</li>
+<li><a href="../">22 Purged cross-validation</a> and <a href="../">23 Deflated Sharpe</a>: the tuned-on-past benchmark
+  that loses out of sample is the same selection problem.</li>
+<li><a href="../29-execution-impact-model-risk/">29 Optimal execution</a>: linear costs here. Impact would penalise the
+  large re-hedges the network makes.</li>
+</ul>
+<hr />
+<h2>References</h2>
+<p>Buehler, H., Gonon, L., Teichmann, J. and Wood, B. (2019). Deep hedging. <em>Quantitative Finance</em> 19(8). ·
+Föllmer, H. and Schweizer, M. (1991). Hedging of contingent claims under incomplete information. · Glosten, L.,
+Jagannathan, R. and Runkle, D. (1993). <em>JF</em>. · Holm, S. (1979). <em>Scand. J. Stat.</em> · Hull, J. and White, A. (2017).
+Optimal delta hedging for options. <em>J. Banking &amp; Finance</em>. · Kingma, D. and Ba, J. (2015). Adam. <em>ICLR</em>. ·
+Künsch, H. (1989). <em>Ann. Stat.</em> · Leland, H. (1985). Option pricing and replication with transaction costs. <em>JF</em>. ·
+Rockafellar, R. T. and Uryasev, S. (2000). Optimization of conditional value-at-risk. <em>J. Risk</em>. · Whalley, A. E.
+and Wilmott, P. (1997). An asymptotic analysis of an optimal hedging model for option pricing with transaction
+costs. <em>Math. Finance</em>. · Zhao, W., Queralta, J. P. and Westerlund, T. (2020). Sim-to-real transfer in deep
+reinforcement learning for robotics: a survey. <em>IEEE SSCI</em>.</p>
+<hr />
+<p>Code: MIT. Text and figures: CC BY 4.0.</p>
+<footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/30-deep-hedging-sim-to-real">30-deep-hedging-sim-to-real on GitHub</a>.</footer>
+</div>
+</body>
+</html>

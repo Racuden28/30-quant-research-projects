@@ -1,0 +1,127 @@
+kind,h,family,step,frm,to,mean,lo,hi,share_of_total,n_pos,n
+ret,1,knn,cross-asset same-date,shuffled,date_shuffled,0.0603,0.0479,0.0727,0.9211,6,6
+ret,1,knn,temporal neighbours (shuffling dates),date_shuffled,blocked,-0.0022,-0.0121,0.0077,-0.0337,2,6
+ret,1,knn,boundary label overlap (purging),blocked,purged,0.0,0.0,0.0,0.0,0,6
+ret,1,knn,embargo (21 days),purged,embargoed,-0.0011,-0.0034,0.0012,-0.0173,3,6
+ret,1,knn,training on the future,embargoed,walkforward,0.0023,-0.0043,0.009,0.0358,4,6
+ret,1,knn,out-of-time drift,walkforward,holdout,0.0062,-0.016,0.0283,0.0941,4,6
+ret,1,rf,cross-asset same-date,shuffled,date_shuffled,0.0322,0.0146,0.0498,0.766,6,6
+ret,1,rf,temporal neighbours (shuffling dates),date_shuffled,blocked,0.0068,0.0028,0.0109,0.1628,6,6
+ret,1,rf,boundary label overlap (purging),blocked,purged,0.0,0.0,0.0,0.0,0,6
+ret,1,rf,embargo (21 days),purged,embargoed,-0.0038,-0.009,0.0013,-0.0915,1,6
+ret,1,rf,training on the future,embargoed,walkforward,0.0065,0.0006,0.0124,0.1542,6,6
+ret,1,rf,out-of-time drift,walkforward,holdout,0.0004,-0.024,0.0247,0.0085,3,6
+ret,1,ridge,cross-asset same-date,shuffled,date_shuffled,0.0093,0.0023,0.0163,0.6915,6,6
+ret,1,ridge,temporal neighbours (shuffling dates),date_shuffled,blocked,-0.0012,-0.009,0.0066,-0.0923,5,6
+ret,1,ridge,boundary label overlap (purging),blocked,purged,0.0,0.0,0.0,0.0,0,6
+ret,1,ridge,embargo (21 days),purged,embargoed,0.0002,-0.0006,0.0009,0.0116,3,6
+ret,1,ridge,training on the future,embargoed,walkforward,0.0016,-0.0029,0.006,0.1167,3,6
+ret,1,ridge,out-of-time drift,walkforward,holdout,0.0037,-0.0226,0.0299,0.2726,3,6
+ret,5,knn,cross-asset same-date,shuffled,date_shuffled,0.0408,0.0315,0.0502,0.1921,6,6
+ret,5,knn,temporal neighbours (shuffling dates),date_shuffled,blocked,0.1678,0.1567,0.1788,0.7898,6,6
+ret,5,knn,boundary label overlap (purging),blocked,purged,0.0006,-0.001,0.0021,0.0027,3,6
+ret,5,knn,embargo (21 days),purged,embargoed,0.0005,-0.001,0.0019,0.0022,3,6
+ret,5,knn,training on the future,embargoed,walkforward,-0.0003,-0.0055,0.005,-0.0013,2,6
+ret,5,knn,out-of-time drift,walkforward,holdout,0.0031,-0.0219,0.0281,0.0144,3,6
+ret,5,rf,cross-asset same-date,shuffled,date_shuffled,0.0267,0.0172,0.0361,0.1551,6,6
+ret,5,rf,temporal neighbours (shuffling dates),date_shuffled,blocked,0.1412,0.0885,0.1939,0.8211,6,6
+ret,5,rf,boundary label overlap (purging),blocked,purged,-0.0018,-0.008,0.0044,-0.0105,3,6
+ret,5,rf,embargo (21 days),purged,embargoed,0.0025,-0.0038,0.0088,0.0147,4,6
+ret,5,rf,training on the future,embargoed,walkforward,0.0003,-0.007,0.0076,0.0016,3,6
+ret,5,rf,out-of-time drift,walkforward,holdout,0.0031,-0.0233,0.0295,0.018,4,6
+ret,5,ridge,cross-asset same-date,shuffled,date_shuffled,0.0092,0.0053,0.0131,0.2334,6,6
+ret,5,ridge,temporal neighbours (shuffling dates),date_shuffled,blocked,0.031,0.0161,0.0459,0.7864,6,6
+ret,5,ridge,boundary label overlap (purging),blocked,purged,-0.0004,-0.0014,0.0007,-0.0093,3,6
+ret,5,ridge,embargo (21 days),purged,embargoed,0.0009,-0.0024,0.0043,0.0241,3,6
+ret,5,ridge,training on the future,embargoed,walkforward,-0.0028,-0.0149,0.0094,-0.0699,2,6
+ret,5,ridge,out-of-time drift,walkforward,holdout,0.0014,-0.016,0.0188,0.0353,3,6
+ret,21,knn,cross-asset same-date,shuffled,date_shuffled,0.0347,0.0324,0.037,0.092,6,6
+ret,21,knn,temporal neighbours (shuffling dates),date_shuffled,blocked,0.3322,0.2862,0.3782,0.8814,6,6
+ret,21,knn,boundary label overlap (purging),blocked,purged,0.0026,0.0001,0.0051,0.0068,6,6
+ret,21,knn,embargo (21 days),purged,embargoed,0.0008,-0.0028,0.0045,0.0022,2,6
+ret,21,knn,training on the future,embargoed,walkforward,0.007,-0.001,0.0149,0.0185,4,6
+ret,21,knn,out-of-time drift,walkforward,holdout,-0.0004,-0.0328,0.0321,-0.001,3,6
+ret,21,rf,cross-asset same-date,shuffled,date_shuffled,0.0094,0.0075,0.0114,0.0279,6,6
+ret,21,rf,temporal neighbours (shuffling dates),date_shuffled,blocked,0.3189,0.2295,0.4083,0.9423,6,6
+ret,21,rf,boundary label overlap (purging),blocked,purged,0.0038,0.0025,0.0052,0.0114,6,6
+ret,21,rf,embargo (21 days),purged,embargoed,0.0005,-0.0132,0.0142,0.0015,3,6
+ret,21,rf,training on the future,embargoed,walkforward,-0.0051,-0.0216,0.0114,-0.0152,2,6
+ret,21,rf,out-of-time drift,walkforward,holdout,0.0109,-0.0463,0.0681,0.0322,4,6
+ret,21,ridge,cross-asset same-date,shuffled,date_shuffled,0.0072,0.004,0.0105,0.0847,6,6
+ret,21,ridge,temporal neighbours (shuffling dates),date_shuffled,blocked,0.1017,0.0744,0.129,1.1951,6,6
+ret,21,ridge,boundary label overlap (purging),blocked,purged,-0.0006,-0.0033,0.0021,-0.0072,2,6
+ret,21,ridge,embargo (21 days),purged,embargoed,-0.0024,-0.009,0.0041,-0.0286,1,6
+ret,21,ridge,training on the future,embargoed,walkforward,-0.0237,-0.0394,-0.008,-0.2784,0,6
+ret,21,ridge,out-of-time drift,walkforward,holdout,0.0029,-0.0568,0.0627,0.0345,4,6
+ret,63,knn,cross-asset same-date,shuffled,date_shuffled,0.02,0.0158,0.0241,0.0456,6,6
+ret,63,knn,temporal neighbours (shuffling dates),date_shuffled,blocked,0.3918,0.3468,0.4368,0.895,6,6
+ret,63,knn,boundary label overlap (purging),blocked,purged,0.0147,-0.0018,0.0312,0.0336,5,6
+ret,63,knn,embargo (21 days),purged,embargoed,0.0006,-0.0039,0.0052,0.0014,2,6
+ret,63,knn,training on the future,embargoed,walkforward,-0.0095,-0.0461,0.0271,-0.0217,3,6
+ret,63,knn,out-of-time drift,walkforward,holdout,0.0202,-0.0405,0.0808,0.0461,3,6
+ret,63,rf,cross-asset same-date,shuffled,date_shuffled,0.0039,0.0025,0.0054,0.0092,6,6
+ret,63,rf,temporal neighbours (shuffling dates),date_shuffled,blocked,0.408,0.3011,0.5148,0.9501,6,6
+ret,63,rf,boundary label overlap (purging),blocked,purged,0.0205,-0.0038,0.0448,0.0477,6,6
+ret,63,rf,embargo (21 days),purged,embargoed,0.0003,-0.0165,0.017,0.0007,4,6
+ret,63,rf,training on the future,embargoed,walkforward,-0.0355,-0.0855,0.0146,-0.0826,1,6
+ret,63,rf,out-of-time drift,walkforward,holdout,0.0322,-0.082,0.1464,0.075,3,6
+ret,63,ridge,cross-asset same-date,shuffled,date_shuffled,0.0056,0.0021,0.0092,0.063,6,6
+ret,63,ridge,temporal neighbours (shuffling dates),date_shuffled,blocked,0.1044,0.0809,0.1279,1.1651,6,6
+ret,63,ridge,boundary label overlap (purging),blocked,purged,0.0062,-0.0042,0.0165,0.0688,4,6
+ret,63,ridge,embargo (21 days),purged,embargoed,-0.0018,-0.0067,0.0031,-0.0201,1,6
+ret,63,ridge,training on the future,embargoed,walkforward,-0.0365,-0.0737,0.0007,-0.4076,0,6
+ret,63,ridge,out-of-time drift,walkforward,holdout,0.0117,-0.1212,0.1446,0.1308,3,6
+vol,5,knn,cross-asset same-date,shuffled,date_shuffled,0.0054,0.0003,0.0106,0.064,5,6
+vol,5,knn,temporal neighbours (shuffling dates),date_shuffled,blocked,0.0827,0.0561,0.1093,0.9769,6,6
+vol,5,knn,boundary label overlap (purging),blocked,purged,0.0003,-0.0007,0.0012,0.003,4,6
+vol,5,knn,embargo (21 days),purged,embargoed,0.0001,-0.0007,0.0008,0.0007,5,6
+vol,5,knn,training on the future,embargoed,walkforward,0.0265,0.0109,0.0421,0.3132,6,6
+vol,5,knn,out-of-time drift,walkforward,holdout,-0.0303,-0.0792,0.0186,-0.3578,2,6
+vol,5,rf,cross-asset same-date,shuffled,date_shuffled,0.001,-0.0,0.002,0.0175,5,6
+vol,5,rf,temporal neighbours (shuffling dates),date_shuffled,blocked,0.0602,0.039,0.0813,1.0862,6,6
+vol,5,rf,boundary label overlap (purging),blocked,purged,-0.0001,-0.0011,0.0009,-0.0019,2,6
+vol,5,rf,embargo (21 days),purged,embargoed,0.0004,-0.0007,0.0016,0.0075,3,6
+vol,5,rf,training on the future,embargoed,walkforward,0.0145,0.0059,0.023,0.2616,6,6
+vol,5,rf,out-of-time drift,walkforward,holdout,-0.0205,-0.0668,0.0257,-0.3708,2,6
+vol,5,ridge,cross-asset same-date,shuffled,date_shuffled,0.0004,0.0001,0.0006,0.0115,6,6
+vol,5,ridge,temporal neighbours (shuffling dates),date_shuffled,blocked,0.0425,0.0204,0.0646,1.3223,6,6
+vol,5,ridge,boundary label overlap (purging),blocked,purged,-0.0001,-0.0002,0.0001,-0.0021,2,6
+vol,5,ridge,embargo (21 days),purged,embargoed,-0.0001,-0.0003,0.0002,-0.0024,2,6
+vol,5,ridge,training on the future,embargoed,walkforward,0.0063,-0.0052,0.0179,0.1974,5,6
+vol,5,ridge,out-of-time drift,walkforward,holdout,-0.0169,-0.0694,0.0355,-0.5267,2,6
+vol,21,knn,cross-asset same-date,shuffled,date_shuffled,-0.0006,-0.0033,0.0021,-0.0074,4,6
+vol,21,knn,temporal neighbours (shuffling dates),date_shuffled,blocked,0.0864,0.0607,0.1122,1.0706,6,6
+vol,21,knn,boundary label overlap (purging),blocked,purged,0.001,-0.0001,0.0022,0.0129,5,6
+vol,21,knn,embargo (21 days),purged,embargoed,0.0002,-0.0008,0.0012,0.0023,2,6
+vol,21,knn,training on the future,embargoed,walkforward,0.0221,0.0072,0.0369,0.2736,6,6
+vol,21,knn,out-of-time drift,walkforward,holdout,-0.0284,-0.0781,0.0213,-0.3519,2,6
+vol,21,rf,cross-asset same-date,shuffled,date_shuffled,0.0004,-0.0,0.0009,0.0064,6,6
+vol,21,rf,temporal neighbours (shuffling dates),date_shuffled,blocked,0.0678,0.0435,0.0921,1.0532,6,6
+vol,21,rf,boundary label overlap (purging),blocked,purged,0.0026,-0.0017,0.007,0.0411,5,6
+vol,21,rf,embargo (21 days),purged,embargoed,-0.0004,-0.0012,0.0004,-0.0062,2,6
+vol,21,rf,training on the future,embargoed,walkforward,0.0155,0.0056,0.0255,0.2415,6,6
+vol,21,rf,out-of-time drift,walkforward,holdout,-0.0216,-0.0745,0.0313,-0.3359,3,6
+vol,21,ridge,cross-asset same-date,shuffled,date_shuffled,0.0003,-0.0001,0.0007,0.0096,6,6
+vol,21,ridge,temporal neighbours (shuffling dates),date_shuffled,blocked,0.0407,0.0204,0.0611,1.4143,6,6
+vol,21,ridge,boundary label overlap (purging),blocked,purged,0.0003,-0.0003,0.0008,0.0095,5,6
+vol,21,ridge,embargo (21 days),purged,embargoed,-0.0003,-0.0008,0.0001,-0.0121,1,6
+vol,21,ridge,training on the future,embargoed,walkforward,0.0057,-0.0045,0.016,0.199,4,6
+vol,21,ridge,out-of-time drift,walkforward,holdout,-0.0179,-0.0636,0.0278,-0.6203,3,6
+vol,63,knn,cross-asset same-date,shuffled,date_shuffled,0.0036,0.0016,0.0056,0.0344,6,6
+vol,63,knn,temporal neighbours (shuffling dates),date_shuffled,blocked,0.1163,0.0815,0.151,1.1185,6,6
+vol,63,knn,boundary label overlap (purging),blocked,purged,0.0002,-0.0037,0.0041,0.0017,2,6
+vol,63,knn,embargo (21 days),purged,embargoed,0.0005,0.0001,0.001,0.0051,6,6
+vol,63,knn,training on the future,embargoed,walkforward,0.0235,0.0098,0.0371,0.2257,6,6
+vol,63,knn,out-of-time drift,walkforward,holdout,-0.0401,-0.1042,0.0241,-0.3854,2,6
+vol,63,rf,cross-asset same-date,shuffled,date_shuffled,0.0003,-0.0002,0.0008,0.0034,5,6
+vol,63,rf,temporal neighbours (shuffling dates),date_shuffled,blocked,0.1005,0.0629,0.138,1.066,6,6
+vol,63,rf,boundary label overlap (purging),blocked,purged,0.003,-0.0047,0.0106,0.0314,4,6
+vol,63,rf,embargo (21 days),purged,embargoed,0.0018,-0.0011,0.0046,0.0186,4,6
+vol,63,rf,training on the future,embargoed,walkforward,0.0221,0.0049,0.0392,0.2342,5,6
+vol,63,rf,out-of-time drift,walkforward,holdout,-0.0333,-0.1125,0.0459,-0.3535,2,6
+vol,63,ridge,cross-asset same-date,shuffled,date_shuffled,0.0004,0.0,0.0008,0.0096,6,6
+vol,63,ridge,temporal neighbours (shuffling dates),date_shuffled,blocked,0.0595,0.0308,0.0883,1.3606,6,6
+vol,63,ridge,boundary label overlap (purging),blocked,purged,-0.0002,-0.0022,0.0018,-0.0046,1,6
+vol,63,ridge,embargo (21 days),purged,embargoed,-0.0002,-0.0008,0.0005,-0.0043,3,6
+vol,63,ridge,training on the future,embargoed,walkforward,0.0007,-0.0117,0.013,0.0154,3,6
+vol,63,ridge,out-of-time drift,walkforward,holdout,-0.0165,-0.0731,0.0401,-0.3767,2,6

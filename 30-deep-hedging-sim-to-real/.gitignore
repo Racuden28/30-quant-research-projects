@@ -1,0 +1,6 @@
+study/
+cache/
+cache_*.log
+__pycache__/
+*.pyc
+.pytest_cache/

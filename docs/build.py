@@ -55,7 +55,8 @@ PROJECTS = [
     (20, "20-risk-parity-bond-bull", "Was Risk Parity Just a Bond Bull Market?",
      "Did risk parity beat 60/40 because of a structural premium or because of the 40-year fall in bond yields?"), (21, "21-backtest-engine-fills", "The Day After the Signal",
      "Does the day you assume a trade fills change what a backtest concludes?"),
-    (22, None, "Purged cross-validation", ""), (23, "23-deflated-sharpe", "The Deflated Sharpe Ratio Is Not a p-Value",
+    (22, "22-purged-cv-leakage", "Purging Is Not the Point",
+     "How much of cross-validation's optimism does each fix remove, and how much is out-of-time error no fix can see?"), (23, "23-deflated-sharpe", "The Deflated Sharpe Ratio Is Not a p-Value",
      "Is \"DSR > 0.95\" really a 5% test, and which of this portfolio's own claims survive one that is?"),
     (24, "24-pca-stat-arb", "The Filter That Lets Noise Through",
      "Does the OU machinery in PCA stat arb find mean reversion that noise would not?"), (25, "25-kalman-hedge-ratio", "The Kalman Hedge Ratio Is an EWMA in Disguise",
@@ -63,7 +64,8 @@ PROJECTS = [
     (26, "26-heston-public-indices", "Heston From Six Public Numbers",
      "Can Heston be calibrated from free CBOE indices, and does it agree with itself?"), (27, None, "Merton structural credit model", ""),
     (28, None, "Market-making agent", ""), (29, None, "Optimal execution", ""),
-    (30, None, "Deep hedging", ""),
+    (30, "30-deep-hedging-sim-to-real", "Deep Hedging Outside the Simulator",
+     "How much of a deep hedger's edge survives on 76 years of real S&P 500 options, and what has it learned?"),
 ]
 # extra folders inside a project that the site serves as-is (e.g. an interactive page)
 STATIC_DIRS = ("terminal", "dashboard")

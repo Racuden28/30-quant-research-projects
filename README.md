@@ -34,7 +34,7 @@ in the write-up as CSV, and a section on what does *not* work.
 | 19 | [The Regime You Only See Afterwards](19-hmm-regime-hindsight/) | How much of an HMM regime-timing backtest is hindsight, and what is left once only past data is used? | ✅ Published |
 | 20 | [Was Risk Parity Just a Bond Bull Market?](20-risk-parity-bond-bull/) | Did risk parity beat 60/40 because of a structural premium or because of the 40-year fall in bond yields? | ✅ Published |
 | 21 | [The Day After the Signal](21-backtest-engine-fills/) | Does the day you assume a trade fills change what a backtest concludes? | ✅ Published |
-| 22 | Purged cross-validation | | ⏳ Planned |
+| 22 | [Purging Is Not the Point](22-purged-cv-leakage/) | How much of cross-validation's optimism does each fix remove, and how much is out-of-time error no fix can see? | ✅ Published |
 | 23 | [The Deflated Sharpe Ratio Is Not a p-Value](23-deflated-sharpe/) | Is "DSR > 0.95" really a 5% test, and which of this portfolio's own claims survive one that is? | ✅ Published |
 | 24 | [The Filter That Lets Noise Through](24-pca-stat-arb/) | Does the OU machinery in PCA stat arb find mean reversion that noise would not? | ✅ Published |
 | 25 | [The Kalman Hedge Ratio Is an EWMA in Disguise](25-kalman-hedge-ratio/) | Does a Kalman-filter hedge ratio beat rolling and EWMA betas out of sample, or is it an EWMA in disguise? | ✅ Published |
@@ -42,7 +42,7 @@ in the write-up as CSV, and a section on what does *not* work.
 | 27 | Merton structural credit model | | ⏳ Planned |
 | 28 | Market-making agent | | ⏳ Planned |
 | 29 | Optimal execution | | ⏳ Planned |
-| 30 | Deep hedging | | ⏳ Planned |
+| 30 | [Deep Hedging Outside the Simulator](30-deep-hedging-sim-to-real/) | How much of a deep hedger's edge survives on 76 years of real S&P 500 options, and what has it learned? | ✅ Published |
 
 ## Standards every project follows
 
