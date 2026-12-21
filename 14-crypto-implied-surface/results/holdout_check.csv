@@ -1,0 +1,3 @@
+coin,R_prelim,R_prelim_se,R_holdout,R_holdout_se,n_R_holdout,ssr_vs_strike_prelim,ssr_vs_strike_holdout,dm_t_holdout,p_holdout,n_days_holdout
+BTC,1.7875,0.2075,1.2155,0.1701,1003,-0.1008,-0.0395,-2.0743,0.0380,1003
+ETH,1.6756,0.1811,1.1579,0.2555,1001,-0.0729,-0.0394,-1.7934,0.0729,1003

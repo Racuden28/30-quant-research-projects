@@ -1,0 +1,7 @@
+coin,model,vs,mse_a,mse_b,rel,dm_t,p,n,p_holm
+BTC,pred_implied,pred_past,0.2435,0.2294,0.0616,0.4417,0.6587,1743,1.0000
+BTC,pred_implied,pred_zero,0.2435,0.2705,-0.1000,-0.5409,0.5885,1743,1.0000
+BTC,pred_sticky_strike,pred_past,0.1849,0.2294,-0.1938,-1.4870,0.1370,1743,0.8221
+ETH,pred_implied,pred_past,0.1918,0.2232,-0.1409,-0.8011,0.4231,1513,1.0000
+ETH,pred_implied,pred_zero,0.1918,0.2516,-0.2378,-1.2732,0.2030,1513,0.8221
+ETH,pred_sticky_strike,pred_past,0.1640,0.2232,-0.2654,-1.3926,0.1637,1513,0.8221

@@ -1,0 +1,4 @@
+study/
+data_partial/
+__pycache__/
+.pytest_cache/

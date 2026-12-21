@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Does the Crypto Smile Know Where Volatility Goes?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Is the crypto smile a forecast of how volatility moves with price?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  /* Layout: single reading column (~68ch) with full-bleed figures; landing = tiered index of 30 rows */
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#12151a; --fg2:#4a5160; --muted:#7a8291; --rule:#dde1e7;
+  --accent:#1c5cab; --accent-soft:#e3edf9; --figure:#fcfcfb; --code:#eef1f5;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1216; --surface:#161a20; --fg:#e6e8ec; --fg2:#b4bac5; --muted:#8a92a0; --rule:#2a303a;
+  --accent:#6da7ec; --accent-soft:#16263b; --figure:#fcfcfb; --code:#1c2129; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --surface:#161a20; --fg:#e6e8ec; --fg2:#b4bac5; --muted:#8a92a0; --rule:#2a303a;
+  --accent:#6da7ec; --accent-soft:#16263b; --figure:#fcfcfb; --code:#1c2129; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:46rem;margin:0 auto;padding-block:2.5rem 4rem}
+.wide{max-width:64rem}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .6rem;font-weight:700}
+h2{font-size:1.55rem;margin:2.8rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-weight:700}
+h3{font-size:1.15rem;margin:2rem 0 .5rem;font-weight:600}
+p,li{color:var(--fg)}
+.eyebrow{font:500 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.15rem;color:var(--fg2)}
+nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  font:500 .8rem var(--mono);color:var(--muted);padding-bottom:1rem;border-bottom:1px solid var(--rule)}
+nav.top a{text-decoration:none}
+img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
+  border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.table-scroll{overflow-x:auto;margin:1.2rem 0}
+table{border-collapse:collapse;font-size:.86rem;min-width:100%}
+th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--fg2);background:var(--surface)}
+td{font-variant-numeric:tabular-nums}
+code{font:.85em var(--mono);background:var(--code);padding:.1em .35em;border-radius:3px}
+pre{background:var(--code);padding:1rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.5}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:3px solid var(--accent);color:var(--fg2)}
+hr{border:0;border-top:1px solid var(--rule);margin:2rem 0}
+hr + h2{border-top:0;padding-top:0;margin-top:1rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+/* landing */
+.hero{padding-block:2rem 1rem}
+.tier{margin-top:2.5rem}
+.tier h2{border:0;padding:0;margin:0 0 .8rem;font-size:1rem;font-family:var(--mono);font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rows{display:grid;gap:0;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:1rem;align-items:baseline;
+  padding:.85rem 0;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
+.row .n{font:600 1rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.row .t{font-weight:600;min-width:0}
+.row .q{display:block;font-weight:400;color:var(--fg2);font-size:.92rem;margin-top:.2rem}
+.row .s{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+a.row:hover .t{color:var(--accent)}
+a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;border-radius:3px}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem 2rem;margin-top:1rem}
+.principles div{font-size:.92rem;color:var(--fg2)}
+.principles b{display:block;color:var(--fg);font-family:var(--display);font-size:1rem}
+@media (max-width:480px){.row{grid-template-columns:2.4rem minmax(0,1fr)}.row .s{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 14 / 30</span></nav>
+<p class="eyebrow" style="margin-top:2rem">Working paper · Project 14</p>
+<h1>Does the Crypto Smile Know Where Volatility Goes?</h1>
+<p><em>Project 14 of 30 · Implied volatility surfaces · Bitcoin and Ether options on Deribit, 2019–2026</em></p>
+<p><img alt="Star chart" loading="lazy" src="figures/fig1_skew_sign_and_stickiness.png" /></p>
+<p><em>Figure 1 (star chart). A: the 30-day 25-delta risk reversal (call vol minus put vol) of Bitcoin and Ether.
+Unlike equity indices, the crypto skew changes sign, so it can be tested as a forecast. The shaded band is
+the data gap (section 2). B: the realised reaction of 30-day ATM vol to a 1% spot move, by octile of the
+previous day's skew, against three rules. The fitted line is R = 1.66 for Bitcoin. It sits above sticky strike
+(R = 1) and below the "two times the skew" rule of local volatility (R = 2).</em></p>
+<h2>Abstract</h2>
+<p>Equity index skews have pointed the same way every day since 1987, so a claim like "the skew predicts how
+volatility moves with spot" can never fail there. Bitcoin and Ether options can: their 25-delta risk reversal
+changes sign by tens of volatility points several times a year. I build a daily implied-volatility surface for
+both coins from every Deribit option trade printed between 08:00 and 16:00 UTC: 6.4 million trades from April
+2019 to March 2023 and every trade from November 2024 to November 2026. Each expiry gets a robust SVI fit with
+the forward taken from coin-margined put–call parity. The surfaces reproduce Deribit's own order-book DVOL
+index with a correlation of 0.997 (Bitcoin) and 0.988 (Ether). Four pre-registered questions follow.</p>
+<ol>
+<li><strong>Skew-stickiness (H1).</strong> At-the-money vol moves with spot at <strong>R = 1.66 ± 0.17 times the skew for Bitcoin
+   and 1.55 ± 0.15 for Ether</strong>. The ratio is the same whether the day starts with a put skew or a call skew
+   (p = 0.79 and 0.84), and nothing is left once the skew is known. Sticky strike (R = 1) and sticky moneyness
+   (R = 0) are both rejected. But the ratio is not stable. On the days the design never saw (July 2022 onwards) it
+   falls to <strong>1.22 ± 0.17 (Bitcoin) and 1.16 ± 0.26 (Ether)</strong>, and Bitcoin's ratio after the ETF launch
+   is lower than before it (1.26 vs 1.71, p = 0.043 before multiple-testing adjustment).</li>
+<li><strong>Forecasting the spot–vol beta (H1b).</strong> The skew does <em>not</em> forecast the next 30 days' realised spot–vol
+   beta better than the trailing 30-day beta. All six Diebold–Mariano tests have Holm-adjusted p ≥ 0.82.</li>
+<li><strong>Tomorrow's smile (H3).</strong> Shifting today's smile by the out-of-sample R beats sticky strike by <strong>8.3% of MSE for
+   Bitcoin (Holm p = 0.008) and 6.0% for Ether (Holm p = 0.04)</strong>, and by 14% on the days with the largest moves.
+   It does not beat sticky moneyness over the full sample. In 2024–26 sticky moneyness wins outright, because the
+   smile's curvature, not just its slope, moves with spot.</li>
+<li><strong>Risk-neutral vs physical smile (H2).</strong> Strike by strike, the market's 30-day smile lies inside the 95% band of
+   the volatility at which a daily delta-hedged seller broke even, except Bitcoin's upside calls. There the seller
+   earned <strong>+7.9% of ATM vega-vol (CI +2.0 to +13.4) at one standard deviation</strong>. In 2024–26 both wings of both
+   coins were overpriced at two standard deviations.</li>
+</ol>
+<p>The pre/post-ETF comparison (H4) is weak by construction, because the option data have a 20-month gap
+around the launch. The share of days with a put skew rose from 59% to 78% for Bitcoin (Holm p = 0.07), but
+the mean risk reversal did not change significantly.</p>
+<h2>1. Motivation and question</h2>
+<p>An implied-volatility surface is usually treated as a price list: one number per strike and expiry, used to quote and
+to mark. It is also a forecast. Its slope across strikes, the skew, is the market's statement about how volatility
+will move when the price moves. In a stochastic-volatility world, the short-dated ATM skew is to first order the
+risk-neutral covariance between returns and volatility changes (Bergomi 2016, ch. 8). If that statement is right, the
+skew should tell you in advance how ATM vol will react to spot. This matters for anyone who hedges options. The
+delta of an option depends on how the smile moves with spot (project 16 measured the cost of getting this wrong).</p>
+<p><strong>Research question.</strong> Is the crypto smile a forecast of how volatility moves with price, or only a price?</p>
+<ul>
+<li><strong>H1 (skew-stickiness).</strong> The day-t skew predicts the day-(t+1) co-movement of ATM vol and spot, with one stable
+  skew-stickiness ratio R in both put-skew and call-skew regimes (H1a). It also predicts the next 30 days' realised
+  spot–vol beta better than the trailing 30-day beta does (H1b).</li>
+<li><strong>H2 (risk-neutral vs physical smile).</strong> Strike by strike, the market's 30-day smile sits above the volatility at
+  which a daily delta-hedged seller would have broken even. Project 04 built that <em>physical</em> smile for seven ETFs
+  without any option data. Here the risk-neutral smile is observed, so the gap between the two is a strike-resolved
+  volatility risk premium.</li>
+<li><strong>H3 (sticky rules).</strong> Out of sample, a rule that shifts today's smile by the estimated R predicts tomorrow's
+  smile better than sticky strike and sticky moneyness.</li>
+<li><strong>H4 (structural break).</strong> The crypto skew became more equity-like after the US spot bitcoin ETFs began trading on
+  11 January 2024.</li>
+</ul>
+<p><strong>Preregistration.</strong> The hypotheses, data pipeline and every test were written and first run on April 2019 to June 2022,
+before any later data were downloaded. Those numbers are frozen in <code>results_prelim/</code>. Section 6 re-estimates the two
+headline statistics on the days that run never saw: an informal holdout.</p>
+<p><strong>Related work.</strong> The skew-stickiness ratio and its local-vol value of 2 come from Bergomi (2009, 2016). The sticky-strike /
+sticky-delta taxonomy is Derman (1999). Daily-vs-skew regressions on equity indices are in Vähämaa (2004) and
+Daglish, Hull and Suo (2007). On crypto, Alexander and Imeraj (2021, 2023) document Deribit's skew and DVOL, and
+Hou et al. (2020) fit SVCJ models to Bitcoin options. To my knowledge no paper uses the crypto skew's sign changes to
+test whether a single R holds in both put- and call-skew regimes, or compares the observed crypto smile with a
+break-even physical smile strike by strike.</p>
+<h2>2. Data</h2>
+<p><strong>Options.</strong> Every BTC and ETH option trade on Deribit between 08:00 and 16:00 UTC on each day of two windows:
+1 April 2019 to 31 March 2023 and 21 November 2024 to 20 November 2026. The source is Deribit's public, key-free history
+API (<code>history.deribit.com</code>, <code>get_last_trades_by_currency_and_time</code>). Deribit carried roughly 85–90% of crypto option
+volume over the period, so this is close to the whole market. Each trade record carries the instrument, price in coin,
+the exchange's implied volatility of the trade, and the index price at the time.</p>
+<p><strong>Spot and DVOL.</strong> Hourly BTC-PERPETUAL and ETH-PERPETUAL closes (the hedge instrument and the spot series, sampled at
+12:00 UTC) and Deribit's DVOL index (hourly, from its March 2021 launch) come from the same exchange's public endpoints.</p>
+<p><strong>Why trades and not quotes.</strong> Free historical order-book snapshots of Deribit do not exist; trades do. Trade IVs are
+noisier than mid quotes, so the fit is weighted by trade count and robustified (section 3), and the result is validated
+against DVOL, which the exchange computes from its live order book (section 4).</p>
+<p><strong>How the data were moved.</strong> Deribit is not reachable from the cloud machine this was built on, so the trades were pulled
+in a browser. For 2019–2023 they were reduced there to one row per instrument and day (median trade IV, median index
+price, trade count, and for strikes within 6% of spot the median coin price). Only the out-of-the-money side is kept,
+plus both sides near the money for put–call parity. This is <code>data/deribit_option_quotes.csv.gz</code> (412,427 rows from
+6.42 million trades). For 2024–2026 the transfer channel had become too narrow for raw rows. The surfaces were
+therefore <strong>fitted inside the browser</strong> with the same Python code (<code>surface.py</code>, <code>stickycore.py</code>), compiled to
+WebAssembly with Pyodide. Only the numbers the analysis needs came back: the two SVI slices that bracket 30 days, the
+arbitrage diagnostics, and the sticky-rule ingredients (<code>data/postgap_surface_extract.txt.gz</code>, <code>src/browser_extract.py</code>).
+<code>tests/test_extract.py</code> checks that the extract reproduces the local pipeline on 2022 data.</p>
+<p><strong>The gap.</strong> Between the two passes, Deribit's history endpoint stopped serving older option trades. On 20 December 2026 it
+returns trades from 21 November 2024 onwards and an empty list for every earlier date (checked day by day around
+the boundary, for both coins). April 2023 to 20 November 2024 is therefore missing, and no free source with the same
+content was reachable. No return, beta, P&amp;L path or forecast is computed across the gap. DVOL, which needs no trades,
+covers it, and shows that the gap is not an unusual volatility period (Figure 4). The gap has two costs. The ETF
+date (January 2024) falls inside it, so H4 compares two windows rather than the days around an event. And after the
+gap only the 30-day tenor is available; the 7- and 90-day tenors exist only for 2019–2023.</p>
+<p><strong>Stress windows.</strong> Listed crypto options with usable liquidity start in 2019, so there is no 2008. The stress
+windows are the crypto crashes in the sample: the Covid crash (March 2020), the China mining ban (May 2021),
+Luna / Three Arrows (May–June 2022), the FTX collapse (November 2022) and the October 2025 liquidation cascade.
+The August 2024 yen-carry unwind falls in the gap.</p>
+<h2>3. Building a daily surface from trades</h2>
+<p>For each day, coin and expiry (2 to 130 days):</p>
+<ol>
+<li><strong>Forward.</strong> Deribit options are coin-margined: their price is in BTC or ETH, not dollars. Put–call parity
+   in coin units reads C − P = (F − K)/S, so each strike near the money where both a call and a put traded gives
+   F = K + S·(C − P). The slice forward is the median over such strikes. That covers 89% (BTC) and 82% (ETH) of
+   slices before the gap, and 96% and 91% after it. Slices without a pair take the day's annualised basis
+   interpolated in maturity. A day with no pair at all uses spot (49 ETH days in 2019).</li>
+<li><strong>Quotes.</strong> Out of the money relative to F, IV between 5% and 400%, at least five strikes with two on each side of
+   the forward.</li>
+<li><strong>SVI.</strong> Gatheral's raw SVI, w(k) = a + b(ρ(k−m) + √((k−m)² + s²)), with k = ln(K/F) and w = σ²T the total variance.
+   It is fitted by weighted least squares (weights √(trade count), capped at 100) from six starting points, with Roger
+   Lee's wing bound b(1+|ρ|) ≤ 4 and a non-negative minimum variance. Quotes more than 4 robust standard deviations from the first
+   fit are dropped and the slice is refitted once. The median fit error is 0.9 vol points (BTC) and 1.1 (ETH) on all
+   slices before the gap, and 0.44 on the liquid 30-day bracketing slices after it.</li>
+<li><strong>Arbitrage checks.</strong> Butterfly: Durrleman's density condition g(k) ≥ 0 across each slice's quoted range. It fails
+   on 2.7% / 2.8% of slices before the gap and 2.2% / 1.3% after it. Calendar: total variance must not fall with
+   maturity at any strike inside the jointly quoted range of two adjacent slices. It fails on 1.6% / 1.7% of pairs
+   before the gap and 6.5% / 3.3% after it. The later rate is higher because there are many more weekly and daily
+   expiries a few days apart.</li>
+<li><strong>Constant maturity.</strong> For 30 days (and 7 and 90 before the gap), total variance at fixed forward log-moneyness is
+   interpolated linearly in maturity between the two bracketing expiries. There is no extrapolation.</li>
+<li><strong>Summary statistics</strong> of each constant-maturity smile:
+   - ATM vol σ_ATM = σ(k = 0)
+   - ATM skew ψ = ∂σ/∂k at k = 0
+   - 25-delta risk reversal RR = σ(25Δ call) − σ(25Δ put), and the butterfly
+   - model-free variance-swap vol: the VIX/DVOL formula applied to the SVI smile, integrated over ±4 ATM standard deviations</li>
+</ol>
+<p>The result is 2,184 Bitcoin and 2,029 Ether daily 30-day surfaces.</p>
+<h2>4. Validation against DVOL</h2>
+<p><img alt="DVOL validation" loading="lazy" src="figures/fig4_dvol_validation.png" /></p>
+<p>DVOL is Deribit's 30-day model-free volatility index, computed from its live order book. The variance-swap vol of the
+surfaces built here from trades alone tracks it closely:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">correlation</th>
+<th style="text-align: right;">median error</th>
+<th style="text-align: right;">mean absolute error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bitcoin</td>
+<td style="text-align: right;">0.997</td>
+<td style="text-align: right;">+1.4 vol pts</td>
+<td style="text-align: right;">1.6 vol pts</td>
+</tr>
+<tr>
+<td>Ether</td>
+<td style="text-align: right;">0.988</td>
+<td style="text-align: right;">+2.1 vol pts</td>
+<td style="text-align: right;">2.5 vol pts</td>
+</tr>
+</tbody>
+</table></div>
+<p>The small positive bias is expected. Trades lift offers more often than they hit bids, so trade IVs sit slightly
+above mid quotes. The SVI wings also add a little variance where DVOL's strike grid stops. Neither affects the tests
+below, which use slopes, changes and ratios of the same surface.</p>
+<h2>5. Methods</h2>
+<p>Notation: σ_t is the 30-day constant-maturity ATM vol on day t, x_t = ln(S_t/S_{t−1}) the 12:00-to-12:00 UTC log
+return of the perpetual, and ψ_t = ∂σ/∂ln K the 30-day ATM skew. Calendar days, 365 per year: crypto trades every day.
+Probabilities are under the physical measure P except where implied vols (measure Q) are named.</p>
+<p><strong>H1, the skew-stickiness ratio.</strong>
+- If the smile were <em>sticky strike</em>, ATM vol would slide along today's smile when spot moves: Δσ = ψ·x, so R = 1.
+- If it were <em>sticky moneyness</em> (sticky delta), the smile would move with spot and ATM vol would not react: R = 0.
+- Short-dated local volatility gives R ≈ 2 (Derman's "two times the skew" rule).</p>
+<p>The pooled regression is</p>
+<p>Δσ_t = a + c·x_t + R·(ψ_{t−1} x_t) + e_t.</p>
+<p>It estimates R and tests c = 0, that is, whether the realised spot–vol beta is proportional to yesterday's skew with
+nothing left over. The restricted version (c = 0) gives the headline R. Standard errors are Newey–West with 5 lags. Equality of R
+across regimes is a z-test on the two HAC standard errors. Errors in the measured skew attenuate R, so a robustness
+check uses a 3-day mean skew.</p>
+<p>For H1b the target is the realised spot–vol beta over the <em>next</em> 30 days, β_{t+1:t+30} = Cov(Δσ, x)/Var(x), from at
+least 20 daily pairs. The competitors are all known at t:
+- the implied forecast R̂_t·ψ_t, with R̂ re-estimated on an expanding window ending at t (first forecast after 365 days)
+- the parameter-free sticky-strike forecast ψ_t
+- the trailing realised beta over t−29..t
+- zero</p>
+<p>Losses are squared errors. Diebold–Mariano tests use Newey–West variance with 30 lags, because the targets overlap.</p>
+<p><strong>H3, sticky rules.</strong> For every expiry quoted on two consecutive days with 7–120 days left, nine log-moneyness points k′
+span the overlap of the two days' quoted ranges. Three rules predict day t+1's SVI vol at k′ from day t's smile and the
+forward move x = ln(F_{t+1}/F_t):
+- sticky moneyness: σ_t(k′)
+- sticky strike: σ_t(k′ + x)
+- skew-stickiness: σ_t(k′ + x) + (R̂ − 1)·ψ_t·x</p>
+<p>The loss of the third rule is a quadratic in R: MSE(R) = A_s − 2(R−1)B + (R−1)²C, with A_s, B and C computed per slice-day
+(<code>stickycore.py</code>). So R can be chosen afterwards without refitting. R̂ is the restricted pooled ratio estimated on all
+data before the month of day t (re-estimated monthly), so the rule is out of sample. Losses are averaged into one number
+per day and compared by Diebold–Mariano (5 lags) on all days and on the 20% of days with the largest moves.</p>
+<p><strong>H2, the risk-neutral and the physical smile.</strong> On every day with a 30-day smile, strikes are placed at
+x = −2, −1.75, …, +2 ATM standard deviations, k = x·σ_ATM·√(30/365). A short option at each strike is sold at the
+market's own implied vol σ_imp(x) and delta-hedged once a day at 12:00 UTC with the perpetual for 30 days. Its P&amp;L uses
+the gamma–theta identity of project 04, ½ Σ Γ_j S_j² (σ² dt − r_j²) with Γ at the quoted vol. It is reported in units of
+inception vega × σ_ATM, so +0.05 means the seller kept 5% of ATM vol. The <em>physical break-even multiplier</em> m*(x) is the
+multiple of σ_ATM at which the average hedged seller breaks even (project 04's construction, with today's implied ATM
+vol as the reference). The <em>risk-neutral multiplier</em> is σ_imp(x)/σ_ATM. Confidence intervals come from a moving-block
+bootstrap over start dates (blocks of 30 days, 500 resamples), which respects the overlap of 30-day paths.</p>
+<p><strong>H4, the ETF break.</strong> The window before the gap (2019-04 to 2023-03, all pre-ETF) is compared with the window after it
+(2024-11 to 2026-11, all post-ETF). The statistics are the mean 25-delta risk reversal, the share of days with a put
+skew, and ATM vol, with block-bootstrap intervals (blocks of 30 days, 2,000 resamples), plus R in each window. In the
+code and CSVs these two windows are labelled "pre-ETF" and "post-ETF".</p>
+<p><strong>Multiple testing.</strong> Holm adjustment within each family: the six beta-forecast tests, the twelve full-sample
+sticky-rule tests and the six ETF tests. Window splits, years, regimes and stress windows are descriptive and labelled as such.</p>
+<h2>6. Results</h2>
+<h3>6.1 H1: one skew-stickiness ratio for both skew regimes, but not a constant one</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>sample</th>
+<th style="text-align: right;">Bitcoin R (HAC se)</th>
+<th style="text-align: right;">Ether R (HAC se)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>all days</td>
+<td style="text-align: right;"><strong>1.66</strong> (0.17)</td>
+<td style="text-align: right;"><strong>1.55</strong> (0.15)</td>
+</tr>
+<tr>
+<td>days starting with a put skew (ψ &lt; 0)</td>
+<td style="text-align: right;">1.68 (0.20)</td>
+<td style="text-align: right;">1.57 (0.17)</td>
+</tr>
+<tr>
+<td>days starting with a call skew (ψ ≥ 0)</td>
+<td style="text-align: right;">1.59 (0.26)</td>
+<td style="text-align: right;">1.49 (0.35)</td>
+</tr>
+<tr>
+<td>equality, put vs call skew</td>
+<td style="text-align: right;">p = 0.79</td>
+<td style="text-align: right;">p = 0.84</td>
+</tr>
+<tr>
+<td>3-day mean skew (errors-in-variables check)</td>
+<td style="text-align: right;">1.63 (0.17)</td>
+<td style="text-align: right;">1.61 (0.16)</td>
+</tr>
+<tr>
+<td>2019-04 to 2023-03</td>
+<td style="text-align: right;">1.71 (0.19)</td>
+<td style="text-align: right;">1.57 (0.16)</td>
+</tr>
+<tr>
+<td>2024-11 to 2026-11</td>
+<td style="text-align: right;">1.26 (0.12)</td>
+<td style="text-align: right;">1.35 (0.15)</td>
+</tr>
+<tr>
+<td>equality, before vs after the gap</td>
+<td style="text-align: right;">p = 0.043</td>
+<td style="text-align: right;">p = 0.32</td>
+</tr>
+<tr>
+<td><strong>informal holdout: 2022-07 onwards</strong> (<code>results/holdout_check.csv</code>)</td>
+<td style="text-align: right;"><strong>1.22</strong> (0.17)</td>
+<td style="text-align: right;"><strong>1.16</strong> (0.26)</td>
+</tr>
+<tr>
+<td>preliminary run, 2019-04 to 2022-06 (<code>results_prelim/</code>)</td>
+<td style="text-align: right;">1.79 (0.21)</td>
+<td style="text-align: right;">1.68 (0.18)</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the unrestricted regression the extra spot term c is −0.03 (se 0.08) for Bitcoin and −0.10 (0.09) for Ether.
+Once the skew is known, spot carries no further information about ATM vol, which supports H1a's functional form.
+The ratio is the same in put-skew and call-skew regimes (Figure 1B). That is the test equity data cannot run: when
+calls are dear, ATM vol rises with spot, by the amount the skew says.</p>
+<p>The <em>level</em> of R is less stable. On the days not used when the design was frozen, R falls from 1.7–1.8 to about 1.2,
+and the 95% intervals (Bitcoin 0.88–1.55, Ether 0.66–1.66) include sticky strike. By calendar year, R ranges from 0.5
+(2019) to 2.2 (2020) for Bitcoin. <strong>Read: the crypto smile is not sticky moneyness, and it is closer to sticky strike than to
+local volatility's 2. The exact ratio drifts and should be re-estimated, not assumed.</strong></p>
+<p><strong>H1b is rejected</strong> (<code>results/beta_forecast_tests.csv</code>):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">Bitcoin: MSE vs trailing beta</th>
+<th style="text-align: right;">Ether</th>
+<th style="text-align: right;">Holm p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>implied forecast R̂·ψ</td>
+<td style="text-align: right;">+6% (worse)</td>
+<td style="text-align: right;">−14%</td>
+<td style="text-align: right;">1.00 / 1.00</td>
+</tr>
+<tr>
+<td>sticky-strike forecast ψ</td>
+<td style="text-align: right;">−19%</td>
+<td style="text-align: right;">−27%</td>
+<td style="text-align: right;">0.82 / 0.82</td>
+</tr>
+</tbody>
+</table></div>
+<p>The skew and the trailing beta call the <em>sign</em> of next month's spot–vol beta about equally well (74% vs 76% of days
+for Bitcoin, 74% vs 77% for Ether). The skew does describe how vol reacts to spot from one day to the next. It is not a
+better forecast of a month of such reactions than the last month's realised beta.</p>
+<h3>6.2 H3: predicting tomorrow's smile</h3>
+<p><img alt="Sticky rules" loading="lazy" src="figures/fig5_sticky_rules.png" /></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>full sample, all days</th>
+<th style="text-align: right;">Bitcoin</th>
+<th style="text-align: right;">Ether</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RMSE, sticky strike (vol pts)</td>
+<td style="text-align: right;">4.53</td>
+<td style="text-align: right;">5.42</td>
+</tr>
+<tr>
+<td>RMSE, sticky moneyness</td>
+<td style="text-align: right;">4.41</td>
+<td style="text-align: right;">5.38</td>
+</tr>
+<tr>
+<td>RMSE, skew-stickiness with out-of-sample R̂</td>
+<td style="text-align: right;"><strong>4.34</strong></td>
+<td style="text-align: right;"><strong>5.26</strong></td>
+</tr>
+<tr>
+<td>skew-stickiness vs sticky strike, MSE</td>
+<td style="text-align: right;"><strong>−8.3%</strong> (Holm p = 0.008)</td>
+<td style="text-align: right;"><strong>−6.0%</strong> (Holm p = 0.041)</td>
+</tr>
+<tr>
+<td>same, days with the 20% largest moves</td>
+<td style="text-align: right;">−14.3% (Holm p = 0.017)</td>
+<td style="text-align: right;">−9.2% (Holm p = 0.056)</td>
+</tr>
+<tr>
+<td>skew-stickiness vs sticky moneyness, MSE</td>
+<td style="text-align: right;">−3.2% (Holm p = 1.0)</td>
+<td style="text-align: right;">−4.4% (Holm p = 1.0)</td>
+</tr>
+</tbody>
+</table></div>
+<p>H3 is supported against sticky strike and not against sticky moneyness. The window split explains why (Figure 5). In
+2019–23 the skew-stickiness rule is best for both coins. In 2024–26 sticky moneyness beats both other rules (Bitcoin
+−13% vs sticky strike, p &lt; 0.001; Ether −24%, p = 0.001). The skew-stickiness rule corrects only the slope of the
+smile: to first order in x, sticky moneyness is the R = 0 member of the same family. When the smile is strongly curved,
+the higher-order terms matter, and moving the whole smile with spot captures them. The R that minimises each window's
+smile error in hindsight is 2.0–2.4, larger than the ATM regression's 1.6. Expiries other than 30 days and strikes
+away from the money react more strongly than the ATM point.</p>
+<h3>6.3 H2: the market's smile against the smile realised paths charged</h3>
+<p><img alt="RN vs physical" loading="lazy" src="figures/fig2_riskneutral_vs_physical_smile.png" /></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>strike (ATM std devs)</th>
+<th style="text-align: right;">−2</th>
+<th style="text-align: right;">−1</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">+1</th>
+<th style="text-align: right;">+2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bitcoin, implied σ/σ_ATM</td>
+<td style="text-align: right;">1.32</td>
+<td style="text-align: right;">1.11</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.03</td>
+<td style="text-align: right;">1.17</td>
+</tr>
+<tr>
+<td>Bitcoin, break-even σ*/σ_ATM (95% CI)</td>
+<td style="text-align: right;">1.25 (1.13–1.36)</td>
+<td style="text-align: right;">1.07 (0.99–1.15)</td>
+<td style="text-align: right;">0.95 (0.89–1.01)</td>
+<td style="text-align: right;">0.96 (0.89–1.02)</td>
+<td style="text-align: right;">1.09 (0.96–1.17)</td>
+</tr>
+<tr>
+<td>Bitcoin, seller P&amp;L (CI)</td>
+<td style="text-align: right;">+0.055 (−0.06, 0.15)</td>
+<td style="text-align: right;">+0.038 (−0.04, 0.11)</td>
+<td style="text-align: right;">+0.052 (−0.01, 0.10)</td>
+<td style="text-align: right;"><strong>+0.079 (0.02, 0.13)</strong></td>
+<td style="text-align: right;"><strong>+0.115 (0.02, 0.21)</strong></td>
+</tr>
+<tr>
+<td>Ether, implied σ/σ_ATM</td>
+<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.03</td>
+<td style="text-align: right;">1.16</td>
+</tr>
+<tr>
+<td>Ether, break-even σ*/σ_ATM (95% CI)</td>
+<td style="text-align: right;">1.22 (1.13–1.30)</td>
+<td style="text-align: right;">1.08 (1.01–1.16)</td>
+<td style="text-align: right;">0.99 (0.93–1.06)</td>
+<td style="text-align: right;">1.02 (0.95–1.09)</td>
+<td style="text-align: right;">1.15 (1.02–1.25)</td>
+</tr>
+<tr>
+<td>Ether, seller P&amp;L (CI)</td>
+<td style="text-align: right;">+0.064 (−0.01, 0.13)</td>
+<td style="text-align: right;">+0.016 (−0.06, 0.08)</td>
+<td style="text-align: right;">+0.007 (−0.06, 0.07)</td>
+<td style="text-align: right;">+0.018 (−0.06, 0.08)</td>
+<td style="text-align: right;">+0.084 (−0.02, 0.19)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>H2 is mostly rejected.</strong> The crypto smile is about the smile realised paths charged. Ether's implied smile is inside
+the physical band at every strike. Bitcoin's is inside it on the put side and at the money, and above it on the call
+side. A seller of one-standard-deviation Bitcoin calls kept 7.9% of ATM vol a month after hedging (CI excludes zero; 17
+strikes are shown, so one or two unadjusted exclusions could be chance). The premium sits in the wings and is recent.
+In 2024–26 both wings of both coins were overpriced at ±2 standard deviations (Bitcoin calls +0.127 [0.064, 0.200], puts
++0.101 [0.015, 0.162]; Ether calls +0.170 [0.090, 0.266], puts +0.101 [0.029, 0.142]).</p>
+<p><img alt="P&amp;L by skew regime" loading="lazy" src="figures/fig3_seller_pnl_by_skew_regime.png" /></p>
+<p>The skew regime matters for the put wing (descriptive). On days that start with a put skew, the market's −2σ put vol was
+above the physical one (Bitcoin 1.35 vs 1.24; Ether 1.32 vs 1.21), and put sellers earned about +0.10. On days that start
+with a call skew it was below (1.22 vs 1.31; 1.19 vs 1.26), and put sellers lost on average, with wide intervals. The
+market's skew swings further than the realised skew it prices.</p>
+<h3>6.4 H4: after the ETFs, and the stress windows</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">2019-04 to 2023-03</th>
+<th style="text-align: right;">2024-11 to 2026-11</th>
+<th style="text-align: right;">difference (95% CI)</th>
+<th style="text-align: right;">Holm p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bitcoin, share of days with a put skew</td>
+<td style="text-align: right;">59%</td>
+<td style="text-align: right;">78%</td>
+<td style="text-align: right;">+19 pp (+3, +35)</td>
+<td style="text-align: right;">0.07</td>
+</tr>
+<tr>
+<td>Ether, share of days with a put skew</td>
+<td style="text-align: right;">58%</td>
+<td style="text-align: right;">75%</td>
+<td style="text-align: right;">+17 pp (0, +34)</td>
+<td style="text-align: right;">0.13</td>
+</tr>
+<tr>
+<td>Bitcoin, mean 25Δ risk reversal</td>
+<td style="text-align: right;">−1.6</td>
+<td style="text-align: right;">−2.8 vol pts</td>
+<td style="text-align: right;">−1.2 (−3.3, +0.9)</td>
+<td style="text-align: right;">0.54</td>
+</tr>
+<tr>
+<td>Bitcoin, ATM vol</td>
+<td style="text-align: right;">73%</td>
+<td style="text-align: right;">43%</td>
+<td style="text-align: right;">−30 pp</td>
+<td style="text-align: right;">0.003</td>
+</tr>
+<tr>
+<td>Ether, ATM vol</td>
+<td style="text-align: right;">88%</td>
+<td style="text-align: right;">62%</td>
+<td style="text-align: right;">−26 pp</td>
+<td style="text-align: right;">0.003</td>
+</tr>
+</tbody>
+</table></div>
+<p>After the ETFs, crypto volatility is much lower and the skew points to puts more often: 96% of Bitcoin days in 2026.
+But 2022 was already a put-skew year (99% of days), and the mean risk reversal has not moved significantly. With
+a 20-month gap and a bear market just before it, the data cannot attribute the change to the ETFs. <strong>H4 is not
+supported at conventional levels.</strong> It is a description of two regimes, not an event study.</p>
+<p><img alt="Stress windows" loading="lazy" src="figures/fig6_stress_windows.png" /></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>window</th>
+<th style="text-align: right;">Bitcoin: ATM vol before → peak</th>
+<th style="text-align: right;">25Δ RR at peak</th>
+<th style="text-align: right;">spot drawdown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Covid crash (Mar 2020)</td>
+<td style="text-align: right;">57% → 187%</td>
+<td style="text-align: right;">−40 vol pts</td>
+<td style="text-align: right;">−48%</td>
+</tr>
+<tr>
+<td>China mining ban (May 2021)</td>
+<td style="text-align: right;">75% → 143%</td>
+<td style="text-align: right;">−27</td>
+<td style="text-align: right;">−44%</td>
+</tr>
+<tr>
+<td>Luna / 3AC (May–Jun 2022)</td>
+<td style="text-align: right;">58% → 107%</td>
+<td style="text-align: right;">−23 (min −36)</td>
+<td style="text-align: right;">−52%</td>
+</tr>
+<tr>
+<td>FTX collapse (Nov 2022)</td>
+<td style="text-align: right;">50% → 83%</td>
+<td style="text-align: right;">−22 (min −26)</td>
+<td style="text-align: right;">−26%</td>
+</tr>
+<tr>
+<td>Oct 2025 liquidation cascade</td>
+<td style="text-align: right;">37% → 47%</td>
+<td style="text-align: right;">−7</td>
+<td style="text-align: right;">−18%</td>
+</tr>
+</tbody>
+</table></div>
+<p>In every crash the skew flips to puts within days, whatever its sign beforehand. The hedged seller's P&amp;L by strike
+(Figure 6) shows which wing paid. In March 2020 the put wing lost 0.6 of vega-vol. In November 2022 sellers made money
+at every strike, because implied vol had already jumped. The October 2025 cascade is the mildest: a −18% drawdown moved
+ATM vol by only 10 points, consistent with the lower post-ETF level of volatility.</p>
+<h2>7. Robustness</h2>
+<ul>
+<li><strong>Errors in the skew.</strong> A 3-day mean skew, which halves measurement noise, changes R by less than 0.06 (section 6.1).</li>
+<li><strong>Arbitrage.</strong> 1–3% of slices fail Durrleman's butterfly condition somewhere in their quoted range, and 2–7% of
+  adjacent pairs fail the calendar condition. The 30-day statistics interpolate between the two bracketing expiries, so
+  a violation elsewhere on the surface does not reach them.</li>
+<li><strong>Forward.</strong> Most slices use a parity forward (82–96% by coin and window). The 2019 Ether days on spot are kept but
+  are a negligible share.</li>
+<li><strong>Sub-periods.</strong> R, the sticky rules and the smile premium are reported for each window, by year and by skew regime
+  (<code>results/ssr_pooled.csv</code>, <code>results/sticky_rules_tests.csv</code>, <code>results/smile_premium.csv</code>).</li>
+<li><strong>Ablation.</strong> The skew-stickiness rule with R fixed at 2 (the local-vol value) is also scored
+  (<code>mse_ssr2</code> in <code>results/sticky_rules_daily.csv.gz</code>). The out-of-sample R̂ beats it in both windows.</li>
+</ul>
+<h2>8. Referee self-review: what it changed</h2>
+<ol>
+<li><em>"Your 'ETF break' is a before/after with a 20-month hole and a bear market in between."</em> Agreed. H4 is now reported
+   as a regime comparison and called unsupported, and the windows are named by dates throughout.</li>
+<li><em>"An R of 1.7 from the same data used to design the test is optimistic."</em> The informal holdout was added (section 6.1).
+   It cut the headline R to about 1.2, and the abstract leads with that drift instead of the in-sample number.</li>
+<li><em>"Sticky moneyness wins after 2024; why is your rule still the headline?"</em> The full-sample result is kept because it
+   was the pre-registered test. The window split is shown next to it, with the curvature explanation.</li>
+<li><em>"Trade IVs are not mid quotes."</em> The DVOL check quantifies the resulting bias (+1.4 / +2.1 vol pts), and the tests
+   use changes, slopes and ratios that the bias does not touch.</li>
+<li><em>"Fitting in the browser could silently differ."</em> The same files run in both places, and <code>tests/test_extract.py</code>
+   checks the extract against the local pipeline on 2022 data (slice parameters to 5 significant figures, surface
+   statistics to 0.05 vol points, sticky ingredients to 0.1%).</li>
+<li><em>"Figure 4 joined the two windows with a straight line across the gap."</em> Fixed: the gap is shaded and our series is blank there.</li>
+</ol>
+<h2>9. Limitations</h2>
+<ul>
+<li><strong>The gap.</strong> April 2023 to November 2024 is missing. That includes the ETF launch and the August 2024 unwind. Every
+  result is for two windows, not a continuous sample.</li>
+<li><strong>Trades, not quotes.</strong> Thinly traded strikes enter only on days they trade, and trade IVs carry the bid–ask side of the
+  aggressor. Robust weighting and the DVOL check limit, but do not remove, this noise.</li>
+<li><strong>One tenor after the gap.</strong> Only the 30-day surface could be brought back for 2024–26, so term-structure results
+  (7 and 90 days) are 2019–23 only.</li>
+<li><strong>Daily snapshots.</strong> The surface is a 08:00–16:00 UTC snapshot and spot is sampled at 12:00 UTC. Intraday dynamics, and
+  hedging more often than daily, are out of scope.</li>
+<li><strong>Hedged P&amp;L approximations.</strong> The hedge is the perpetual, and the 30-day future's basis is held constant over the
+  option's life. Funding rates and transaction costs are not charged. With them, the small call-wing premium would
+  shrink.</li>
+<li><strong>Holdout is informal.</strong> The holdout days were not fully unseen. The data collection had stopped at 2022-06 when
+  the design was frozen, but the same person built both runs.</li>
+<li><strong>Multiple comparisons in H2.</strong> Per-strike intervals are unadjusted across 17 strikes and many sub-samples.</li>
+</ul>
+<h2>10. Reproduce</h2>
+<pre><code class="language-bash">pip install -r requirements.txt
+./run_all.sh        # ~10 minutes on 4 cores; rewrites results/ and figures/, then runs the 12 tests
+</code></pre>
+<p><code>data/</code> holds everything needed. Rebuilding <code>data/</code> from Deribit needs a browser on <code>history.deribit.com</code>:
+<code>src/fetch_deribit.js</code> (collector) and <code>src/browser_extract.py</code> (in-browser fit for 2024–26). Deribit's history
+endpoint no longer serves trades before 21 November 2024.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/surface.py</code></td>
+<td>forward from parity, SVI fit, arbitrage checks, constant-maturity smile statistics</td>
+</tr>
+<tr>
+<td><code>src/browser_extract.py</code>, <code>src/postgap.py</code></td>
+<td>in-browser reduction of 2024–26 and its merge</td>
+</tr>
+<tr>
+<td><code>src/stickycore.py</code>, <code>src/sticky.py</code></td>
+<td>H3 sticky rules</td>
+</tr>
+<tr>
+<td><code>src/dynamics.py</code></td>
+<td>H1 skew-stickiness ratio and beta forecasts</td>
+</tr>
+<tr>
+<td><code>src/premium.py</code></td>
+<td>H2 hedged P&amp;L and break-even smile</td>
+</tr>
+<tr>
+<td><code>src/regimes.py</code>, <code>src/holdout.py</code></td>
+<td>H4, stress windows, informal holdout</td>
+</tr>
+<tr>
+<td><code>results/*.csv</code></td>
+<td>every number in this README</td>
+</tr>
+</tbody>
+</table></div>
+<h2>11. Connections to other projects</h2>
+<ul>
+<li><strong><a href="../04-black-scholes-breakeven-smile/">04 · The Smile History Would Have Charged</a></strong> built the physical break-even smile
+  without option data. H2 here puts the observed crypto smile next to it.</li>
+<li><strong><a href="../16-delta-hedging-floor/">16 · The Floor Under Delta Hedging</a></strong> measured the hedging cost of a wrong spot–vol
+  slope. R is that slope in units of the skew.</li>
+<li><strong><a href="../26-heston-public-indices/">26 · Heston From Six Public Numbers</a></strong>: in Heston the short-dated skew comes from
+  ρ·σ_v. A stable R ≈ 1.5 is a model-free statement about the same correlation.</li>
+<li><strong><a href="../13-garch-shock-half-life/">13 · How Long Does a Volatility Shock Last?</a></strong> and
+  <strong><a href="../02-volatility-dashboard-audit/">02 · volatility dashboard</a></strong>: the realised-volatility side of the same markets.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li>Alexander, C. and Imeraj, A. (2021). The Bitcoin VIX and its variance risk premium. <em>Journal of Alternative Investments</em> 23(4).</li>
+<li>Alexander, C., Imeraj, A. et al. (2023). Delta hedging bitcoin options with a smile. <em>Quantitative Finance</em> 23(5).</li>
+<li>Bergomi, L. (2009). Smile dynamics IV. <em>Risk</em>, December.</li>
+<li>Bergomi, L. (2016). <em>Stochastic Volatility Modeling</em>. Chapman &amp; Hall/CRC.</li>
+<li>Daglish, T., Hull, J. and Suo, W. (2007). Volatility surfaces: theory, rules of thumb, and empirical evidence. <em>Quantitative Finance</em> 7(5).</li>
+<li>Derman, E. (1999). Regimes of volatility. <em>Risk</em>, April.</li>
+<li>Diebold, F. and Mariano, R. (1995). Comparing predictive accuracy. <em>JBES</em> 13(3).</li>
+<li>Durrleman, V. (2005). From implied to spot volatilities. PhD thesis, Princeton.</li>
+<li>Gatheral, J. (2004). A parsimonious arbitrage-free implied volatility parameterization. Global Derivatives.</li>
+<li>Gatheral, J. and Jacquier, A. (2014). Arbitrage-free SVI volatility surfaces. <em>Quantitative Finance</em> 14(1).</li>
+<li>Holm, S. (1979). A simple sequentially rejective multiple test procedure. <em>Scand. J. Statistics</em> 6(2).</li>
+<li>Hou, A., Wang, W., Chen, C. and Härdle, W. (2020). Pricing cryptocurrency options. <em>J. Financial Econometrics</em> 18(2).</li>
+<li>Lee, R. (2004). The moment formula for implied volatility at extreme strikes. <em>Mathematical Finance</em> 14(3).</li>
+<li>Newey, W. and West, K. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. <em>Econometrica</em> 55(3).</li>
+<li>Vähämaa, S. (2004). Delta hedging with the smile. <em>Financial Markets and Portfolio Management</em> 18(3).</li>
+</ul>
+<footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/14-crypto-implied-surface">14-crypto-implied-surface on GitHub</a>.</footer>
+</div>
+</body>
+</html>
