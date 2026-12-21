@@ -1,0 +1,6 @@
+id,claim,estimate,ci_lo,ci_hi,p_raw,p_holm,supported_at_5pct
+H1,"naive and solved DD rank equally (|dAUC| < 0.01, TOST)",0.03093692329711817,0.0037092372157777028,0.07930720744073202,0.686,1.0,False
+H2,DD beats each leg alone (sigma-only and balance-sheet-only logits); min of the two gaps,0.04918326944698581,0.006106737808882412,0.12393714707091637,0.0,0.0,True
+H3,balance sheet adds information: AUC(market + DD) - AUC(market only) > 0,0.018476235672014174,0.0010731149253989213,0.052052471325579296,0.0,0.0,True
+H4,formula adds nothing over its inputs: AUC(same-inputs logit) >= AUC(DD) - 0.01,0.025555735226378995,0.0028717611653186954,0.06773986735412227,0.0,0.0,True
+H5,placebo DD keeps at most 2/3 of DD's skill above 0.5 (ratio <= 2/3),0.8766258513494092,0.5907026692387595,0.9944273325601686,0.951,1.0,False

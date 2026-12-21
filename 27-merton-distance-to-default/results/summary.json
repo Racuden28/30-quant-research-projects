@@ -1,0 +1,30 @@
+{
+  "panel_rows": 122580,
+  "firms": 814,
+  "rows_nonfin": 99350,
+  "firms_nonfin": 671,
+  "solved_converged_share": 1.0,
+  "first_month": "2009-12-31",
+  "last_month": "2026-11-30",
+  "common_rows": 57851,
+  "common_firms": 604,
+  "common_event_firms": 10,
+  "common_event_rows": 82,
+  "common_first": "2016-01-31",
+  "common_last": "2025-11-30",
+  "placebo_draws_common_mean": 0.9106371085175651,
+  "placebo_draws_common_min_max": [
+    0.8985199252362964,
+    0.9224508122974218
+  ],
+  "placebo_draws_full_mean": 0.9329184218413668,
+  "placebo_draws_full_min_max": [
+    0.9225236732877397,
+    0.9405250719780569
+  ],
+  "mean_pd_solved": 0.004932481701301409,
+  "realised_rate_y12": 0.0015676321289937296,
+  "expected_defaults_solved": 38.54405617453631,
+  "expected_defaults_naive": 246.68047561576475,
+  "realised_event_firms_y12": 14
+}

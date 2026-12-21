@@ -1,0 +1,48 @@
+cik,name,event_date,status,note
+874501,Ambac Financial Group,2010-11-10,event,Holding company filed Chapter 11 (petition 2010-11-08); financial (SIC 6351)
+43300,Great Atlantic & Pacific Tea,2010-12-15,event,Chapter 11 petition 2010-12-12
+6201,AMR Corp,2011-11-29,event,Chapter 11 petition 2011-11-29; the 2013 Item 1.03 tag is the plan of reorganisation
+31235,Eastman Kodak,2012-01-19,event,Chapter 11 petition 2012-01-19
+945436,SunEdison,2016-04-27,event,Chapter 11 petition 2016-04-21; the 2012-09-25 tag does not concern a petition by the registrant
+96289,RadioShack,2015-02-11,event,Chapter 11 petition 2015-02-05
+1301063,Alpha Natural Resources,2015-08-03,event,Chapter 11 petition 2015-08-03
+1064728,Peabody Energy,2016-04-13,event,Chapter 11 petition 2016-04-13
+1310067,Sears Holdings,2018-10-15,event,Chapter 11 petition 2018-10-15
+1004980,PG&E Corp,2019-01-14,event,8-K Item 1.03 announcing the filing; petition 2019-01-29
+1282266,Windstream Holdings,2019-02-28,event,Chapter 11 petition 2019-02-25
+1603923,Weatherford International,2019-07-02,event,Chapter 11 petition 2019-07-01
+931336,Dean Foods,2019-11-12,event,Chapter 11 petition 2019-11-12
+708819,McDermott International,2020-01-22,event,Chapter 11 petition 2020-01-21
+20520,Frontier Communications,2020-04-15,event,Chapter 11 petition 2020-04-14
+949039,Diamond Offshore Drilling,2020-04-27,event,Chapter 11 petition 2020-04-26
+895126,Chesapeake Energy,2020-06-29,event,Chapter 11 petition 2020-06-28
+14195,Briggs & Stratton,2020-07-20,event,Chapter 11 petition 2020-07-20
+945764,Denbury Resources,2020-07-31,event,Chapter 11 petition 2020-07-30
+314808,Valaris,2020-08-19,event,Chapter 11 petition 2020-08-19
+1166126,J. C. Penney,2020-05-18,event,Chapter 11 petition 2020-05-15; the 2014-01-28 Item 1.03 tag is not a bankruptcy
+1567892,Mallinckrodt,2020-10-13,event,Chapter 11 petition 2020-10-12
+1593034,Endo International,2022-08-17,event,Chapter 11 petition 2022-08-16
+719739,SVB Financial Group,2023-03-17,event,Holding company Chapter 11 petition 2023-03-17 (bank subsidiary placed in FDIC receivership 2023-03-10); financial
+886158,Bed Bath & Beyond,2023-04-24,event,Chapter 11 petition 2023-04-23
+716006,Yellow Corp,2023-08-07,event,Chapter 11 petition 2023-08-06
+84129,Rite Aid,2023-10-16,event,Chapter 11 petition 2023-10-15
+768835,Big Lots,2024-09-10,event,Chapter 11 petition 2024-09-09
+1008654,Tupperware Brands,2024-09-18,event,Chapter 11 petition 2024-09-17
+1415404,EchoStar,2026-08-03,excluded,Petition by subsidiary Hughes Satellite Systems and its subsidiaries; registrant not a debtor
+1013871,NRG Energy,2017-06-14,excluded,Petition by subsidiary GenOn; registrant not a debtor
+1031296,FirstEnergy,2018-04-05,excluded,Petition by subsidiary FirstEnergy Solutions; registrant not a debtor
+1045309,W R Grace,2014-02-07,excluded,Emergence from the 2001 Chapter 11 case; not a new filing
+1609711,GoDaddy,2019-06-07,excluded,Full-text search hit; no petition by the registrant
+857005,PTC Inc,2020-02-13,excluded,Full-text search hit; no petition by the registrant
+732717,AT&T,2012-01-13,excluded,Item tag concerns a third party; no petition by the registrant
+1326160,Duke Energy,2011-07-07,excluded,Item tag concerns a third party; no petition by the registrant
+1053112,Cablevision,2010-12-15,excluded,Full-text search hit; no petition by the registrant
+77476,PepsiCo,2008-07-23,excluded,Full-text search hit; no petition by the registrant
+1091667,Charter Communications,2009-03-27,pre_sample,Chapter 11 in 2009; before the first scorable forecast (XBRL era)
+310522,Fannie Mae,2008-09-11,pre_sample,Conservatorship 2008; before the first scorable forecast
+1026214,Freddie Mac,2008-09-11,pre_sample,Conservatorship 2008; before the first scorable forecast
+27904,Delta Air Lines,2005-09-15,pre_sample,2005 Chapter 11; before the sample
+100517,United Airlines,2006-01-23,pre_sample,2006 tag is emergence from the 2002 case; before the sample
+65984,Entergy,2005-09-28,pre_sample,Subsidiary (Entergy New Orleans) 2005; before the sample
+1306830,Celanese,2005-01-28,pre_sample,Third-party tag; before the sample
+39899,TEGNA,2004-12-17,pre_sample,Third-party tag; before the sample

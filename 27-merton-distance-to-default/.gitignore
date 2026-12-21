@@ -1,0 +1,5 @@
+study/
+__pycache__/
+.pytest_cache/
+data/cache/
+results/_panel_cache.pkl
