@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fallen Giants: How Much of Merton&#x27;s Distance to Default Is the Balance Sheet?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How much of Merton&#x27;s distance to default comes from the balance sheet rather than the stock market?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  /* Layout: single reading column (~68ch) with full-bleed figures; landing = tiered index of 30 rows */
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#12151a; --fg2:#4a5160; --muted:#7a8291; --rule:#dde1e7;
+  --accent:#1c5cab; --accent-soft:#e3edf9; --figure:#fcfcfb; --code:#eef1f5;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1216; --surface:#161a20; --fg:#e6e8ec; --fg2:#b4bac5; --muted:#8a92a0; --rule:#2a303a;
+  --accent:#6da7ec; --accent-soft:#16263b; --figure:#fcfcfb; --code:#1c2129; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --surface:#161a20; --fg:#e6e8ec; --fg2:#b4bac5; --muted:#8a92a0; --rule:#2a303a;
+  --accent:#6da7ec; --accent-soft:#16263b; --figure:#fcfcfb; --code:#1c2129; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:46rem;margin:0 auto;padding-block:2.5rem 4rem}
+.wide{max-width:64rem}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .6rem;font-weight:700}
+h2{font-size:1.55rem;margin:2.8rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-weight:700}
+h3{font-size:1.15rem;margin:2rem 0 .5rem;font-weight:600}
+p,li{color:var(--fg)}
+.eyebrow{font:500 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.15rem;color:var(--fg2)}
+nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  font:500 .8rem var(--mono);color:var(--muted);padding-bottom:1rem;border-bottom:1px solid var(--rule)}
+nav.top a{text-decoration:none}
+img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
+  border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.table-scroll{overflow-x:auto;margin:1.2rem 0}
+table{border-collapse:collapse;font-size:.86rem;min-width:100%}
+th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--fg2);background:var(--surface)}
+td{font-variant-numeric:tabular-nums}
+code{font:.85em var(--mono);background:var(--code);padding:.1em .35em;border-radius:3px}
+pre{background:var(--code);padding:1rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.5}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:3px solid var(--accent);color:var(--fg2)}
+hr{border:0;border-top:1px solid var(--rule);margin:2rem 0}
+hr + h2{border-top:0;padding-top:0;margin-top:1rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+/* landing */
+.hero{padding-block:2rem 1rem}
+.tier{margin-top:2.5rem}
+.tier h2{border:0;padding:0;margin:0 0 .8rem;font-size:1rem;font-family:var(--mono);font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rows{display:grid;gap:0;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:1rem;align-items:baseline;
+  padding:.85rem 0;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
+.row .n{font:600 1rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.row .t{font-weight:600;min-width:0}
+.row .q{display:block;font-weight:400;color:var(--fg2);font-size:.92rem;margin-top:.2rem}
+.row .s{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+a.row:hover .t{color:var(--accent)}
+a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;border-radius:3px}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem 2rem;margin-top:1rem}
+.principles div{font-size:.92rem;color:var(--fg2)}
+.principles b{display:block;color:var(--fg);font-family:var(--display);font-size:1rem}
+@media (max-width:480px){.row{grid-template-columns:2.4rem minmax(0,1fr)}.row .s{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 27 / 30</span></nav>
+<p class="eyebrow" style="margin-top:2rem">Working paper · Project 27</p>
+<h1>Fallen Giants: How Much of Merton&#x27;s Distance to Default Is the Balance Sheet?</h1>
+<p><strong>A placebo decomposition of the Merton credit model on every stock ever in the S&amp;P 500, with point-in-time SEC balance sheets, 2010–2025</strong></p>
+<p><em>Project 27 of <a href="../">30 Quant Research Projects</a> · Working paper, December 2026</em></p>
+<p><img alt="Distance to default is mostly a volatility signal; the balance sheet earns its keep at long horizons" loading="lazy" src="figures/fig1_star_event_time_and_horizon.png" /></p>
+<hr />
+<h2>Abstract</h2>
+<p>Merton's distance to default (DD) is the textbook structural measure of credit risk. It combines two kinds of
+information: what the stock market says (equity value and equity volatility) and what the balance sheet
+says (the face value of debt). How much of DD's well-documented power to rank firms by bankruptcy risk
+comes from the balance sheet? I answer with a placebo. I recompute DD after shuffling the debt across firms
+within each month, which keeps every market input and every month's distribution of debt but breaks the
+link between a firm and its own liabilities. The universe is every stock that was ever in the S&amp;P 500,
+followed after it leaves the index ("fallen giants"). Balance sheets come from SEC XBRL filings, each one
+usable only from its filing date. Events are Chapter 11 filings read one by one from Form 8-K.</p>
+<p>From 2010 to 2025, with 14 non-financial bankruptcies in 93,772 firm-months, the solved Merton DD reaches an
+AUC of 0.971 for a filing within 12 months. <strong>The placebo DD, which uses another firm's debt, still reaches
+0.928</strong> (0.933 on average over 20 more shuffles), and equity volatility alone reaches 0.940. Roughly 90% of
+DD's skill above chance survives without the firm's own balance sheet. The balance sheet's contribution
+grows with the horizon, <strong>from 2.2 AUC points at 3 months to 5.1 points at 24 months</strong> (95% firm-cluster
+bootstrap interval 2.1 to 9.2). The structural formula is also not the best way to combine its own inputs. A
+logit refit each January on the same four inputs beats the solved DD out of sample (+2.6 points, interval
+0.3 to 6.8), and so does the "naive" DD of Bharath and Shumway (+3.1 points, 0.4 to 7.9). Its edge comes
+from its momentum-like drift term: the solved DD given the same drift closes the gap after 2018. The
+textbook PD = N(−DD) ranks well and prices badly. It implies 38.5 expected bankruptcies against 14 realised
+(the naive version implies 247). The one bankruptcy it missed outright, PG&amp;E's, came from wildfire
+liabilities that no balance sheet carried. The sample is small (10 to 15 bankrupt firms depending on the
+test), and the Limitations section says exactly where that bites.</p>
+<hr />
+<h2>Headline numbers</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Value</th>
+<th>95% interval</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AUC of the solved Merton DD, 12-month horizon, 2010–2025</td>
+<td>0.971</td>
+<td>0.932–0.990</td>
+<td><code>results/auc_full_period.csv</code></td>
+</tr>
+<tr>
+<td>AUC of the placebo DD (debt shuffled across firms), same rows</td>
+<td>0.928</td>
+<td>0.820–0.983</td>
+<td>same</td>
+</tr>
+<tr>
+<td>AUC of equity volatility alone, same rows</td>
+<td>0.940</td>
+<td>0.862–0.981</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Share of DD's skill above 0.5 kept by the placebo (common sample, H5)</td>
+<td>88%</td>
+<td>59%–99%</td>
+<td><code>results/hypotheses.csv</code></td>
+</tr>
+<tr>
+<td>Balance-sheet value (DD − placebo AUC) at 3 / 24 months</td>
+<td>+2.2 / +5.1 pts</td>
+<td>0.1–6.2 / 2.1–9.2</td>
+<td><code>results/horizon_profile.csv</code></td>
+</tr>
+<tr>
+<td>Same-inputs logit minus solved DD (common sample, H4)</td>
+<td>+2.6 pts</td>
+<td>0.3–6.8</td>
+<td><code>results/hypotheses.csv</code></td>
+</tr>
+<tr>
+<td>Expected vs realised bankruptcies under N(−DD), solved / naive</td>
+<td>38.5 / 247 vs 14</td>
+<td></td>
+<td><code>results/summary.json</code></td>
+</tr>
+<tr>
+<td>Median rank of a bankrupt firm 12 months before filing, by DD / volatility / book leverage</td>
+<td>riskiest 0.6% / 1.3% / 22%</td>
+<td></td>
+<td><code>results/event_time_firms.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Question</h2>
+<p>Merton (1974) treats a firm's equity as a call option on its assets with a strike equal to its debt. Two
+equations, the option price and Itô's lemma, turn the observable equity value <em>E</em> and equity volatility
+<em>σ_E</em> into the unobservable asset value <em>V</em> and asset volatility <em>σ_V</em>. The distance to default is then the
+number of standard deviations by which <em>V</em> exceeds the default point <em>F</em> one year ahead. Moody's KMV built a
+commercial product on it, and an academic literature has tested it for twenty years (Section 1.1).</p>
+<p>That literature mostly asks whether DD is a <em>sufficient statistic</em> for default, that is, whether it beats or
+subsumes accounting ratios. It rarely asks where DD's power comes from. DD is a nonlinear function of four
+inputs: <em>E</em>, <em>σ_E</em>, <em>F</em> and the drift. Three of them come from the stock market. If most of DD's ranking
+power came from <em>σ_E</em>, then DD would be a volatility signal dressed up as a structural model, and the
+balance-sheet half of the model, the part that makes it "structural", would be decoration.</p>
+<p><strong>Research question.</strong> How much of the Merton DD's out-of-sample power to rank firms by bankruptcy risk
+comes from the firm's own balance sheet, how does that share change with the forecast horizon, and does the
+structural formula combine its inputs better than a statistical model of the same inputs?</p>
+<p><strong>Why it is not the usual exercise.</strong> Three design choices separate this from the standard DD-versus-Altman
+horse race:</p>
+<ol>
+<li><strong>A placebo that isolates the balance sheet.</strong> Shuffling <em>F</em> across firms within a month keeps
+   everything else, including each month's distribution of debt levels, the solver and the clipping. Any
+   skill the placebo keeps cannot come from the firm's own liabilities. This is a cleaner counterfactual than
+   dropping <em>F</em>, which would change the functional form.</li>
+<li><strong>A universe of fallen giants.</strong> Every stock ever in the S&amp;P 500, followed after it leaves the index.
+   These are large, liquid, well-covered firms whose debt is mostly public, which is where a structural model
+   should work best and where risk managers actually use it. It also avoids the micro-cap and penny-stock
+   bankruptcies that dominate CRSP-wide studies and make almost any distress signal look good.</li>
+<li><strong>Truly point-in-time inputs.</strong> Each balance sheet enters on the filing date of the first 10-K/10-Q that
+   reported it, never at the fiscal period end, and every bankruptcy was checked by hand against the 8-K text.</li>
+</ol>
+<h3>1.1 Related work</h3>
+<ul>
+<li><strong>The model.</strong> Merton (1974); Black and Scholes (1973). The two-equation solution is due to Jones, Mason and
+  Rosenfeld (1984) and Ronn and Verma (1986). The KMV implementation, with default point = short-term debt
+  plus half of long-term debt and an iterative estimate of <em>σ_V</em>, is described by Crosbie and Bohn (2003) and
+  Vassalou and Xing (2004).</li>
+<li><strong>Is DD a sufficient statistic?</strong> Hillegeist, Keating, Cram and Lundstedt (2004) find a Black–Scholes–Merton
+  probability beats Altman's Z and Ohlson's O. Bharath and Shumway (2008) show that a "naive" DD, built with
+  no solving at all, predicts as well as the solved one, and that DD is not a sufficient statistic in a hazard
+  model. Campbell, Hilscher and Szilagyi (2008) find DD adds little once market-based variables such as
+  volatility, past returns and market leverage are in a logit. Duffie, Saita and Wang (2007) use DD as the
+  main covariate of a dynamic intensity model. Afik, Arad and Galil (2016) compare simplified specifications.</li>
+<li><strong>Hazard and logit models.</strong> Shumway (2001) argues for multi-period logit (discrete hazard) models over
+  static ones, which is the form used here.</li>
+</ul>
+<p>The gap this paper fills: none of these isolates the <em>firm-specific</em> balance-sheet content of DD with a
+placebo, measures how that content changes with the horizon, or uses filing-date-timed XBRL data on a
+survivorship-free large-cap universe.</p>
+<h3>1.2 Pre-registered hypotheses</h3>
+<p>The design was written down on 2026-11-23 in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/27-merton-distance-to-default/PREREGISTRATION.md"><code>PREREGISTRATION.md</code></a>, before any
+balance-sheet or price data was merged with the event list. The confirmatory family, Holm-adjusted:</p>
+<ul>
+<li><strong>H1.</strong> Naive and solved DD rank equally well: |ΔAUC| &lt; 0.01 (equivalence, TOST).</li>
+<li><strong>H2.</strong> DD beats each leg alone: a volatility-only and a balance-sheet-only model.</li>
+<li><strong>H3.</strong> The balance sheet adds information: AUC(market variables + DD) &gt; AUC(market variables).</li>
+<li><strong>H4.</strong> The formula adds nothing over its own inputs: AUC(logit on DD's inputs) ≥ AUC(DD) − 0.01.</li>
+<li><strong>H5.</strong> The placebo DD keeps at most two thirds of DD's skill above chance: (AUC_placebo − 0.5)/(AUC_DD − 0.5) ≤ 2/3.</li>
+</ul>
+<p>Secondary, exploratory analyses (no multiple-testing claim): calibration of N(−DD), the horizon profile of the
+balance sheet's value, the COVID and 2022–23 stress windows, and financial firms apart.</p>
+<hr />
+<h2>2. Data</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Source</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daily prices</td>
+<td><code>github.com/Johnbrick123/sp500-data</code>, release <code>snapshot-2026-12</code>, <code>prices.parquet</code>, pinned by SHA-256</td>
+<td>every stock ever in the S&amp;P 500 since 1970, history continuing after exit; CRSP, Tiingo, Quandl WIKI and Yahoo rows</td>
+</tr>
+<tr>
+<td>Balance sheets</td>
+<td>SEC XBRL frames API</td>
+<td>total assets, total liabilities, current liabilities, equity, current and long-term debt; 49,250 firm-quarters</td>
+</tr>
+<tr>
+<td>Timing of balance sheets</td>
+<td>SEC submissions JSON</td>
+<td>usable from the filing date of the first 10-K/10-Q whose report date equals the period end</td>
+</tr>
+<tr>
+<td>Shares outstanding</td>
+<td>SEC XBRL (cover page <code>dei</code> and balance sheet)</td>
+<td>rolled forward through later splits; unit errors filtered without look-ahead</td>
+</tr>
+<tr>
+<td>Bankruptcy events</td>
+<td>Form 8-K Item 1.03, EDGAR full-text search and submissions JSON</td>
+<td>each filing read by hand (<code>data/events_verified.csv</code>)</td>
+</tr>
+<tr>
+<td>Risk-free rate</td>
+<td>FRED <code>DGS3MO</code></td>
+<td>month end</td>
+</tr>
+</tbody>
+</table></div>
+<p>How each file was produced, including the browser route used for SEC data, is documented in
+<a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/27-merton-distance-to-default/fetch/README.md"><code>fetch/README.md</code></a>. <code>src/fetch_prices.py</code> rebuilds the price files from the pinned
+snapshot. I re-ran it and the result matched the committed files to the fourth decimal.</p>
+<p><strong>Universe.</strong> 931 price labels that were ever S&amp;P 500 members and are alive at some point after mid-2009, mapped
+to 894 SEC registrants (CIKs). Dead labels (for example <code>AAMRQ-201312</code>) were matched to their CIK by hand. Two
+mappings proved wrong (a recycled ticker pointing at a different registrant). They show up as a lifetime
+median market-to-assets ratio above 50 and are dropped together with Fannie Mae and Freddie Mac, whose
+equity is below 0.2% of assets under conservatorship. None of the four is a scored event. The panel has
+<strong>122,580 firm-months for 814 firms</strong>, December 2009 to November 2026. 671 of the firms are non-financial
+(SIC outside 6000–6999).</p>
+<p><strong>Market inputs.</strong> <em>E</em> = month-end as-traded close × latest filed share count, in $ millions. <em>σ_E</em> = annualised
+standard deviation of daily total-return log changes over the past 252 trading days (at least 126). Past
+return <em>r₁₂</em> = 12-month total return. A month enters only if the stock traded at least 126 days in the past
+year.</p>
+<p><strong>Default point.</strong> KMV convention, <em>F</em> = current liabilities + ½ (total liabilities − current liabilities).
+For firms that do not classify liabilities (banks, insurers, some utilities), <em>F</em> = 0.75 × total liabilities.
+Robustness: <em>F</em>_debt = current debt + ½ long-term debt, the Bharath–Shumway (Compustat) convention. A balance
+sheet older than 15 months is not used.</p>
+<p><strong>Events.</strong> Every 8-K tagged Item 1.03 by a universe CIK was read. The 47 that matter for the study are
+listed in <code>data/events_verified.csv</code>: 29 events, 10 excluded and 8 before the sample. A filing counts as an event
+only if the registrant itself, or its holding company, filed under Chapter 11. A subsidiary's filing (for
+example EchoStar's 2026 filing by Hughes Satellite Systems), an emergence or plan-confirmation notice, and a
+mis-tagged item do not count (<code>status = excluded</code>, with a note). JCPenney's 2014 Item 1.03 tag is an example
+of the last kind. Filings before the first scorable month (Charter 2009, Fannie Mae 2008 and others) are
+kept as <code>pre_sample</code>. <strong>29 verified bankruptcies</strong> remain, 2010–2024. A firm leaves the sample at its first
+event, so post-reorganisation equity never enters.</p>
+<p><strong>The data gap.</strong> In the price snapshot, the post-exit history of many dead labels comes from Quandl's WIKI
+file, which ends on 2018-03-27. <strong>13 of the 29 events cannot be scored</strong> because the firm has no priced
+month in the 24 months before its filing: Ambac, A&amp;P, Frontier, Diamond Offshore, Valaris, JCPenney,
+Mallinckrodt, Endo, Bed Bath &amp; Beyond, Yellow, Rite Aid, Big Lots and Tupperware
+(<code>results/events_not_scorable.csv</code>). Their earlier months stay in the panel with correct labels. Sixteen events
+are scorable at 24 months, 15 at 12 months (14 non-financial plus SVB). This is the binding constraint of
+the study, and Section 7 discusses what it does and does not bias.</p>
+<hr />
+<h2>3. Models and method</h2>
+<h3>3.1 Notation and the Merton model</h3>
+<p>On a filtered probability space (Ω, 𝓕, (𝓕_t), P), the firm's asset value follows a geometric Brownian motion
+under the physical measure P,</p>
+<p>dV_t = μ V_t dt + σ_V V_t dW_t,</p>
+<p>and under the risk-neutral measure Q the drift μ is replaced by the risk-free rate r. The firm has issued
+zero-coupon debt with face value F maturing at T (one year here). Equity holders receive max(V_T − F, 0), so
+equity is a European call on V with strike F:</p>
+<p>E = V N(d₁) − F e^{−rT} N(d₂),  d₁ = [ln(V/F) + (r + σ_V²/2)T] / (σ_V √T),  d₂ = d₁ − σ_V √T.   (1)</p>
+<p>By Itô's lemma, equity volatility and asset volatility are linked through the option's delta, ∂E/∂V = N(d₁):</p>
+<p>σ_E E = N(d₁) σ_V V.   (2)</p>
+<p>Default happens if V_T &lt; F. Under P,</p>
+<p>DD = [ln(V/F) + (μ − σ_V²/2)T] / (σ_V √T),  PD = P(V_T &lt; F) = N(−DD).   (3)</p>
+<p>Derivations are in Appendix A.</p>
+<h3>3.2 The seven scores</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Definition</th>
+<th>Fitted?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Solved DD</strong></td>
+<td>solve (1)–(2) for (V, σ_V) at each firm-month; DD from (3) with μ = r</td>
+<td>no</td>
+</tr>
+<tr>
+<td><strong>Naive DD</strong></td>
+<td>Bharath–Shumway: V = E + F, σ_D = 0.05 + 0.25 σ_E, σ_V = (E/V)σ_E + (F/V)σ_D, μ = r₁₂</td>
+<td>no</td>
+</tr>
+<tr>
+<td><strong>Placebo DD</strong></td>
+<td>solved DD after shuffling F across firms within each month (seed 27; 20 more seeds as robustness)</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Equity volatility</td>
+<td>σ_E</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Book leverage</td>
+<td>total liabilities / total assets</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Logits</td>
+<td>market-only (ln σ_E, r₁₂, ln E); volatility-only; balance-only (leverage, ln assets); same-inputs (ln E, ln F, ln σ_E, r₁₂); market + DD; DD only</td>
+<td>yes, out of sample</td>
+</tr>
+</tbody>
+</table></div>
+<p>The pre-registration left the drift of the solved DD open. The main specification uses μ = r, which makes the
+solved DD a pure function of (E, σ_E, F, r). The naive model's past-return drift is applied to the solved DD
+as an ablation, and it turns out to matter (Section 4.5).</p>
+<h3>3.3 Out-of-sample protocol</h3>
+<ul>
+<li><strong>Forecast dates</strong> are month ends. <strong>Target</strong> y_h = 1 if the firm's verified Chapter 11 filing falls in
+  (t, t + h months], for h = 3, 6, 12 (main) and 24. Rows on or after the event are dropped.</li>
+<li><strong>Labels are used only once resolved.</strong> A row dated t is scored only if t + h ≤ November 2026.</li>
+<li><strong>Logits</strong> are refit every January on all earlier rows whose label had resolved by that date (date ≤ 31 Dec of
+  the previous year − h). Features are standardised on the training rows, and the slopes carry a ridge penalty
+  of 1.0, which is a N(0, 1) prior. Each refit needs at least 4 distinct bankrupt firms in its training set.
+  The first refit with that many is January 2016, which fixes the <strong>common sample: January 2016 to
+  November 2025, 57,851 firm-months, 604 firms, 10 bankrupt firms</strong>. All H1–H5 tests use this sample, so
+  every score is compared on identical rows. Raw scores (the DDs, σ_E, leverage) need no fitting and are
+  also scored on the longer 2010–2025 sample.</li>
+<li><strong>Metric.</strong> The AUC is the probability that a randomly chosen firm-month that precedes a bankruptcy is ranked
+  riskier than a randomly chosen one that does not. It is the pre-registered main metric because DD is used
+  in practice to rank. Brier and log scores are reported for the scores that produce probabilities.</li>
+</ul>
+<h3>3.4 Inference</h3>
+<p>All intervals and p-values come from a <strong>firm-clustered bootstrap</strong> with 1,000 draws (seed 27). Each draw
+resamples firms with replacement and keeps all of a firm's months, since one firm's months are strongly
+dependent. Differences between scores are computed draw by draw on the same resample, so they are paired.
+The weighted AUC is computed exactly in O(n) per draw from firm multiplicity weights
+(<code>src/oos.py:FastAUC</code>, tested against the plain AUC on duplicated rows). One-sided p-values are the share of
+draws on the wrong side of the null. H1 is a TOST equivalence test with a ±0.01 margin. The five p-values are
+Holm-adjusted.</p>
+<hr />
+<h2>4. Results</h2>
+<h3>4.1 The horse race on one common sample</h3>
+<p><img alt="Same horse race, one common sample" loading="lazy" src="figures/fig2_auc_forest.png" /></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Score (2016–2025, 10 bankrupt firms)</th>
+<th>AUC</th>
+<th>95% CI</th>
+<th>Brier ×10³</th>
+<th>Log score ×10³</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naive DD</td>
+<td><strong>0.986</strong></td>
+<td>0.969–0.997</td>
+<td>21.0</td>
+<td>66.9</td>
+</tr>
+<tr>
+<td>Logit on DD's own inputs</td>
+<td>0.981</td>
+<td>0.958–0.996</td>
+<td>1.2</td>
+<td>5.8</td>
+</tr>
+<tr>
+<td>Logit: market variables + DD</td>
+<td>0.965</td>
+<td>0.908–0.996</td>
+<td>1.2</td>
+<td>6.6</td>
+</tr>
+<tr>
+<td>Solved Merton DD</td>
+<td>0.955</td>
+<td>0.890–0.993</td>
+<td>2.2</td>
+<td>11.5</td>
+</tr>
+<tr>
+<td>Logit on DD only</td>
+<td>0.952</td>
+<td>0.880–0.993</td>
+<td>1.5</td>
+<td>8.1</td>
+</tr>
+<tr>
+<td>Logit: volatility + return + size</td>
+<td>0.947</td>
+<td>0.855–0.995</td>
+<td>1.4</td>
+<td>7.1</td>
+</tr>
+<tr>
+<td>Equity volatility</td>
+<td>0.913</td>
+<td>0.785–0.986</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Logit: volatility only</td>
+<td>0.906</td>
+<td>0.765–0.987</td>
+<td>1.8</td>
+<td>9.6</td>
+</tr>
+<tr>
+<td>Placebo DD (debt shuffled)</td>
+<td>0.899</td>
+<td>0.730–0.989</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Book leverage</td>
+<td>0.718</td>
+<td>0.570–0.888</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Logit: leverage + size</td>
+<td>0.599</td>
+<td>0.393–0.806</td>
+<td>1.4</td>
+<td>10.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Base rate: 0.14% of firm-months precede a filing within 12 months.</p>
+<p>Everything built on market data ranks bankrupt firms extremely well, and the balance sheet on its own is
+weak. A logit on leverage and size is barely better than chance. The ordering within the top group is not
+the one theory suggests: the naive DD, which solves nothing, comes first.</p>
+<h3>4.2 The pre-registered hypotheses</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Claim</th>
+<th>Estimate</th>
+<th>95% CI</th>
+<th>p (raw)</th>
+<th>p (Holm)</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>naive and solved DD rank equally (|ΔAUC| &lt; 0.01)</td>
+<td>naive − solved = +0.031</td>
+<td>0.004 to 0.079</td>
+<td>0.686</td>
+<td>1.000</td>
+<td><strong>not supported</strong>: the naive DD is better</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>DD beats each leg alone (smaller of the two gaps)</td>
+<td>+0.049</td>
+<td>0.006 to 0.124</td>
+<td>&lt;0.001</td>
+<td>&lt;0.005</td>
+<td>supported</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>adding DD to market variables helps</td>
+<td>+0.018</td>
+<td>0.001 to 0.052</td>
+<td>&lt;0.001</td>
+<td>&lt;0.005</td>
+<td>supported</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>the formula adds nothing over its inputs</td>
+<td>same-inputs logit − DD = +0.026</td>
+<td>0.003 to 0.068</td>
+<td>&lt;0.001</td>
+<td>&lt;0.005</td>
+<td>supported, and more: the logit is better</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>placebo keeps ≤ 2/3 of DD's skill</td>
+<td>ratio 0.88</td>
+<td>0.59 to 0.99</td>
+<td>0.951</td>
+<td>1.000</td>
+<td><strong>not supported</strong>: the placebo keeps most of it</td>
+</tr>
+</tbody>
+</table></div>
+<p>p-values below 0.001 mean no bootstrap draw fell on the wrong side. With 1,000 draws that is the resolution
+of the test, not an exact zero.</p>
+<p>Read together, the five verdicts give a consistent picture. The balance sheet does carry information beyond
+the market variables (H2, H3), but not much (H5). And the Merton formula is not the best way to use it (H1,
+H4).</p>
+<h3>4.3 How much of DD is the balance sheet? The placebo</h3>
+<p>The placebo keeps 88% of the solved DD's skill above chance in the common sample. On the longer 2010–2025
+sample, with 14 bankrupt firms, it keeps 91% (AUC 0.928 against 0.971). Twenty more shuffles give placebo AUCs
+of 0.923 to 0.941 there (mean 0.933) and 0.899 to 0.922 in the common sample (mean 0.911), so the
+pre-registered draw is, if anything, on the unlucky side for the placebo (<code>results/placebo_draws.csv</code>).</p>
+<p>Why does someone else's debt work almost as well? Because DD's cross-sectional variation is dominated by
+σ_V ≈ σ_E E/V. A firm whose equity is very volatile has a low DD whatever its debt. The shuffle also keeps
+each month's distribution of F, so a random F still places each firm's equity at a typical level of
+leverage. The balance sheet decides the order <em>among</em> volatile firms, and that is where its 3–5 AUC points
+come from.</p>
+<p>Panel (a) of the star chart shows the same thing in event time. Twelve months before filing, the median
+bankrupt firm was among the riskiest 0.6% of the universe by DD, 1.3% by volatility alone, 2.4% by the
+placebo and 22% by book leverage. Two years before filing the ordering is the same, but all market signals
+are near the riskiest 5–8%. Book leverage barely moves until the final quarter.</p>
+<h3>4.4 The balance sheet's value grows with the horizon</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Horizon</th>
+<th>Bankrupt firms</th>
+<th>Solved DD</th>
+<th>Placebo DD</th>
+<th>σ_E alone</th>
+<th>Book leverage</th>
+<th>DD − placebo (95% CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 months</td>
+<td>12</td>
+<td>0.988</td>
+<td>0.965</td>
+<td>0.974</td>
+<td>0.795</td>
+<td>+0.022 (0.001 to 0.062)</td>
+</tr>
+<tr>
+<td>6 months</td>
+<td>12</td>
+<td>0.982</td>
+<td>0.946</td>
+<td>0.960</td>
+<td>0.778</td>
+<td>+0.035 (0.002 to 0.101)</td>
+</tr>
+<tr>
+<td>12 months</td>
+<td>14</td>
+<td>0.971</td>
+<td>0.928</td>
+<td>0.940</td>
+<td>0.772</td>
+<td>+0.043 (0.007 to 0.113)</td>
+</tr>
+<tr>
+<td>24 months</td>
+<td>15</td>
+<td>0.931</td>
+<td>0.880</td>
+<td>0.881</td>
+<td>0.747</td>
+<td>+0.051 (0.021 to 0.092)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Non-financial firms, all resolved months 2010–2025. Near the filing, the stock price has already done the
+work and the balance sheet adds about 2 points. Two years out, the market's signal is weaker (σ_E alone falls
+from 0.974 to 0.881) and the firm's own debt adds 5 points, the only horizon where the interval is clearly
+away from zero. This is the economically interesting result: <strong>the structural half of the structural model
+is a long-horizon signal</strong>. The rise is monotone, but the four intervals overlap, so the slope itself is not
+statistically established.</p>
+<h3>4.5 The formula is not the best aggregator</h3>
+<p>The same-inputs logit, which sees exactly ln E, ln F, ln σ_E and r₁₂, beats the solved DD by 2.6 points. Its
+coefficients at the last refit (standardised) are −2.19 on ln E and +2.52 on ln F, close to equal and opposite,
+so the logit has learned market leverage ln(F/E). The weight on ln σ_E is +0.30 and on the past return −0.90.
+Relative to Merton, the data put more weight on leverage and on recent returns and less on volatility.
+Campbell, Hilscher and Szilagyi (2008) report the same pattern on a CRSP-wide sample.</p>
+<p>The naive DD's win over the solved DD (H1) has a specific source. Its drift is the past 12-month stock return,
+which makes it partly a momentum signal. Giving the solved DD the same drift:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Sample</th>
+<th>Naive DD</th>
+<th>Solved DD (μ = r)</th>
+<th>Solved DD (μ = r₁₂)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2010 to 2018-03 (9 firms)</td>
+<td>0.976</td>
+<td><strong>0.982</strong></td>
+<td>0.952</td>
+</tr>
+<tr>
+<td>2018-04 to 2025 (6 firms)</td>
+<td><strong>0.986</strong></td>
+<td>0.957</td>
+<td>0.985</td>
+</tr>
+<tr>
+<td>2010–2025 (14 firms)</td>
+<td>0.979</td>
+<td>0.971</td>
+<td>0.965</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the first half the solved DD is slightly better and the drift hurts. In the second half the drift is the
+whole difference. With 6 and 9 bankrupt firms per half, I read this as "the drift matters and its sign is not
+stable", not as a rule.</p>
+<h3>4.6 Ranks well, prices badly</h3>
+<p><img alt="Calibration" loading="lazy" src="figures/fig3_calibration.png" /></p>
+<p>On all resolved non-financial firm-months from 2010 to 2025, the sum of the monthly 12-month PDs divided by 12
+(each firm-year is forecast twelve times) implies <strong>38.5 bankruptcies for the solved DD and 247 for the naive
+DD, against 14 bankrupt firms</strong>. The overstatement sits where it matters. Among firm-months with solved DD below
+0, the model says 64% and 22% filed within a year. Between 0 and 1 the model says 27% and 7.5% filed. Deep in
+the safe tail the model is too confident. One firm, PG&amp;E, filed in January 2019 from a solved DD above 4 for
+nine of its last twelve months. Its liabilities from the 2017–18 California wildfires were not on any balance
+sheet until shortly before the filing.</p>
+<p>This is the usual finding that N(−DD) is not a probability (Crosbie and Bohn 2003 map DD to empirical default
+frequencies for this reason). The logits, fitted on realised frequencies, have far better Brier and log
+scores than either DD.</p>
+<h3>4.7 Stress windows</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Window (forecast dates)</th>
+<th>Bankrupt firms</th>
+<th>Solved DD</th>
+<th>σ_E alone</th>
+<th>Book leverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COVID, 2019-07 to 2020-12</td>
+<td>4: McDermott, Chesapeake, Briggs &amp; Stratton, Denbury</td>
+<td>0.968 (0.948–0.993)</td>
+<td>0.947 (0.909–0.990)</td>
+<td>0.651 (0.431–0.959)</td>
+</tr>
+<tr>
+<td>Rates and banks, 2022–23</td>
+<td>non-financial: none scorable; financial: SVB</td>
+<td>SVB in the riskiest 3.7% of all firms and 1.7% of ~120 financials by DD (median month)</td>
+<td>riskiest 2% of financials</td>
+<td></td>
+</tr>
+<tr>
+<td>2008</td>
+<td>not scorable: XBRL balance sheets start in 2009–2011</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>In the COVID window, DD keeps its edge over volatility alone. SVB, the only scorable event of 2022–23, is
+more interesting than a single data point suggests. In the twelve months before the March 2023 run, its
+solved DD sat around 1.4 to 1.9 and ranked it among the riskiest 2% of financial firms in the median month. That
+was not because of its balance sheet: its book liabilities, mostly deposits, looked like any bank's.
+Its equity volatility was in the riskiest 2% of financials, as the market priced the unrealised losses on its
+bond portfolio. The model flagged SVB through the market leg, which is this paper's main result in a single
+case. One event cannot validate DD for banks, which is why financials stay out of the main test, as
+pre-registered.</p>
+<hr />
+<h2>5. Robustness and ablations</h2>
+<p><img alt="Robustness: sub-periods and ablations" loading="lazy" src="figures/fig4_subperiods_ablations.png" /></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Including financials (15 firms, 2010–2025)</td>
+<td>DD 0.968, placebo 0.926, σ_E 0.941: the same picture</td>
+</tr>
+<tr>
+<td>Debt-only default point (F = current debt + ½ long-term debt)</td>
+<td>DD falls to 0.767 (0.552–0.936). XBRL debt tags are missing or inconsistent for many firms, so total liabilities are the more reliable default point here</td>
+</tr>
+<tr>
+<td>Drift of the solved DD = past return</td>
+<td>0.965 vs 0.971 over 2010–2025; better after 2018, worse before (Section 4.5)</td>
+</tr>
+<tr>
+<td>20 placebo seeds</td>
+<td>placebo AUC 0.923–0.941 over 2010–2025; the H5 conclusion holds for every seed</td>
+</tr>
+<tr>
+<td>DD minus σ_E, by sub-period</td>
+<td>+0.020 (0.006–0.054) before 2018-04, +0.041 (0.007–0.114) after: positive in both</td>
+</tr>
+<tr>
+<td>Solver</td>
+<td>the two-equation solve converged for 100% of firm-months (</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>6. What drives the results</h2>
+<p>Why does a random firm's debt work almost as well as the firm's own? The placebo removes the firm's own F,
+but it keeps the two market signals of distress. <strong>Volatility</strong>: a firm heading for Chapter 11 has equity
+volatility in the top 1–2% of the universe a year before filing (Section 4.3), and DD divides by
+σ_V ≈ σ_E E/V. <strong>Collapsed equity</strong>: the placebo keeps E. A firm whose market value has fallen by 80% looks
+highly levered against <em>any</em> typical debt level drawn from the month's distribution, because ln(V/F) is low
+when E is small relative to F, whoever's F it is. Between them, these two inputs reproduce most of the ranking.
+The firm's own F adds information only where its debt is unusual for its equity value. That matters more at
+long horizons, before the stock price has fully reacted, and the debt load is a slow-moving state variable
+that the market has not yet priced in full.</p>
+<hr />
+<h2>7. Limitations</h2>
+<ol>
+<li><strong>Few events.</strong> 10 bankrupt firms in the common sample, 14 over 2010–2025. Every interval is wide, the
+   horizon profile's slope is not significant, and the sub-period comparisons rest on 6 and 9 firms. The
+   firm-cluster bootstrap is itself unreliable with this few event clusters (each draw has a different
+   number of bankrupt firms, and some have very few), so the intervals should be read as approximate.</li>
+<li><strong>The 2018 data gap is not random.</strong> The 13 unscorable events are concentrated in 2020–2024 retail,
+   pharma and offshore drilling, and those firms' last pre-filing years are missing from the panel as non-events
+   too. This shrinks the second-half sample and removes the slow-burn retail bankruptcies (JCPenney, Bed Bath &amp;
+   Beyond, Rite Aid, Big Lots), whose balance sheets were heavy with lease liabilities. If the balance sheet
+   mattered more for those, the placebo share reported here is an upper bound.</li>
+<li><strong>Restatements can leak.</strong> The XBRL frames API stores the latest filed value for a period. A balance sheet
+   restated after its first filing enters with the restated value from the original filing date. Restatements
+   of total assets and liabilities are rare and usually small, but this is a known look-ahead channel.</li>
+<li><strong>Selection by the S&amp;P 500.</strong> Firms entered the universe by being large. The conclusions are about large
+   firms that fall, not about the small-cap bankruptcies that dominate CRSP-wide counts.</li>
+<li><strong>Event definition.</strong> Chapter 11 by the registrant. Distressed exchanges, out-of-court restructurings and
+   payment defaults that never reached a filing are not events, so the target is bankruptcy, not default.</li>
+<li><strong>No 2008.</strong> XBRL begins in 2009 for the largest filers and 2011 for the rest. The study cannot say how DD
+   behaved in the financial crisis.</li>
+<li><strong>Financials.</strong> Shown apart, as pre-registered. One financial event (SVB, which DD did flag, through its
+   volatility) is not evidence about banks in general.</li>
+<li><strong>Pre-registration deviations</strong>, all made before the results they affect were seen, and all listed here:
+   (i) universe restricted to S&amp;P-ever firms, because no free source prices small bankrupt firms;
+   (ii) XBRL frames instead of company facts, for speed, with the same timing rule;
+   (iii) the hand check of each Item 1.03 filing excludes subsidiaries and emergence notices;
+   (iv) the logit ridge (1.0), the minimum of 4 training bankruptcies and therefore the 2016 start of the
+   common sample, which the pre-registration did not anticipate;
+   (v) the solved-DD drift (μ = r), which the pre-registration did not specify;
+   (vi) 20 extra placebo shuffles, added as robustness after the referee review (Section 8).</li>
+</ol>
+<hr />
+<h2>8. Referee-style self-review: what it changed</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Objection</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"One placebo shuffle is one random draw; the result may be luck."</td>
+<td>Added 20 more seeds. The pre-registered draw is at the low end of the placebo distribution, so H5's rejection is conservative. The shuffle is now ordered by (date, firm) before permuting, so a seed always gives the same draw.</td>
+</tr>
+<tr>
+<td>"Can a balance sheet ever enter before its period ended?"</td>
+<td>A new unit test checks it. It found one firm-quarter whose matched filing date preceded the period end by 237 days. Such matches are now discarded, and 20 share counts dated after their filing are now usable only from the later date. Results changed in the fourth decimal.</td>
+</tr>
+<tr>
+<td>"The share-count filter could be using the future."</td>
+<td>The unit-error filter is trailing: a jump is accepted only once a <em>later, different</em> filing confirms it. Three unit tests cover scale slips, confirmation, and a single filing carried forward.</td>
+</tr>
+<tr>
+<td>"Dropping firms with absurd market-to-assets uses the full sample."</td>
+<td>It removes four firms: two wrong ticker-to-CIK maps, plus Fannie Mae and Freddie Mac. None is a scored event, and the rule uses market-to-assets, not outcomes.</td>
+</tr>
+<tr>
+<td>"The 2022–23 window says SVB was 'missed'."</td>
+<td>An early draft read the stored percentile the wrong way round (a low DD percentile means <em>riskier</em>). The stress table now reports SVB's rank among all firms and among financials, and the text was corrected: DD flagged SVB, through volatility.</td>
+</tr>
+<tr>
+<td>"The naive DD's win contradicts Bharath–Shumway's equivalence."</td>
+<td>Bharath and Shumway also found the naive DD slightly better in some specifications. Here the source is isolated: the drift (Section 4.5).</td>
+</tr>
+<tr>
+<td>"AUC on 10 events is fragile."</td>
+<td>Stated in Limitations. Every headline is also given on the 14-event 2010–2025 sample and per sub-period, and the qualitative conclusions agree.</td>
+</tr>
+<tr>
+<td>"Is the price snapshot really what was used?"</td>
+<td><code>src/fetch_prices.py</code> downloads the pinned file, checks its SHA-256 and regenerates the two price files. The regenerated files match the committed ones to the fourth decimal.</td>
+</tr>
+<tr>
+<td>"The textbook PD is a straw man."</td>
+<td>Agreed. It is reported because it is still quoted as a probability in practice. The ranking results do not depend on it.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>9. Conclusion</h2>
+<p>On large US firms that fall from the S&amp;P 500, the Merton distance to default is an excellent bankruptcy
+ranker, but most of its skill is the stock market's. Replacing a firm's own debt with a random firm's
+keeps about 90% of DD's skill above chance. The firm's own balance sheet adds 2 AUC points three months
+before filing and 5 points two years before. The formula is not the best use of its inputs either: a refit
+logit of the same four variables, or the naive DD with its momentum drift, ranks better, and N(−DD) overstates
+bankruptcy frequencies roughly threefold. For a credit desk, the practical reading is to use DD for
+long-horizon screening, where the balance sheet earns its place. At short horizons, equity volatility and
+recent returns carry almost all of the information, and a calibrated logit should translate them into
+probabilities.</p>
+<hr />
+<h2>Appendix A. Derivations</h2>
+<p><strong>A.1 Equity as a call.</strong> With a single zero-coupon debt issue of face F due at T, at maturity the debt holders
+receive min(V_T, F) and the equity holders receive the residual, V_T − min(V_T, F) = max(V_T − F, 0). Under
+Q, V_T = V exp[(r − σ_V²/2)T + σ_V √T Z] with Z ~ N(0, 1). Then</p>
+<p>E = e^{−rT} E^Q[max(V_T − F, 0)] = e^{−rT} [E^Q(V_T 1{V_T &gt; F}) − F Q(V_T &gt; F)].</p>
+<p>Q(V_T &gt; F) = Q(Z &gt; −d₂) = N(d₂). For the first term, change measure with dQ<em>/dQ = V_T/(V e^{rT}), under which
+Z has mean σ_V √T, so E^Q[V_T 1{V_T &gt; F}] = V e^{rT} Q</em>(V_T &gt; F) = V e^{rT} N(d₁). This gives (1).</p>
+<p><strong>A.2 The volatility link.</strong> E_t = C(V_t, t) is a smooth function of V_t. By Itô's lemma the diffusion term of dE
+is C_V σ_V V dW, so the instantaneous volatility of E satisfies σ_E E = C_V σ_V V, and C_V = N(d₁) (the call's
+delta). This gives (2). It holds instantaneously. Using it with a 252-day σ_E assumes σ_E is roughly
+constant over the window, which it is not for firms approaching default (σ_E rises as leverage rises). This is
+the motivation for the iterative KMV estimator (A.5).</p>
+<p><strong>A.3 Distance to default and PD.</strong> Under P, ln V_T = ln V + (μ − σ_V²/2)T + σ_V √T Z. Default V_T &lt; F occurs iff
+Z &lt; −[ln(V/F) + (μ − σ_V²/2)T]/(σ_V √T) = −DD, so PD = N(−DD). With μ = r, N(−DD) = N(−d₂) is the
+risk-neutral default probability, which overstates the physical one when μ &gt; r. This is one of the reasons
+the textbook PD is badly calibrated.</p>
+<p><strong>A.4 Solving the two equations.</strong> For fixed σ_V, the call price is strictly increasing and convex in V, with
+∂E/∂V = N(d₁) ∈ (0, 1) and bounds V − F e^{−rT} ≤ C ≤ V. So V lies in [E, E + F e^{−rT}], and Newton's method
+started at the upper bound decreases monotonically to the root (convexity). The implementation
+(<code>src/merton.py:invert_call_for_V</code>) adds a safeguard that never steps below the midpoint to the lower bound.
+That leaves one equation in σ_V, g(σ_V) = N(d₁)σ_V V(σ_V) − σ_E E = 0. I solve it by bisection on ln σ_V over
+[10⁻⁴, 5], which cannot diverge for deeply insolvent firms. A root is accepted if |g| &lt; 10⁻⁶ σ_E E and
+E/(E + F) &gt; 0.1% (below that the system is close to unidentified). I do not prove the root is unique. On this
+panel every firm-month met the tolerance, and the unit tests recover (V, σ_V) from synthetic (E, σ_E) to 10⁻⁸.</p>
+<p><strong>A.5 Naive DD.</strong> Bharath and Shumway (2008) skip the solve: V = E + F, debt volatility σ_D = 0.05 + 0.25σ_E
+(debt of risky firms is riskier), σ_V = (E/V)σ_E + (F/V)σ_D (a weighted average, ignoring correlation),
+and μ = the firm's past-year stock return. The iterative KMV estimator, which inverts (1) on each day of
+the past year and re-estimates σ_V from implied asset returns until convergence, is implemented and
+unit-tested (<code>iterative_kmv</code>). As pre-registered, it is not run on the panel, because Bharath and Shumway
+find it ranks like the solved DD and it needs a year of daily share counts per forecast.</p>
+<p><strong>A.6 AUC and its clustered bootstrap.</strong> For scores s and labels y, AUC = P(s_i &gt; s_j | y_i = 1, y_j = 0) + ½
+P(s_i = s_j | ·), the Mann–Whitney statistic divided by n₁n₀. In a bootstrap draw firm k appears w_k times. The
+weighted AUC is Σ_{i:y=1} Σ_{j:y=0} w_i w_j [1{s_i &gt; s_j} + ½ 1{s_i = s_j}] / (Σ_{y=1} w_i Σ_{y=0} w_j),
+computed in one pass over pre-sorted scores. Paired differences use the same w for both scores.</p>
+<p><strong>A.7 Penalised logit.</strong> For standardised features x and labels y, the fitted β maximises
+Σ_i [y_i x_iᵀβ − ln(1 + e^{x_iᵀβ})] − (λ/2)‖β_{−0}‖², with λ = 1 and the intercept unpenalised. That is the
+posterior mode under independent N(0, 1) priors on the slopes. Newton steps are halved until the objective
+increases. With 4–14 training bankruptcies an unpenalised fit can separate the data, and its coefficients then
+diverge.</p>
+<p><strong>A.8 TOST and Holm.</strong> H1 rejects non-equivalence at 5% if the bootstrap 90% interval of ΔAUC lies inside
+(−0.01, 0.01). Its p-value is the larger of the two one-sided p-values. Holm (1979): sort the five p-values,
+multiply the k-th smallest by (5 − k + 1), and enforce monotonicity.</p>
+<hr />
+<h2>Reproduce</h2>
+<pre><code class="language-bash">pip install -r requirements.txt
+bash run_all.sh          # about 5 minutes: evaluation, figures, 19 unit tests
+python src/fetch_prices.py   # optional: rebuild the price files from the pinned 237 MB snapshot
+</code></pre>
+<p><code>src/data.py</code> builds the point-in-time panel; <code>src/merton.py</code> holds the naive, solved and iterative DD
+engines; <code>src/oos.py</code> the features, placebo, expanding-window logits and fast clustered AUC;
+<code>src/stats.py</code> the logit, scores and multiple-testing helpers; <code>src/evaluate.py</code> writes every table in
+<code>results/</code>; <code>src/figures.py</code> draws the four figures. The tests cover the Merton engines against closed-form
+round trips, the AUC and bootstrap, the logit, the share-count filter, event labelling and the
+balance-sheet timing rule.</p>
+<h2>References</h2>
+<ul>
+<li>Afik, Z., Arad, O. and Galil, K. (2016). Using Merton model for default prediction: an empirical assessment of
+  selected alternatives. <em>Journal of Empirical Finance</em> 35.</li>
+<li>Bharath, S. and Shumway, T. (2008). Forecasting default with the Merton distance to default model. <em>Review of
+  Financial Studies</em> 21(3).</li>
+<li>Black, F. and Scholes, M. (1973). The pricing of options and corporate liabilities. <em>Journal of Political
+  Economy</em> 81(3).</li>
+<li>Campbell, J., Hilscher, J. and Szilagyi, J. (2008). In search of distress risk. <em>Journal of Finance</em> 63(6).</li>
+<li>Crosbie, P. and Bohn, J. (2003). Modeling default risk. Moody's KMV.</li>
+<li>Duffie, D., Saita, L. and Wang, K. (2007). Multi-period corporate default prediction with stochastic
+  covariates. <em>Journal of Financial Economics</em> 83(3).</li>
+<li>Hillegeist, S., Keating, E., Cram, D. and Lundstedt, K. (2004). Assessing the probability of bankruptcy.
+  <em>Review of Accounting Studies</em> 9(1).</li>
+<li>Holm, S. (1979). A simple sequentially rejective multiple test procedure. <em>Scandinavian Journal of
+  Statistics</em> 6(2).</li>
+<li>Jones, E. P., Mason, S. and Rosenfeld, E. (1984). Contingent claims analysis of corporate capital structures:
+  an empirical investigation. <em>Journal of Finance</em> 39(3).</li>
+<li>Merton, R. (1974). On the pricing of corporate debt: the risk structure of interest rates. <em>Journal of
+  Finance</em> 29(2).</li>
+<li>Ronn, E. and Verma, A. (1986). Pricing risk-adjusted deposit insurance: an option-based model. <em>Journal of
+  Finance</em> 41(4).</li>
+<li>Schuirmann, D. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing
+  the equivalence of average bioavailability. <em>Journal of Pharmacokinetics and Biopharmaceutics</em> 15(6).</li>
+<li>Shumway, T. (2001). Forecasting bankruptcy more accurately: a simple hazard model. <em>Journal of Business</em>
+  74(1).</li>
+<li>Vassalou, M. and Xing, Y. (2004). Default risk in equity returns. <em>Journal of Finance</em> 59(2).</li>
+</ul>
+<footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/27-merton-distance-to-default">27-merton-distance-to-default on GitHub</a>.</footer>
+</div>
+</body>
+</html>
