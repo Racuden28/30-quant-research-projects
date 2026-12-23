@@ -1,0 +1,6 @@
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+matplotlib>=3.8
+pytest>=7.4
+# optional: numba>=0.59 speeds up the stage-1 simulator (identical fills without it)
