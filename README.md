@@ -41,7 +41,7 @@ in the write-up as CSV, and a section on what does *not* work.
 | 26 | [Heston From Six Public Numbers](26-heston-public-indices/) | Can Heston be calibrated from free CBOE indices, and does it agree with itself? | ✅ Published |
 | 27 | [Fallen Giants](27-merton-distance-to-default/) | How much of Merton's distance to default comes from the balance sheet rather than the stock market? | ✅ Published |
 | 28 | Market-making agent | | ⏳ Planned |
-| 29 | Optimal execution | | ⏳ Planned |
+| 29 | [The Best Impact Forecaster Is the Worst Execution Model](29-execution-impact-model-risk/) | If you pick your impact model by how well it forecasts, what does it cost your execution? | ✅ Published |
 | 30 | [Deep Hedging Outside the Simulator](30-deep-hedging-sim-to-real/) | How much of a deep hedger's edge survives on 76 years of real S&P 500 options, and what has it learned? | ✅ Published |
 
 ## Standards every project follows

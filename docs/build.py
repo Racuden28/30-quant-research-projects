@@ -65,7 +65,8 @@ PROJECTS = [
     (26, "26-heston-public-indices", "Heston From Six Public Numbers",
      "Can Heston be calibrated from free CBOE indices, and does it agree with itself?"), (27, "27-merton-distance-to-default", "Fallen Giants",
      "How much of Merton's distance to default comes from the balance sheet rather than the stock market?"),
-    (28, None, "Market-making agent", ""), (29, None, "Optimal execution", ""),
+    (28, None, "Market-making agent", ""), (29, "29-execution-impact-model-risk", "The Best Impact Forecaster Is the Worst Execution Model",
+     "If you pick your impact model by how well it forecasts, what does it cost your execution?"),
     (30, "30-deep-hedging-sim-to-real", "Deep Hedging Outside the Simulator",
      "How much of a deep hedger's edge survives on 76 years of real S&P 500 options, and what has it learned?"),
 ]

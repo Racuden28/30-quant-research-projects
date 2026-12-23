@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Best Impact Forecaster Is the Worst Execution Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="If you pick your impact model by how well it forecasts, what does it cost your execution?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  /* Layout: single reading column (~68ch) with full-bleed figures; landing = tiered index of 30 rows */
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#12151a; --fg2:#4a5160; --muted:#7a8291; --rule:#dde1e7;
+  --accent:#1c5cab; --accent-soft:#e3edf9; --figure:#fcfcfb; --code:#eef1f5;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1216; --surface:#161a20; --fg:#e6e8ec; --fg2:#b4bac5; --muted:#8a92a0; --rule:#2a303a;
+  --accent:#6da7ec; --accent-soft:#16263b; --figure:#fcfcfb; --code:#1c2129; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --surface:#161a20; --fg:#e6e8ec; --fg2:#b4bac5; --muted:#8a92a0; --rule:#2a303a;
+  --accent:#6da7ec; --accent-soft:#16263b; --figure:#fcfcfb; --code:#1c2129; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:46rem;margin:0 auto;padding-block:2.5rem 4rem}
+.wide{max-width:64rem}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .6rem;font-weight:700}
+h2{font-size:1.55rem;margin:2.8rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-weight:700}
+h3{font-size:1.15rem;margin:2rem 0 .5rem;font-weight:600}
+p,li{color:var(--fg)}
+.eyebrow{font:500 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.15rem;color:var(--fg2)}
+nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  font:500 .8rem var(--mono);color:var(--muted);padding-bottom:1rem;border-bottom:1px solid var(--rule)}
+nav.top a{text-decoration:none}
+img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
+  border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.table-scroll{overflow-x:auto;margin:1.2rem 0}
+table{border-collapse:collapse;font-size:.86rem;min-width:100%}
+th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--fg2);background:var(--surface)}
+td{font-variant-numeric:tabular-nums}
+code{font:.85em var(--mono);background:var(--code);padding:.1em .35em;border-radius:3px}
+pre{background:var(--code);padding:1rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.5}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:3px solid var(--accent);color:var(--fg2)}
+hr{border:0;border-top:1px solid var(--rule);margin:2rem 0}
+hr + h2{border-top:0;padding-top:0;margin-top:1rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+/* landing */
+.hero{padding-block:2rem 1rem}
+.tier{margin-top:2.5rem}
+.tier h2{border:0;padding:0;margin:0 0 .8rem;font-size:1rem;font-family:var(--mono);font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rows{display:grid;gap:0;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:1rem;align-items:baseline;
+  padding:.85rem 0;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
+.row .n{font:600 1rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.row .t{font-weight:600;min-width:0}
+.row .q{display:block;font-weight:400;color:var(--fg2);font-size:.92rem;margin-top:.2rem}
+.row .s{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+a.row:hover .t{color:var(--accent)}
+a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;border-radius:3px}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem 2rem;margin-top:1rem}
+.principles div{font-size:.92rem;color:var(--fg2)}
+.principles b{display:block;color:var(--fg);font-family:var(--display);font-size:1rem}
+@media (max-width:480px){.row{grid-template-columns:2.4rem minmax(0,1fr)}.row .s{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 29 / 30</span></nav>
+<p class="eyebrow" style="margin-top:2rem">Working paper · Project 29</p>
+<h1>The Best Impact Forecaster Is the Worst Execution Model</h1>
+<p><strong>Impact-model risk in optimal execution, tested out of sample on Binance minute order flow (2018–2026)</strong></p>
+<p>Project 29 of <em>30 Quant Research Projects</em>. Code, data, results and figures in this folder; one command (<code>./run_all.sh</code>) reproduces every number below.</p>
+<p><img alt="Star chart" loading="lazy" src="figures/fig1_star_forecast_vs_trade.png" /></p>
+<h2>Abstract</h2>
+<p>Optimal-execution schedules are only as good as the price-impact model they are optimised against, yet practitioners usually pick that model by how well it <em>fits</em> or <em>forecasts</em> prices. I test whether that choice rule is safe. On a walk-forward panel of 1-minute Binance spot data for six coins (BTC, ETH, XRP, LTC, LINK, DOGE; 3,029 sampled days, 2,618 coin-days in 44 coin-years of out-of-sample tests from 2019 to October 2026, plus six stress windows), I fit seven propagator models of signed taker flow, from Kyle's permanent impact to a concave power-law propagator, and use each one both to forecast returns and to schedule a 15-, 60- or 240-minute order. The concave model is the best forecaster at one minute (out-of-sample R² +6.6 points over the linear power law, 95% CI [5.8, 7.4], better in 44 of 44 coin-years), but its edge disappears by 60 minutes (−1.2 [−2.5, 0.0]) while impact <em>decay</em> becomes what matters (+5.2 [2.4, 8.3]). Used for trading, the concave model is the worst choice: its fitted kernels break Gatheral's no-dynamic-arbitrage condition δ+β ≥ 1 in 82% of test-year fits, its "optimal" schedule is close to one block trade, and it costs 39–46% more impact than the best schedule under the three decaying linear models (and 12% more even under Almgren-Chriss), while TWAP is within 0–2.1%. The robust (minimax-regret) schedule does not rescue it out of sample (worst-case regret 68% vs 47%). The gain from optimising against the right linear model is real but tiny: 1.2% [0.7%, 1.5%] of impact, about 0.15 bps on a 12.8 bps order, next to a 10 bps exchange fee. In crashes, the linear model sees impact per unit of volatility rise 2.9–3.5× (COVID, May 2021, October 2025), while the concave model reads the October 2025 liquidations as an 8× <em>improvement</em> in liquidity. <strong>Forecast with curvature, trade with a linear decaying kernel, and treat model choice as a risk.</strong></p>
+<h2>1. Question and hypotheses</h2>
+<p>The literature has two largely separate threads. One estimates impact: the propagator of Bouchaud et al. (2004), concave "square-root" impact of metaorders (Tóth et al. 2011; Donier and Bonart 2015 for Bitcoin; <a href="../12-momentum-trading-costs/">project 12</a> in this portfolio), and the crossover from concave to linear aggregate impact as the time scale grows (Patzelt and Bouchaud 2018). The other optimises schedules given a model: Almgren and Chriss (2000), Obizhaeva and Wang (2013), Alfonsi, Schied and Slynko (2012), Gatheral (2010), Curato, Gatheral and Lillo (2017). Papers in the second thread rarely ask what happens when the schedule is optimised against one model and the world follows another, and papers in the first rarely ask whether the best-fitting model is a usable cost model.</p>
+<p><strong>Question.</strong> If you choose your impact model by out-of-sample forecasting accuracy, how much does the resulting execution schedule cost you when another plausible model is true, and does a robust schedule fix it?</p>
+<p>Pre-registered hypotheses (design fixed in November 2026 before the data were downloaded; deviations in §9):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Hypothesis</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1a</td>
+<td>Temporary impact exists: Almgren-Chriss (AC) beats permanent-only (PERM)</td>
+<td>Δ OOS R², day-level block bootstrap, Holm across coins</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>Impact decays: power-law propagator (POW) beats AC</td>
+<td>same</td>
+</tr>
+<tr>
+<td>H1b</td>
+<td>Decay is slower than exponential: POW beats EXP</td>
+<td>same</td>
+</tr>
+<tr>
+<td>H1c</td>
+<td>A free 241-lag kernel (NP) beats POW (POW is misspecified)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>Impact is concave in flow: NLPOW beats POW</td>
+<td>same, and by horizon</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Concavity is in liquidity time: NLPOWLT beats NLPOW</td>
+<td>same</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>Among linear models, schedule regret from model error is small (&lt; 5% of impact); misjudging curvature costs much more</td>
+<td>regret matrix with cluster-bootstrap CIs</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>A minimax-regret schedule over all models cuts worst-case regret out of sample</td>
+<td>worst-case regret, train-year design</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Data</h2>
+<p><strong>Source.</strong> Binance public archive (<code>data.binance.vision</code>), spot 1-minute klines (close, quote volume, taker-buy quote volume, high, low, trade count) and daily klines, USDT pairs. Binance blocks cloud machines, so the archive was read in a normal browser tab (<code>src/fetch_binance_browser.js</code>); see <em>Reproducibility</em>.</p>
+<p><strong>Universe.</strong> BTC, ETH (deep), XRP, DOGE (retail-heavy, mid depth), LTC, LINK (thin: median ADV 38–48 M$, 3–9% zero-volume minutes). The spread of liquidity is the point: a schedule rule must work in a thin book too. The same minute sample is reused on purpose by <a href="../28-market-making-toxicity/">project 28</a> (market making); no other project uses it.</p>
+<p><strong>Sample.</strong> Every UTC day whose index since 1970-01-01 is divisible by 6 (the weekday rotates), from 2018-01-01 (or listing + 1 day) to 2026-10-28, plus every day of six stress windows, flagged and excluded from the walk-forward panel:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Window</th>
+<th>Dates</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COVID crash</td>
+<td>2020-03-09 to 03-20</td>
+<td>cross-asset liquidity crisis</td>
+</tr>
+<tr>
+<td>May-2021 crash</td>
+<td>2021-05-17 to 05-24</td>
+<td>China mining ban, leverage flush</td>
+</tr>
+<tr>
+<td>Terra/LUNA</td>
+<td>2022-05-07 to 05-16</td>
+<td>algorithmic stablecoin collapse</td>
+</tr>
+<tr>
+<td>FTX</td>
+<td>2022-11-06 to 11-14</td>
+<td>exchange failure</td>
+</tr>
+<tr>
+<td>Yen carry unwind</td>
+<td>2024-08-02 to 08-07</td>
+<td>cross-asset deleveraging</td>
+</tr>
+<tr>
+<td>Oct-2025 liquidations</td>
+<td>2025-10-09 to 10-13</td>
+<td>record perpetual-futures liquidations</td>
+</tr>
+</tbody>
+</table></div>
+<p>2008 is not available (Bitcoin did not trade); 2020 and 2022 are covered three times over.</p>
+<p><strong>Data checks</strong> (<code>results/data_checks.csv</code>): 442–534 usable regular days per coin (3,029 in all; 2,618 coin-days fall in test years), 41 stress days each, missing minutes 0.05%, last day 2026-10-28. Days without an ex-ante ADV or σ (the first 30 days of each coin) are dropped; missing minutes are excluded from the targets.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Coin</th>
+<th>Usable days</th>
+<th>Median ADV (M$)</th>
+<th>Median daily σ (bps)</th>
+<th>Zero-volume minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BTC</td>
+<td>534</td>
+<td>1,544</td>
+<td>288</td>
+<td>0.02%</td>
+</tr>
+<tr>
+<td>ETH</td>
+<td>534</td>
+<td>758</td>
+<td>386</td>
+<td>0.02%</td>
+</tr>
+<tr>
+<td>XRP</td>
+<td>514</td>
+<td>165</td>
+<td>389</td>
+<td>0.14%</td>
+</tr>
+<tr>
+<td>LTC</td>
+<td>534</td>
+<td>38</td>
+<td>419</td>
+<td>0.37%</td>
+</tr>
+<tr>
+<td>LINK</td>
+<td>471</td>
+<td>48</td>
+<td>460</td>
+<td>3.3%</td>
+</tr>
+<tr>
+<td>DOGE</td>
+<td>442</td>
+<td>99</td>
+<td>415</td>
+<td>9.2%</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Model</h2>
+<p>For coin <em>i</em>, UTC day <em>d</em>, minute <em>t</em> = 0…1439, with information set 𝓕_{d−1} (everything up to the end of day <em>d</em>−1):</p>
+<ul>
+<li>σ_d: EWMA (λ = 0.94) daily volatility of daily log returns up to <em>d</em>−1, in bps (𝓕_{d−1}-measurable).</li>
+<li>ADV_d: mean daily quote volume over days <em>d</em>−30…<em>d</em>−1.</li>
+<li>y_t = 10⁴ log(P_t / P_{t−1}) / σ_d: the minute return in units of ex-ante daily σ.</li>
+<li>x_t = (2·TBQ_t − QV_t) / ADV_d: signed taker flow (buyer-initiated minus seller-initiated quote volume) as a fraction of ADV.</li>
+<li>w_t: ex-ante intraday volume intensity (training-year mean profile, 31-minute smoothing, day-of-week factor), mean 1.</li>
+<li>z_t = f_δ(x_t / w_t^γ), with f_δ(u) = sign(u)|u|^δ.</li>
+</ul>
+<p>Every model is a propagator</p>
+<p>y_t = Σ_{τ=0}^{L} g(τ) z_{t−τ} + e_t,  K(τ) = Σ_{s≤τ} g(s), L = 240 minutes,</p>
+<p>so K(τ) is the price response τ minutes after one unit of transformed flow:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>K(τ)</th>
+<th>δ</th>
+<th>γ</th>
+<th>Free shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PERM (Kyle)</td>
+<td>λ</td>
+<td>1</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AC (Almgren-Chriss)</td>
+<td>λ + η·1{τ=0}</td>
+<td>1</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>EXP (Obizhaeva-Wang)</td>
+<td>λ + A e^{−τ/τ₀}</td>
+<td>1</td>
+<td>0</td>
+<td>τ₀</td>
+</tr>
+<tr>
+<td>POW (Bouchaud / Gatheral)</td>
+<td>λ + A (1+τ/τ₀)^{−β}</td>
+<td>1</td>
+<td>0</td>
+<td>τ₀, β</td>
+</tr>
+<tr>
+<td>NLPOW</td>
+<td>as POW</td>
+<td>free</td>
+<td>0</td>
+<td>τ₀, β, δ</td>
+</tr>
+<tr>
+<td>NLPOWLT</td>
+<td>as POW</td>
+<td>free</td>
+<td>free</td>
+<td>τ₀, β, δ, γ</td>
+</tr>
+<tr>
+<td>NP</td>
+<td>free g(0…240)</td>
+<td>1</td>
+<td>0</td>
+<td>241 lags</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Estimation.</strong> Amplitudes (λ, η, A) enter linearly and are profiled out by OLS; shape parameters are found by Nelder-Mead on the profiled residual sum of squares (bounds τ₀ ∈ [0.05, 500], β ∈ [0.01, 3], δ ∈ [0.1, 1.5], γ ∈ [−1, 2]), started from a grid. Flow is winsorised at the 99.99% training quantile. Convolutions run within a day only (sampled days are not consecutive), so the first 240 minutes of each day use truncated history and are scored only from minute 240 on.</p>
+<p><strong>Execution cost.</strong> An order of size X (fraction of ADV) is split into v_1…v_N ≥ 0, Σv_t = X, one slice per minute, traded uniformly within the minute. The expected impact cost in σ units is</p>
+<p>C(v) = Σ_t v_t [ Σ_{s&lt;t} K(t−s) z_s + c₀ K(0) z_t ],  z_t = f_δ(v_t / w_t^γ),  c₀ = 1/(1+δ),</p>
+<p>where c₀ is the average of f_δ(s·v)/f_δ(v) over s ∈ [0,1] (a slice pays on average 1/(1+δ) of its own instantaneous impact; Appendix A). For δ = 1 this is a quadratic form vᵀMv with M_{ts} = ½K(|t−s|) off the diagonal; it is positive definite when K is convex and decreasing (Alfonsi, Schied and Slynko 2012), and the optimum is an exact QP on the simplex (active-set solver, <code>execution.qp_simplex</code>). For δ &lt; 1 the cost is not convex; I use SLSQP with an analytic gradient from four starts (flat, U-shaped, front-loaded, block), schedules held constant within 4-minute blocks when N = 240.</p>
+<p><strong>No-dynamic-arbitrage.</strong> With K(τ) ∝ τ^{−β} and f(v) ∝ v^δ, Gatheral (2010) shows that a round trip can have negative expected cost (price manipulation) unless δ + β ≥ 1. A fitted model that breaks this condition cannot be a consistent cost model for one's own order, whatever its forecasting skill.</p>
+<h2>4. Method</h2>
+<p><strong>Walk-forward.</strong> For each coin and calendar year y ≥ first full year: fit all seven models on the sampled regular days of year y−1 (<em>design</em> fit), then score them on year y without refitting (OOS R² of y at 1-, 15- and 60-minute aggregation of predicted and realised returns). Separately fit all models on year y (<em>truth</em> fits), used only as candidate "true" worlds for costing schedules. 44 coin-years in total (BTC, ETH, LTC 2019–2026; XRP, LINK 2020–2026; DOGE 2021–2026; 2026 runs to 28 October).</p>
+<p><strong>Execution backtest.</strong> For each coin-year, horizon N ∈ {15, 60, 240} minutes, participation π ∈ {1%, 5%, 10%, 25%} of window volume (X = π · Σ w_t / 1440) and start hours (00, 04, …, 20 UTC; 00/08/16 for N = 240): build TWAP, VWAP (∝ w_t), BLOCK (all in minute 1), the optimum under each design model (OPT_EXP, OPT_POW, OPT_NLPOW, OPT_NLPOWLT, OPT_NP), and ROBUST = argmin_v max_j C_j(v)/C_j(v_j*) over the six design models. Each schedule is costed under each of the six truth models; regret = C_truth(v)/C_truth(oracle) − 1, where the oracle is the best schedule found for that truth (its own optimum, or any candidate if cheaper, because the concave cost is non-convex). 142,560 schedule-truth evaluations. Headline order: 60 minutes, 10% participation.</p>
+<p><strong>Timing risk.</strong> For each coin and horizon, the pooled second-moment matrix of minute price paths relative to the arrival price gives the standard deviation of each schedule's implementation shortfall from price moves alone.</p>
+<p><strong>Stress.</strong> For each window, design fit = sampled days of the 365 days before; truth fit = the window itself. Multiplier = TWAP cost under the window kernel / TWAP cost under the pre-window kernel (both in σ units, so it measures impact per unit of risk).</p>
+<p><strong>Liquidity through time.</strong> One pooled POW shape per coin with monthly amplitudes gives the monthly cost of the headline TWAP.</p>
+<p><strong>Inference.</strong> Pooled CIs are cluster bootstraps over coin-years (5,000 draws, seed 2029). Per-coin tests use day-level loss differentials of 60-minute-block SSE with a day block bootstrap, Holm-adjusted across the six coins within each hypothesis.</p>
+<h2>5. Results</h2>
+<h3>5.1 Forecasting: concavity wins the minute, decay wins the hour</h3>
+<p>Mean OOS R² across 44 coin-years (95% cluster-bootstrap CI):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>1 min</th>
+<th>15 min</th>
+<th>60 min</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PERM</td>
+<td>17.4%</td>
+<td>20.7%</td>
+<td>15.5%</td>
+</tr>
+<tr>
+<td>AC</td>
+<td>17.7%</td>
+<td>22.4%</td>
+<td>19.7%</td>
+</tr>
+<tr>
+<td>EXP</td>
+<td>17.9%</td>
+<td>23.8%</td>
+<td>23.5%</td>
+</tr>
+<tr>
+<td>POW</td>
+<td>17.9%</td>
+<td>24.4%</td>
+<td><strong>24.8%</strong> [22.1, 27.7]</td>
+</tr>
+<tr>
+<td>NP</td>
+<td>17.3%</td>
+<td>23.9%</td>
+<td>24.7%</td>
+</tr>
+<tr>
+<td>NLPOW</td>
+<td><strong>24.5%</strong> [22.9, 26.3]</td>
+<td><strong>28.2%</strong></td>
+<td>23.6%</td>
+</tr>
+<tr>
+<td>NLPOWLT</td>
+<td>24.5%</td>
+<td>28.2%</td>
+<td>23.6%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Signed taker flow explains a quarter of minute returns, as in order-flow-imbalance studies (Cont, Kukanov and Stoikov 2014). The feature comparisons (figure 1A, <code>results/gain_by_horizon.csv</code>):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Gain in R² points</th>
+<th>1 min</th>
+<th>15 min</th>
+<th>60 min</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Concavity (NLPOW − POW)</td>
+<td><strong>+6.58</strong> [5.75, 7.42], 100% of coin-years</td>
+<td>+3.85 [2.91, 4.84]</td>
+<td>−1.21 [−2.48, 0.05]</td>
+</tr>
+<tr>
+<td>Decay (POW − AC)</td>
+<td>+0.21 [0.15, 0.27]</td>
+<td>+1.97 [0.93, 3.14]</td>
+<td><strong>+5.19</strong> [2.45, 8.27]</td>
+</tr>
+<tr>
+<td>Slow vs exponential decay (POW − EXP)</td>
+<td>+0.04</td>
+<td>+0.56 [0.31, 0.84]</td>
+<td>+1.31 [0.44, 2.30]</td>
+</tr>
+<tr>
+<td>Temporary impact (AC − PERM)</td>
+<td>+0.33</td>
+<td>+1.67</td>
+<td>+4.16 [2.32, 6.32]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per-coin tests at 60 minutes, Holm-adjusted (<code>results/hypothesis_tests_fit.csv</code>):</p>
+<ul>
+<li><strong>H1a (temporary impact)</strong>: supported in BTC, ETH, XRP, LTC (p_Holm ≤ 0.006); positive but p_Holm = 0.054 in DOGE and LINK.</li>
+<li><strong>H1 (decay)</strong>: positive in all six coins (+1.1 to +12.1 points), significant after Holm in BTC and XRP; ETH 0.08.</li>
+<li><strong>H1b (slower than exponential)</strong>: positive in all six (+0.5 to +1.7 points); significant after Holm only in XRP (p = 0.02), the others 0.06–0.10.</li>
+<li><strong>H1c (free kernel beats POW)</strong>: rejected; NP is never significantly better (largest gain +0.03 points, DOGE) and is significantly worse in XRP. The two-parameter power law is not the bottleneck (figure 2).</li>
+<li><strong>H2 (concavity)</strong> at the 60-minute horizon: supported only in DOGE (+3.2 points, p = 0.005); significantly <em>negative</em> in BTC (−4.0) and XRP (−3.7).</li>
+<li><strong>H3 (liquidity time)</strong>: rejected in every coin; γ is negative in most fits, the opposite sign to the liquidity-time hypothesis.</li>
+</ul>
+<p>This is the concave-to-linear crossover of aggregate impact reported for equities and futures by Patzelt and Bouchaud (2018), reproduced out of sample on crypto spot: curvature describes how the <em>next minute</em> reacts to a burst of flow, not where the price settles an hour later.</p>
+<h3>5.2 The concave model is not an admissible cost model</h3>
+<p>Median fitted parameters (<code>results/summary_params.csv</code>): NLPOW δ = 0.59 (IQR 0.54–0.64), β = 0.23 (0.05–0.39), τ₀ = 2.6 minutes; POW β = 0.19, τ₀ = 1.4 minutes. <strong>δ + β &lt; 1 in 77% of training-year and 82% of test-year NLPOW fits</strong> (figure 5; <code>results/gatheral_condition.csv</code>). About a quarter of the fits (23%) sit at the lower bound of β, i.e. the curvature is bought by making the transient part almost permanent. Per-minute concavity makes every large slice cheap per unit, and slow decay means the price displaced by that slice barely recovers anyway, so the optimiser trades almost everything at once (figure 4: about all of a 60-minute BTC order in the first minute). On synthetic kernels with δ = 0.6 the first-minute share is 99% when β = 0.1 (inadmissible), 69% at β = 0.6 and 48% at β = 0.9 (<code>tests/test_execution.py</code>): curvature alone front-loads, and the violation of δ + β ≥ 1 turns front-loading into a block trade. Curato, Gatheral and Lillo (2017) study optimal execution in exactly this class of models and stress that the no-arbitrage constraint must bind for the optimum to be meaningful; here the fitted parameters fall outside it in 75–86% of fits in every coin.</p>
+<h3>5.3 What choosing the wrong model costs</h3>
+<p>Extra impact over the best schedule, 60-minute order at 10% participation, mean over 44 coin-years × 6 start hours (figure 3; <code>results/regret_matrix.csv</code>):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Schedule ↓ / truth →</th>
+<th>AC</th>
+<th>EXP</th>
+<th>POW</th>
+<th>NP</th>
+<th>NLPOW</th>
+<th>NLPOWLT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TWAP</td>
+<td>0.0%</td>
+<td>0.5%</td>
+<td>1.6%</td>
+<td>2.1%</td>
+<td>197%</td>
+<td>199%</td>
+</tr>
+<tr>
+<td>VWAP</td>
+<td>0.0%</td>
+<td>0.6%</td>
+<td>1.6%</td>
+<td>2.2%</td>
+<td>195%</td>
+<td>197%</td>
+</tr>
+<tr>
+<td>OPT_EXP</td>
+<td>0.2%</td>
+<td>0.4%</td>
+<td>0.9%</td>
+<td>1.4%</td>
+<td>182%</td>
+<td>185%</td>
+</tr>
+<tr>
+<td>OPT_POW</td>
+<td>0.2%</td>
+<td>0.6%</td>
+<td><strong>0.4%</strong></td>
+<td>0.8%</td>
+<td>174%</td>
+<td>177%</td>
+</tr>
+<tr>
+<td>OPT_NP</td>
+<td>0.5%</td>
+<td>1.4%</td>
+<td>1.1%</td>
+<td>1.4%</td>
+<td>111%</td>
+<td>113%</td>
+</tr>
+<tr>
+<td>ROBUST</td>
+<td>1.4%</td>
+<td>16%</td>
+<td>20%</td>
+<td>21%</td>
+<td>65%</td>
+<td>67%</td>
+</tr>
+<tr>
+<td>OPT_NLPOW</td>
+<td>12%</td>
+<td>39%</td>
+<td><strong>46%</strong></td>
+<td>46%</td>
+<td>1.6%</td>
+<td>1.7%</td>
+</tr>
+<tr>
+<td>OPT_NLPOWLT</td>
+<td>12%</td>
+<td>40%</td>
+<td>47%</td>
+<td>47%</td>
+<td>1.6%</td>
+<td>1.7%</td>
+</tr>
+<tr>
+<td>BLOCK</td>
+<td>14%</td>
+<td>46%</td>
+<td>55%</td>
+<td>55%</td>
+<td>3.1%</td>
+<td>3.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>H4 is supported.</strong> Among the four linear models every linear schedule is within 2.2% of the best; choosing among linear kernels hardly matters. Misjudging curvature is a different order of magnitude, and it is asymmetric in credibility: the right-hand columns are the costs <em>the concave model claims</em>, and §5.2 shows that model is not a consistent price for one's own trades. A desk that picked NLPOW for its R² would pay 39–47% more impact if impact is linear and decays, and 12% more even if it does not decay.</p>
+<p><strong>H5 is rejected.</strong> ROBUST, designed on the training year, has worst-case regret 68% [60, 75] in the test year, worse than simply trading OPT_NLPOW (47% [42, 52]); OPT_POW and TWAP have worst cases of 178% and 201% because their worst case is always a concave truth (<code>results/worst_case_regret.csv</code>). Hedging against an inadmissible model buys 20% of extra cost in every admissible one.</p>
+<p><strong>The value of optimisation is small.</strong> Against TWAP under the POW truth (<code>results/savings_vs_twap.csv</code>), OPT_POW saves 1.2% [0.7, 1.5] of impact at 60 minutes (0.15 bps on 12.8 bps at 10% participation; 0.38 bps at 25%), 1.1% at 15 minutes and 1.0% at 240 minutes, positive in every coin (0.5–2.1%). The median headline TWAP costs 11.2 bps of impact, close to the 10 bps standard taker fee. BLOCK costs 52% [47, 57] more than TWAP.</p>
+<p><strong>Timing risk dwarfs the impact differences.</strong> The standard deviation of a 60-minute TWAP's shortfall from price moves alone is 51 bps, four times its expected impact (12.9 bps). OPT_NLPOW cuts timing risk to 4 bps by trading early (<code>results/timing_vs_impact.csv</code>). A sufficiently risk-averse trader would therefore also front-load, but for the right reason, and should do it explicitly on the cost-risk frontier (<a href="../16-delta-hedging-floor/">project 16</a>) with a linear cost model, not by accident through a mis-fitted kernel.</p>
+<h3>5.4 Stress windows</h3>
+<p>TWAP cost multiplier in σ units, stress kernel / pre-window kernel, median across coins (figure 7; <code>results/exec_stress.csv</code>):</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Window</th>
+<th>POW</th>
+<th>NLPOW</th>
+<th>POW cost in bps, before → during (median)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COVID crash</td>
+<td>3.5×</td>
+<td>1.2×</td>
+<td>11 → 157</td>
+</tr>
+<tr>
+<td>May-2021 crash</td>
+<td>2.9×</td>
+<td>1.5×</td>
+<td>16 → 223</td>
+</tr>
+<tr>
+<td>Terra/LUNA</td>
+<td>0.7×</td>
+<td>1.1×</td>
+<td>23 → 28</td>
+</tr>
+<tr>
+<td>FTX</td>
+<td>1.0×</td>
+<td>0.7×</td>
+<td>19 → 50</td>
+</tr>
+<tr>
+<td>Yen carry unwind</td>
+<td>1.1×</td>
+<td>1.1×</td>
+<td>9 → 20</td>
+</tr>
+<tr>
+<td>Oct-2025 liquidations</td>
+<td>3.0×</td>
+<td><strong>0.12×</strong></td>
+<td>10 → 82</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the three liquidation-driven crashes impact per unit of risk roughly tripled on top of the jump in volatility, so dollar impact rose 8–14×. In the two crypto-specific credit events (Terra, FTX) it did not: volatility, not depth per unit of volatility, carried the cost. The concave model reads the October 2025 cascade as an eightfold <em>fall</em> in impact, because it attributes the extreme flows to the flat part of |x|^δ: another sign that its curvature is a fitting device, not a cost. OPT_POW designed on the pre-window year stays within 0.4% (median) of the stress-window optimum; the exception is October 2025 (39%), when impact decayed much faster than in the preceding year. In stress the concave model still forecasts better at 1–15 minutes (median R² 17% vs 12% at one minute) and ties at 60 minutes, so the forecasting/trading split of §5.1 survives stress.</p>
+<h3>5.5 Liquidity through time</h3>
+<p>Monthly impact cost of the headline TWAP (figure 6, <code>results/exec_monthly.csv</code>) fell for BTC from a 2022 median of 23 bps to 4.7 bps in 2026, and for every coin to 4–7 bps in 2026. Crash months show up as spikes in every coin. Kernels fitted on one year are therefore always somewhat stale, which is why the regret matrix is computed with design and truth from different years.</p>
+<h2>6. Robustness and ablations</h2>
+<ul>
+<li><strong>Horizon and size.</strong> The savings of OPT_POW over TWAP (1.0–1.2%) and the cost of BLOCK (28% at 15 min, 52% at 60 min, 86% at 240 min) are stable across N and do not depend on π in relative terms (linear models are scale-free in v; <code>results/savings_vs_twap.csv</code>).</li>
+<li><strong>Coins.</strong> Every headline sign holds in every coin (<code>results/headline_by_coin.csv</code>, <code>results/summary_oos_fit_by_coin.csv</code>); NLPOW's one-minute edge ranges from +3.6 (XRP) to +8.1 (LINK) points.</li>
+<li><strong>Ablations.</strong> Each feature is isolated by a nested pair: temporary impact (AC vs PERM), decay (POW vs AC), decay shape (POW vs EXP, NP vs POW), curvature (NLPOW vs POW), liquidity time (NLPOWLT vs NLPOW). Only decay helps at the horizons that matter for scheduling.</li>
+<li><strong>Non-convexity.</strong> A first run with two optimiser starts gave negative "regret" under concave truths (BLOCK beat the optimiser). Adding front-loaded and block starts and defining the oracle as the best candidate fixed it; all regrets are now ≥ 0 up to 10⁻⁴.</li>
+<li><strong>Regime.</strong> Stress windows (§5.4) are excluded from the walk-forward panel and analysed separately.</li>
+</ul>
+<h2>7. Limitations</h2>
+<ul>
+<li><strong>Aggregate flow, not own metaorders.</strong> The kernels are estimated from all takers' signed flow. Order flow is long-memory (Lillo and Farmer 2004), so the propagator mixes the impact of a trade with the predictable flow that follows it; the impact of one's own order may differ. No public metaorder data exist for Binance.</li>
+<li><strong>Taker flow only, one venue.</strong> Maker-side information and cross-venue flow (other exchanges, perpetual futures) are omitted; impact here is Binance-spot impact.</li>
+<li><strong>Minute bars.</strong> Within-minute dynamics and the spread are not modelled (c₀ assumes uniform trading within the minute); costs exclude half-spread and fees, which are schedule-independent at this granularity.</li>
+<li><strong>Sampled days.</strong> One day in six (plus stress windows) to fit the browser budget; convolutions cannot cross day boundaries, so the first 240 minutes of each day are not scored and kernels beyond four hours are extrapolated.</li>
+<li><strong>Identification.</strong> Many concave fits sit at the β lower bound: δ and β trade off. The Gatheral argument does not depend on the exact split, but individual parameter values should not be over-read.</li>
+<li><strong>No 2008.</strong> Crypto did not trade; 2020 and 2022 stress is covered by four windows.</li>
+<li><strong>Expected cost only.</strong> Schedules minimise expected impact; risk enters only descriptively (§5.3).</li>
+<li><strong>Reproduction route.</strong> Stage 1 ran in a browser under Pyodide (identical code, <code>src/fits.py</code>); the cloud run starts from its output (§Reproducibility).</li>
+</ul>
+<h2>8. Conclusion</h2>
+<p>Choosing an impact model by forecasting accuracy is unsafe for execution. The model that best predicts minute returns from order flow is concave, and its curvature lives at the one-minute scale; at the hour scale what matters is that impact decays, as a power law. Concave propagators fitted to aggregate crypto flow break the no-dynamic-arbitrage condition four times in five, and their optimal schedules are close to block trades that cost about 40–50% more impact if impact is linear and decaying. Among admissible linear models the choice hardly matters (≤ 2%), TWAP is within 2% of optimal, and the main risk in a one-hour crypto order is the price moving, not impact. The practical rule: use curvature for short-horizon alpha and flow signals; schedule with a linear decaying kernel; check every fitted cost model against δ + β ≥ 1 before trusting its optimum.</p>
+<h2>Reproducibility</h2>
+<pre><code>./run_all.sh          # about 4 minutes on 4 cores; ends with the test suite
+</code></pre>
+<p>Two stages:</p>
+<ol>
+<li><strong>Fits (stage 1)</strong>: <code>src/fits.py</code> on the raw minute sample. The Binance archive is not reachable from cloud machines, and in December 2026 the browser tool could move only about 45k characters per call, too little for ~85 MB of packed minutes. So the raw files were downloaded and packed in a browser tab (<code>src/fetch_binance_browser.js</code>), and <code>fits.py</code> itself ran inside that tab under Pyodide (CPython compiled to WebAssembly, one Web Worker per coin, about 25 minutes). Only its output, 1.4 MB of text, was moved: <code>data/browser_fits/&lt;SYM&gt;.txt.gz</code>, imported by <code>src/load_browser_fits.py</code>. With the raw blobs on disk, <code>python fetch_data.py &lt;dir&gt; &amp;&amp; python data.py &amp;&amp; python fits.py</code> reruns stage 1 natively (the same route as <a href="../14-crypto-implied-surface/">project 14</a>).</li>
+<li><strong>Execution and evaluation (stage 2)</strong>: <code>execute.py</code>, <code>evaluate.py</code>, <code>figures.py</code>, from the committed fits.</li>
+</ol>
+<p><code>tests/</code> (21 tests) check the cost function against its quadratic form, closed-form optima (TWAP under AC, schedule-free cost under PERM, bucket shape under EXP), the QP against SLSQP, the gradient against finite differences, the regret bound of the robust schedule, recovery of known kernels and concavity by the estimator, causality of predictions, the block-trade degeneracy when δ + β &lt; 1, and the full two-stage pipeline on synthetic Binance-format data with a known power-law kernel. Versions are pinned in <code>requirements.txt</code>.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/data.py</code></td>
+<td>decoding, ex-ante σ/ADV, intraday intensity, data checks</td>
+</tr>
+<tr>
+<td><code>src/impact.py</code></td>
+<td>the seven propagator models, profiled estimation, OOS scores</td>
+</tr>
+<tr>
+<td><code>src/fits.py</code></td>
+<td>stage 1: walk-forward, stress and monthly fits, price paths</td>
+</tr>
+<tr>
+<td><code>src/execution.py</code></td>
+<td>cost and gradient, TWAP/VWAP/BLOCK, QP, SLSQP optimum, minimax-regret schedule</td>
+</tr>
+<tr>
+<td><code>src/execute.py</code></td>
+<td>stage 2 backtest</td>
+</tr>
+<tr>
+<td><code>src/evaluate.py</code></td>
+<td>tables, bootstrap CIs, Holm</td>
+</tr>
+<tr>
+<td><code>src/figures.py</code></td>
+<td>figures</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Appendix A. Cost of a slice</h2>
+<p>Let slice v_t be traded at a constant rate over minute t, so that after a fraction s ∈ [0,1] of the minute the executed amount is s·v_t. Holding the past fixed, the instantaneous impact from the slice itself is K(0) f_δ(s v_t / w_t^γ), and the average price paid above the pre-minute level is</p>
+<p>∫₀¹ K(0) f_δ(s v_t / w_t^γ) ds = K(0) f_δ(v_t / w_t^γ) ∫₀¹ s^δ ds = K(0) z_t / (1+δ).</p>
+<p>Adding the price displacement left by earlier slices, Σ_{s&lt;t} K(t−s) z_s, and multiplying by v_t gives C(v). For δ = 1 and γ = 0, C(v) = Σ_t v_t² K(0)/2 + Σ_{s&lt;t} v_t v_s K(t−s) = vᵀMv with M_{tt} = K(0)/2 and M_{ts} = K(|t−s|)/2, so the first-order conditions on the simplex are linear (KKT: Mv = μ1 on the support). For the AC kernel K = λ + η 1{τ=0}, vᵀMv = λX²/2 + η Σv_t²/2, minimised by TWAP, which is why TWAP is the AC oracle. For δ &lt; 1 the own-slice term v·f_δ(v) = v^{1+δ} grows more slowly than the v² of the linear case, so concentrating volume is rewarded; when β is small the cross terms K(t−s)z_s hardly fall as the schedule is spread out, so nothing offsets that reward and the minimiser puts nearly all mass in the first minute (figure 4). With δ + β &lt; 1 a round trip can even have negative expected cost (Gatheral 2010).</p>
+<h2>References</h2>
+<ul>
+<li>Alfonsi, A., Schied, A. and Slynko, A. (2012). Order book resilience, price manipulation, and the positive portfolio problem. <em>SIAM J. Financial Math.</em> 3, 511–533.</li>
+<li>Almgren, R. and Chriss, N. (2000). Optimal execution of portfolio transactions. <em>J. Risk</em> 3, 5–39.</li>
+<li>Bouchaud, J.-P., Gefen, Y., Potters, M. and Wyart, M. (2004). Fluctuations and response in financial markets: the subtle nature of "random" price changes. <em>Quant. Finance</em> 4, 176–190.</li>
+<li>Bouchaud, J.-P., Bonart, J., Donier, J. and Gould, M. (2018). <em>Trades, Quotes and Prices</em>. Cambridge University Press.</li>
+<li>Cont, R., Kukanov, A. and Stoikov, S. (2014). The price impact of order book events. <em>J. Financial Econometrics</em> 12, 47–88.</li>
+<li>Curato, G., Gatheral, J. and Lillo, F. (2017). Optimal execution with non-linear transient market impact. <em>Quant. Finance</em> 17, 41–54.</li>
+<li>Donier, J. and Bonart, J. (2015). A million metaorder analysis of market impact on the Bitcoin. <em>Market Microstructure and Liquidity</em> 1, 1550008.</li>
+<li>Gatheral, J. (2010). No-dynamic-arbitrage and market impact. <em>Quant. Finance</em> 10, 749–759.</li>
+<li>Kyle, A. (1985). Continuous auctions and insider trading. <em>Econometrica</em> 53, 1315–1335.</li>
+<li>Lillo, F. and Farmer, J. D. (2004). The long memory of the efficient market. <em>Studies in Nonlinear Dynamics &amp; Econometrics</em> 8(3).</li>
+<li>Obizhaeva, A. and Wang, J. (2013). Optimal trading strategy and supply/demand dynamics. <em>J. Financial Markets</em> 16, 1–32.</li>
+<li>Patzelt, F. and Bouchaud, J.-P. (2018). Universal scaling and nonlinearity of aggregate price impact in financial markets. <em>Phys. Rev. E</em> 97, 012304.</li>
+<li>Tóth, B., Lempérière, Y., Deremble, C., de Lataillade, J., Kockelkoren, J. and Bouchaud, J.-P. (2011). Anomalous price impact and the critical nature of liquidity in financial markets. <em>Phys. Rev. X</em> 1, 021006.</li>
+</ul>
+<p>Related projects in this portfolio: <a href="../12-momentum-trading-costs/">12</a> (square-root impact and trading costs of momentum), <a href="../16-delta-hedging-floor/">16</a> (cost-risk frontier), <a href="../21-backtest-engine-fills/">21</a> (implementation shortfall), <a href="../28-market-making-toxicity/">28</a> (market making on the same Binance sample), <a href="../14-crypto-implied-surface/">14</a> (the browser/Pyodide data route).</p>
+<footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/29-execution-impact-model-risk">29-execution-impact-model-risk on GitHub</a>.</footer>
+</div>
+</body>
+</html>
