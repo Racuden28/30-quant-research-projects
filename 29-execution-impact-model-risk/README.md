@@ -33,7 +33,7 @@ Pre-registered hypotheses (design fixed in November 2026 before the data were do
 
 **Source.** Binance public archive (`data.binance.vision`), spot 1-minute klines (close, quote volume, taker-buy quote volume, high, low, trade count) and daily klines, USDT pairs. Binance blocks cloud machines, so the archive was read in a normal browser tab (`src/fetch_binance_browser.js`); see *Reproducibility*.
 
-**Universe.** BTC, ETH (deep), XRP, DOGE (retail-heavy, mid depth), LTC, LINK (thin: median ADV 38–48 M$, 3–9% zero-volume minutes). The spread of liquidity is the point: a schedule rule must work in a thin book too. The same minute sample is reused on purpose by [project 28](../28-market-making-toxicity/) (market making); no other project uses it.
+**Universe.** BTC, ETH (deep), XRP, DOGE (retail-heavy, mid depth), LTC, LINK (thin: median ADV 38–48 M$, 3–9% zero-volume minutes). The spread of liquidity is the point: a schedule rule must work in a thin book too. [Project 28](../28-market-making-toxicity/) (market making) uses the same exchange's trade tape (aggTrades), not this minute sample; no other project uses this sample.
 
 **Sample.** Every UTC day whose index since 1970-01-01 is divisible by 6 (the weekday rotates), from 2018-01-01 (or listing + 1 day) to 2026-10-28, plus every day of six stress windows, flagged and excluded from the walk-forward panel:
 
@@ -263,4 +263,4 @@ Adding the price displacement left by earlier slices, Σ_{s<t} K(t−s) z_s, and
 * Patzelt, F. and Bouchaud, J.-P. (2018). Universal scaling and nonlinearity of aggregate price impact in financial markets. *Phys. Rev. E* 97, 012304.
 * Tóth, B., Lempérière, Y., Deremble, C., de Lataillade, J., Kockelkoren, J. and Bouchaud, J.-P. (2011). Anomalous price impact and the critical nature of liquidity in financial markets. *Phys. Rev. X* 1, 021006.
 
-Related projects in this portfolio: [12](../12-momentum-trading-costs/) (square-root impact and trading costs of momentum), [16](../16-delta-hedging-floor/) (cost-risk frontier), [21](../21-backtest-engine-fills/) (implementation shortfall), [28](../28-market-making-toxicity/) (market making on the same Binance sample), [14](../14-crypto-implied-surface/) (the browser/Pyodide data route).
+Related projects in this portfolio: [12](../12-momentum-trading-costs/) (square-root impact and trading costs of momentum), [16](../16-delta-hedging-floor/) (cost-risk frontier), [21](../21-backtest-engine-fills/) (implementation shortfall), [28](../28-market-making-toxicity/) (market making on the same exchange's trade tape), [14](../14-crypto-implied-surface/) (the browser/Pyodide data route).

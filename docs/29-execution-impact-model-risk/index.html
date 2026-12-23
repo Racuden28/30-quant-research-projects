@@ -140,7 +140,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </table></div>
 <h2>2. Data</h2>
 <p><strong>Source.</strong> Binance public archive (<code>data.binance.vision</code>), spot 1-minute klines (close, quote volume, taker-buy quote volume, high, low, trade count) and daily klines, USDT pairs. Binance blocks cloud machines, so the archive was read in a normal browser tab (<code>src/fetch_binance_browser.js</code>); see <em>Reproducibility</em>.</p>
-<p><strong>Universe.</strong> BTC, ETH (deep), XRP, DOGE (retail-heavy, mid depth), LTC, LINK (thin: median ADV 38–48 M$, 3–9% zero-volume minutes). The spread of liquidity is the point: a schedule rule must work in a thin book too. The same minute sample is reused on purpose by <a href="../28-market-making-toxicity/">project 28</a> (market making); no other project uses it.</p>
+<p><strong>Universe.</strong> BTC, ETH (deep), XRP, DOGE (retail-heavy, mid depth), LTC, LINK (thin: median ADV 38–48 M$, 3–9% zero-volume minutes). The spread of liquidity is the point: a schedule rule must work in a thin book too. <a href="../28-market-making-toxicity/">Project 28</a> (market making) uses the same exchange's trade tape (aggTrades), not this minute sample; no other project uses this sample.</p>
 <p><strong>Sample.</strong> Every UTC day whose index since 1970-01-01 is divisible by 6 (the weekday rotates), from 2018-01-01 (or listing + 1 day) to 2026-10-28, plus every day of six stress windows, flagged and excluded from the walk-forward panel:</p>
 <div class="table-scroll"><table>
 <thead>
@@ -676,7 +676,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <li>Patzelt, F. and Bouchaud, J.-P. (2018). Universal scaling and nonlinearity of aggregate price impact in financial markets. <em>Phys. Rev. E</em> 97, 012304.</li>
 <li>Tóth, B., Lempérière, Y., Deremble, C., de Lataillade, J., Kockelkoren, J. and Bouchaud, J.-P. (2011). Anomalous price impact and the critical nature of liquidity in financial markets. <em>Phys. Rev. X</em> 1, 021006.</li>
 </ul>
-<p>Related projects in this portfolio: <a href="../12-momentum-trading-costs/">12</a> (square-root impact and trading costs of momentum), <a href="../16-delta-hedging-floor/">16</a> (cost-risk frontier), <a href="../21-backtest-engine-fills/">21</a> (implementation shortfall), <a href="../28-market-making-toxicity/">28</a> (market making on the same Binance sample), <a href="../14-crypto-implied-surface/">14</a> (the browser/Pyodide data route).</p>
+<p>Related projects in this portfolio: <a href="../12-momentum-trading-costs/">12</a> (square-root impact and trading costs of momentum), <a href="../16-delta-hedging-floor/">16</a> (cost-risk frontier), <a href="../21-backtest-engine-fills/">21</a> (implementation shortfall), <a href="../28-market-making-toxicity/">28</a> (market making on the same exchange's trade tape), <a href="../14-crypto-implied-surface/">14</a> (the browser/Pyodide data route).</p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/29-execution-impact-model-risk">29-execution-impact-model-risk on GitHub</a>.</footer>
 </div>
 </body>
