@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 23 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 23</p>
@@ -85,16 +87,16 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <p><img alt="DSR is not a p-value" loading="lazy" src="figures/fig1_dsr_is_not_a_p_value.png" /></p>
 <hr />
 <h2>1. Question</h2>
-<p>Every project in this portfolio reports a "best" configuration out of several. The honest question is how much of that Sharpe ratio is selection. Bailey &amp; López de Prado (2014) give the most cited answer. The <strong>Probabilistic Sharpe Ratio</strong> (PSR) is the probability that the true Sharpe ratio exceeds a benchmark $SR^*$:</p>
-<p>$$\mathrm{PSR}(SR^<em>) = \Phi!\left(\frac{(\widehat{SR}-SR^</em>)\sqrt{T-1}}{\sqrt{1-\hat\gamma_3\widehat{SR}+\frac{\hat\gamma_4-1}{4}\widehat{SR}^2}}\right)$$</p>
-<p>The <strong>Deflated Sharpe Ratio</strong> sets the benchmark to the Sharpe ratio you would expect from the best of $N$ worthless strategies (the "False Strategy Theorem"):</p>
-<p>$$SR_0=\sqrt{V[\widehat{SR}_n]}\Big((1-\gamma)\Phi^{-1}(1-\tfrac1N)+\gamma\,\Phi^{-1}(1-\tfrac1{Ne})\Big),\qquad \mathrm{DSR}=\mathrm{PSR}(SR_0),$$</p>
-<p>Here $V[\widehat{SR}_n]$ is the variance of the trials' Sharpe ratios, taken across the trials, and $\gamma$ is Euler's constant. The paper and most practitioners then read $\mathrm{DSR}&gt;0.95$ as a rejection of "the winner is luck" at 5%. Two inputs are left to the user: $N$ (independent trials, which nobody records honestly) and $V$.</p>
-<p><strong>Research question.</strong> Is "DSR &gt; 0.95" a 5% test? On real return data with realistic correlation between trials, how often does it flag a winner that is not there (size), and how often does it find one that is (power)? Which choice of $N$ and $V$ fixes it, if any? And on this portfolio's own published results, which claims survive a test that does have the right size?</p>
+<p>Every project in this portfolio reports a "best" configuration out of several. The honest question is how much of that Sharpe ratio is selection. Bailey &amp; López de Prado (2014) give the most cited answer. The <strong>Probabilistic Sharpe Ratio</strong> (PSR) is the probability that the true Sharpe ratio exceeds a benchmark <span class="math">SR^*</span>:</p>
+<div class="math display">\mathrm{PSR}(SR^*) = \Phi\!\left(\frac{(\widehat{SR}-SR^*)\sqrt{T-1}}{\sqrt{1-\hat\gamma_3\widehat{SR}+\frac{\hat\gamma_4-1}{4}\widehat{SR}^2}}\right)</div>
+<p>The <strong>Deflated Sharpe Ratio</strong> sets the benchmark to the Sharpe ratio you would expect from the best of <span class="math">N</span> worthless strategies (the "False Strategy Theorem"):</p>
+<div class="math display">SR_0=\sqrt{V[\widehat{SR}_n]}\Big((1-\gamma)\Phi^{-1}(1-\tfrac1N)+\gamma\,\Phi^{-1}(1-\tfrac1{Ne})\Big),\qquad \mathrm{DSR}=\mathrm{PSR}(SR_0),</div>
+<p>Here <span class="math">V[\widehat{SR}_n]</span> is the variance of the trials' Sharpe ratios, taken across the trials, and <span class="math">\gamma</span> is Euler's constant. The paper and most practitioners then read <span class="math">\mathrm{DSR}&gt;0.95</span> as a rejection of "the winner is luck" at 5%. Two inputs are left to the user: <span class="math">N</span> (independent trials, which nobody records honestly) and <span class="math">V</span>.</p>
+<p><strong>Research question.</strong> Is "DSR &gt; 0.95" a 5% test? On real return data with realistic correlation between trials, how often does it flag a winner that is not there (size), and how often does it find one that is (power)? Which choice of <span class="math">N</span> and <span class="math">V</span> fixes it, if any? And on this portfolio's own published results, which claims survive a test that does have the right size?</p>
 <p><strong>Hypotheses.</strong> I wrote these down after the Gaussian simulation in §4.1 and a first pass over the real-data searches, and before the placebo worlds, the reality check and the audit were run. H3 is therefore not a clean out-of-sample prediction: I had seen the real winners' DSR values and their raw OOS Sharpe ratios, but not how any test sorted them.</p>
 <ul>
-<li><strong>H1 (size).</strong> With the textbook inputs (raw $N$, cross-sectional $V$), the false-positive rate of "DSR &gt; 0.95" on real-data placebos is far below 5%.</li>
-<li><strong>H2 (power).</strong> Because the cross-sectional $V$ includes real dispersion between strategies, the textbook DSR loses most of its power in zoos that contain real strategies. A Šidák bound on the PSR with a valid $N$ has more power at the same or smaller size.</li>
+<li><strong>H1 (size).</strong> With the textbook inputs (raw <span class="math">N</span>, cross-sectional <span class="math">V</span>), the false-positive rate of "DSR &gt; 0.95" on real-data placebos is far below 5%.</li>
+<li><strong>H2 (power).</strong> Because the cross-sectional <span class="math">V</span> includes real dispersion between strategies, the textbook DSR loses most of its power in zoos that contain real strategies. A Šidák bound on the PSR with a valid <span class="math">N</span> has more power at the same or smaller size.</li>
 <li><strong>H3 (out of sample).</strong> On real data, the winners a correctly sized test flags do better over the next five years than the winners it does not flag.</li>
 <li><strong>H4 (audit).</strong> At least one headline claim of projects 03–20 does not survive a correctly sized multiple-testing bound with the trial count that the project itself reports.</li>
 </ul>
@@ -130,14 +132,14 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <p>I reuse both files on purpose. Project 03 asked what the 200-day rule knows, and project 12 asked what industry momentum costs. Here both universes become the hunting ground for a researcher who tries everything. Index returns are in excess of the T-bill for the US indices (the Fama-French daily RF, then ^IRX after 2026-09) and of zero for the others, as in project 03. Ibovespa starts in 1995, after the hyperinflation years. Every stress window falls inside an out-of-sample window: 2008 (in 2006–10), 2020 (in 2016–20) and 2022 (in 2021–26).</p>
 <p><strong>Zoo A rules.</strong> These are evaluated at each close and traded on the next day, with 5 bp per unit change in position (<code>src/zoo.py</code>). They include price above its 5–300-day moving average (12 rules), 19 fast/slow crossovers, time-series momentum over 5–504 days (10), position in the 20–252-day channel (5), short-term reversal over 1–10 days (5), and "volatility below its own 1–2-year average" (6). <strong>Zoo B rules</strong> rank industries on their past 1–60-month return, with or without skipping the last month. They go long the top 3/5/7/10 and short the same number at the bottom, or the reverse, are rebalanced monthly, and pay 10 bp per unit of one-way turnover.</p>
 <h2>3. Design</h2>
-<p><strong>Searches and splits.</strong> A <em>search</em> is one comparison of trials that a researcher might make: all eligible zoo-A trials pooled (up to 1,140), the 114 trials of one index, or the 176 industry trials. The in-sample (IS) window is the 10 calendar years ending in December of $Y$, for $Y = 1940, 1945, \dots, 2020$. The out-of-sample (OOS) window is the following 5 years (2021–2026-11 for the last split). A trial enters a search only once it has 600 trading days (61 months) of history before the IS window begins. That gives 17 pooled A searches, 66 single-index searches and 16 industry searches: <strong>99 real searches</strong>. The winner is the trial with the highest IS Sharpe ratio.</p>
+<p><strong>Searches and splits.</strong> A <em>search</em> is one comparison of trials that a researcher might make: all eligible zoo-A trials pooled (up to 1,140), the 114 trials of one index, or the 176 industry trials. The in-sample (IS) window is the 10 calendar years ending in December of <span class="math">Y</span>, for <span class="math">Y = 1940, 1945, \dots, 2020</span>. The out-of-sample (OOS) window is the following 5 years (2021–2026-11 for the last split). A trial enters a search only once it has 600 trading days (61 months) of history before the IS window begins. That gives 17 pooled A searches, 66 single-index searches and 16 industry searches: <strong>99 real searches</strong>. The winner is the trial with the highest IS Sharpe ratio.</p>
 <p><strong>The deflation methods</strong> (<code>src/dsr.py</code>, <code>src/analyze.py</code>). Each one decides whether the winner is real at a nominal 5% level:</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
 <th>Method</th>
-<th>$N$</th>
-<th>$V$</th>
+<th><span class="math">N</span></th>
+<th><span class="math">V</span></th>
 <th>Decision</th>
 </tr>
 </thead>
@@ -155,26 +157,26 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <td>DSR &gt; 0.95</td>
 </tr>
 <tr>
-<td>DSR, null $V$</td>
+<td>DSR, null <span class="math">V</span></td>
 <td>raw count</td>
-<td>$1/T$ (the null variance of one Sharpe estimate)</td>
+<td><span class="math">1/T</span> (the null variance of one Sharpe estimate)</td>
 <td>DSR &gt; 0.95</td>
 </tr>
 <tr>
-<td>DSR, Li-Ji $N$</td>
+<td>DSR, Li-Ji <span class="math">N</span></td>
 <td>Li &amp; Ji (2005) eigenvalue count</td>
 <td>cross-sectional</td>
 <td>DSR &gt; 0.95</td>
 </tr>
 <tr>
 <td>DSR, clusters</td>
-<td>$K$ clusters (average linkage on $\sqrt{(1-\rho)/2}$, $K$ chosen by silhouette, López de Prado 2019)</td>
+<td><span class="math">K</span> clusters (average linkage on <span class="math">\sqrt{(1-\rho)/2}</span>, <span class="math">K</span> chosen by silhouette, López de Prado 2019)</td>
 <td>variance of the cluster Sharpe ratios</td>
 <td>DSR &gt; 0.95</td>
 </tr>
 <tr>
 <td><strong>Šidák max-PSR</strong></td>
-<td>raw, Li-Ji, Nyholt (2004), participation ratio $(\sum\lambda)^2/\sum\lambda^2$, or $K$</td>
+<td>raw, Li-Ji, Nyholt (2004), participation ratio <span class="math">(\sum\lambda)^2/\sum\lambda^2</span>, or <span class="math">K</span></td>
 <td>–</td>
 <td>PSR(0) &gt; 0.95^{1/N}</td>
 </tr>
@@ -186,18 +188,18 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </tr>
 </tbody>
 </table></div>
-<p>The Šidák max-PSR test is the obvious alternative. If the trials were independent, $\max_n \mathrm{PSR}_n &gt; 0.95^{1/N}$ would occur with probability exactly 5% under the null. With positively correlated trials it is conservative (Šidák 1967). It uses the same inputs as the DSR, so anyone who can compute a DSR can compute it.</p>
-<p><strong>Part 0: a world we control</strong> (<code>src/synthetic.py</code>). This part has Gaussian trials, $T = 2{,}520$ days, $N\in{100, 1000}$ and one-factor correlation $\rho\in{0,\dots,0.99}$. The null has every Sharpe ratio at 0. The "signal-rich" alternative has 10% of the trials at $+\mu$ and 10% at $-\mu$ (a strategy and its mirror image, as in any real zoo), with $\mu = 0.5$ or $1.0$ a year. There are 20,000 draws per cell.</p>
-<p><strong>Part 1: placebo worlds built from the real data</strong> (<code>src/run_placebo.py</code>). In each of 300 worlds every day's excess return is multiplied by one random sign, common to all 10 indices, and every month's industry excess return by one sign common to all 49 industries. This keeps the volatility path, the fat tails and the cross-asset correlation of the real data exactly. Because the sign of tomorrow's return is independent of everything before it, <strong>every rule's true Sharpe ratio is exactly zero</strong> (gross of costs). The rules, the correlation between trials and the clustering are all recomputed in each world. That makes this a test of the DSR <em>on the dependence structure a researcher actually faces</em>. <strong>Power:</strong> one extra trial is added to the null zoo, equal to the world's own S&amp;P 500 (zoo A) or equal-weighted industry (zoo B) return plus a drift that gives it a true Sharpe ratio of 0.5, 1.0 or 1.5 a year. <strong>Implied $N$:</strong> the $N$ at which each test would have exactly 5% size.</p>
-<p><strong>Part 2: real data</strong> (<code>src/run_real.py</code>, <code>src/run_reality_check.py</code>). The same searches are run on the real returns, net of costs, with the winner's Sharpe ratio over the next five years. The exact benchmark is a reality check (White 2000) by sign flips that <strong>keep each series' in-sample drift</strong>: $x^*_t = s_t(x_t-\mu)+\mu$. Buy &amp; hold therefore keeps its equity premium, and only the ability to predict the sign of the next return is destroyed. There are 200 worlds per split. The p-value is the share of worlds whose best IS Sharpe ratio is at least the real winner's.</p>
-<p><strong>Part 3: audit</strong> (<code>src/audit.py</code>). It covers six headline claims of projects 03, 11, 12, 17 and 20 whose null is "Sharpe = 0". Claims of the form "better than the benchmark" are tested through the strategy's alpha on that benchmark: its return minus β × the benchmark. $N$ is the number of configurations that the project's own results files report. That is a <strong>lower bound</strong> on the trials actually run, because design choices made before the first result was written down are not counted.</p>
-<p><strong>No look-ahead.</strong> Positions use closes up to $t$ and earn the return of $t+1$. Tests rewrite the future and check that past P&amp;L does not change (zoo A and zoo B). Selection uses only the IS window. The OOS window is never used to choose anything. The drift-preserving reality check uses the in-sample mean only.</p>
+<p>The Šidák max-PSR test is the obvious alternative. If the trials were independent, <span class="math">\max_n \mathrm{PSR}_n &gt; 0.95^{1/N}</span> would occur with probability exactly 5% under the null. With positively correlated trials it is conservative (Šidák 1967). It uses the same inputs as the DSR, so anyone who can compute a DSR can compute it.</p>
+<p><strong>Part 0: a world we control</strong> (<code>src/synthetic.py</code>). This part has Gaussian trials, <span class="math">T = 2{,}520</span> days, <span class="math">N\in\{100, 1000\}</span> and one-factor correlation <span class="math">\rho\in\{0,\dots,0.99\}</span>. The null has every Sharpe ratio at 0. The "signal-rich" alternative has 10% of the trials at <span class="math">+\mu</span> and 10% at <span class="math">-\mu</span> (a strategy and its mirror image, as in any real zoo), with <span class="math">\mu = 0.5</span> or <span class="math">1.0</span> a year. There are 20,000 draws per cell.</p>
+<p><strong>Part 1: placebo worlds built from the real data</strong> (<code>src/run_placebo.py</code>). In each of 300 worlds every day's excess return is multiplied by one random sign, common to all 10 indices, and every month's industry excess return by one sign common to all 49 industries. This keeps the volatility path, the fat tails and the cross-asset correlation of the real data exactly. Because the sign of tomorrow's return is independent of everything before it, <strong>every rule's true Sharpe ratio is exactly zero</strong> (gross of costs). The rules, the correlation between trials and the clustering are all recomputed in each world. That makes this a test of the DSR <em>on the dependence structure a researcher actually faces</em>. <strong>Power:</strong> one extra trial is added to the null zoo, equal to the world's own S&amp;P 500 (zoo A) or equal-weighted industry (zoo B) return plus a drift that gives it a true Sharpe ratio of 0.5, 1.0 or 1.5 a year. <strong>Implied <span class="math">N</span>:</strong> the <span class="math">N</span> at which each test would have exactly 5% size.</p>
+<p><strong>Part 2: real data</strong> (<code>src/run_real.py</code>, <code>src/run_reality_check.py</code>). The same searches are run on the real returns, net of costs, with the winner's Sharpe ratio over the next five years. The exact benchmark is a reality check (White 2000) by sign flips that <strong>keep each series' in-sample drift</strong>: <span class="math">x^*_t = s_t(x_t-\mu)+\mu</span>. Buy &amp; hold therefore keeps its equity premium, and only the ability to predict the sign of the next return is destroyed. There are 200 worlds per split. The p-value is the share of worlds whose best IS Sharpe ratio is at least the real winner's.</p>
+<p><strong>Part 3: audit</strong> (<code>src/audit.py</code>). It covers six headline claims of projects 03, 11, 12, 17 and 20 whose null is "Sharpe = 0". Claims of the form "better than the benchmark" are tested through the strategy's alpha on that benchmark: its return minus β × the benchmark. <span class="math">N</span> is the number of configurations that the project's own results files report. That is a <strong>lower bound</strong> on the trials actually run, because design choices made before the first result was written down are not counted.</p>
+<p><strong>No look-ahead.</strong> Positions use closes up to <span class="math">t</span> and earn the return of <span class="math">t+1</span>. Tests rewrite the future and check that past P&amp;L does not change (zoo A and zoo B). Selection uses only the IS window. The OOS window is never used to choose anything. The drift-preserving reality check uses the in-sample mean only.</p>
 <h2>4. Results</h2>
 <h3>4.1 Part 0: in a Gaussian world, "DSR &gt; 0.95" is not a 5% test</h3>
 <p><img alt="Synthetic" loading="lazy" src="figures/fig2_synthetic_size_power.png" /></p>
-<p>With <strong>independent</strong> trials, $N = 1{,}000$ and every true Sharpe ratio at zero, the textbook DSR exceeds 0.95 in <strong>0.01%</strong> of draws (0.06% for $N = 100$). The Šidák max-PSR is at <strong>4.8%</strong>, as theory says. The reason is mechanical. $SR_0$ is the <em>mean</em> of the null maximum, but the DSR measures the distance to it with the standard error of <em>one</em> Sharpe ratio, $1/\sqrt T$. The maximum of $N$ Gaussians has a much smaller spread than one Gaussian (roughly $1.28/\sqrt{2\ln N}$ of it: about 0.43 for $N = 100$). Clearing $SR_0$ by 1.645 single standard errors therefore means landing almost four standard deviations of the maximum above its mean. For $N = 100$, "DSR &gt; 0.95" is the same as $Z_{\max} &gt; 4.15$, which is a p-value of 0.0017.</p>
-<p>As the trials become correlated, the textbook DSR's size rises towards 5% (4.9% at $\rho = 0.99$). The DSR's real false-positive rate therefore depends on a nuisance parameter that the user never sees. It ranges from 0.01% to 5% across ordinary zoos.</p>
-<p>The power result is the more damaging one. With 100 of 1,000 strategies at a true Sharpe ratio of <strong>+1.0</strong> a year (each with a t-statistic of 3.2) and their 100 mirror images at −1.0, <strong>the textbook DSR flags the best strategy in 0.1–0.9% of draws at every $\rho$.</strong> The PSR with no deflation flags it in 96–100%. The Šidák bound with the Li-Ji $N$ flags it in 76–100%. The cause is $V$. The cross-sectional variance of the trials' Sharpe ratios now includes $0.2\,\mu^2$ of real dispersion, so $SR_0$ climbs to roughly the winner's own Sharpe ratio. Setting $V = 1/T$ restores the power when $\rho = 0$ (98%), but it loses it again as $\rho$ rises (7% at 0.99), because the raw $N$ then overstates the number of independent bets.</p>
+<p>With <strong>independent</strong> trials, <span class="math">N = 1{,}000</span> and every true Sharpe ratio at zero, the textbook DSR exceeds 0.95 in <strong>0.01%</strong> of draws (0.06% for <span class="math">N = 100</span>). The Šidák max-PSR is at <strong>4.8%</strong>, as theory says. The reason is mechanical. <span class="math">SR_0</span> is the <em>mean</em> of the null maximum, but the DSR measures the distance to it with the standard error of <em>one</em> Sharpe ratio, <span class="math">1/\sqrt T</span>. The maximum of <span class="math">N</span> Gaussians has a much smaller spread than one Gaussian (roughly <span class="math">1.28/\sqrt{2\ln N}</span> of it: about 0.43 for <span class="math">N = 100</span>). Clearing <span class="math">SR_0</span> by 1.645 single standard errors therefore means landing almost four standard deviations of the maximum above its mean. For <span class="math">N = 100</span>, "DSR &gt; 0.95" is the same as <span class="math">Z_{\max} &gt; 4.15</span>, which is a p-value of 0.0017.</p>
+<p>As the trials become correlated, the textbook DSR's size rises towards 5% (4.9% at <span class="math">\rho = 0.99</span>). The DSR's real false-positive rate therefore depends on a nuisance parameter that the user never sees. It ranges from 0.01% to 5% across ordinary zoos.</p>
+<p>The power result is the more damaging one. With 100 of 1,000 strategies at a true Sharpe ratio of <strong>+1.0</strong> a year (each with a t-statistic of 3.2) and their 100 mirror images at −1.0, <strong>the textbook DSR flags the best strategy in 0.1–0.9% of draws at every <span class="math">\rho</span>.</strong> The PSR with no deflation flags it in 96–100%. The Šidák bound with the Li-Ji <span class="math">N</span> flags it in 76–100%. The cause is <span class="math">V</span>. The cross-sectional variance of the trials' Sharpe ratios now includes <span class="math">0.2\,\mu^2</span> of real dispersion, so <span class="math">SR_0</span> climbs to roughly the winner's own Sharpe ratio. Setting <span class="math">V = 1/T</span> restores the power when <span class="math">\rho = 0</span> (98%), but it loses it again as <span class="math">\rho</span> rises (7% at 0.99), because the raw <span class="math">N</span> then overstates the number of independent bets.</p>
 <h3>4.2 Part 1: the same failure on real dependence (H1, H2)</h3>
 <div class="table-scroll"><table>
 <thead>
@@ -228,7 +230,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <td><strong>15.1%</strong></td>
 </tr>
 <tr>
-<td>DSR, raw $N$, $V = 1/T$</td>
+<td>DSR, raw <span class="math">N</span>, <span class="math">V = 1/T</span></td>
 <td>0.00%</td>
 <td>0.05%</td>
 <td>0.12%</td>
@@ -236,7 +238,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <td>10.3%</td>
 </tr>
 <tr>
-<td>DSR, Li-Ji $N$</td>
+<td>DSR, Li-Ji <span class="math">N</span></td>
 <td>0.14%</td>
 <td>0.36%</td>
 <td>0.02%</td>
@@ -252,7 +254,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <td>82.4%</td>
 </tr>
 <tr>
-<td><strong>Šidák max-PSR, raw $N$</strong></td>
+<td><strong>Šidák max-PSR, raw <span class="math">N</span></strong></td>
 <td><strong>2.06%</strong> [1.6, 2.5]</td>
 <td><strong>1.97%</strong></td>
 <td><strong>3.42%</strong> [2.9, 4.0]</td>
@@ -260,7 +262,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <td><strong>36.6%</strong></td>
 </tr>
 <tr>
-<td>Šidák max-PSR, Li-Ji $N$</td>
+<td>Šidák max-PSR, Li-Ji <span class="math">N</span></td>
 <td>6.24% [5.5, 7.0]</td>
 <td>6.22%</td>
 <td>10.9% [10.0, 11.9]</td>
@@ -268,7 +270,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <td>56.0%</td>
 </tr>
 <tr>
-<td>Šidák max-PSR, Nyholt $N$</td>
+<td>Šidák max-PSR, Nyholt <span class="math">N</span></td>
 <td>2.35%</td>
 <td>2.51%</td>
 <td>4.17%</td>
@@ -276,7 +278,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <td>39.4%</td>
 </tr>
 <tr>
-<td>Šidák max-PSR, participation $N$</td>
+<td>Šidák max-PSR, participation <span class="math">N</span></td>
 <td>34.2%</td>
 <td>26.3%</td>
 <td>44.6%</td>
@@ -287,10 +289,10 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </table></div>
 <p><em>300 sign-flip worlds × (17 pooled + 66 single-index + 16 industry) searches = 29,700 null searches. Brackets: 95% CI from resampling worlds. Power: share of searches flagged when a rule with a true Sharpe ratio of 1.0 a year is added. That rule has the highest IS Sharpe ratio in 80% (A) and 79% (B) of the worlds, which caps any test's useful power near those values (<code>results/size.csv</code>, <code>results/power.csv</code>).</em></p>
 <p><strong>H1 supported.</strong> The textbook DSR crossed 0.95 in <strong>0 of 29,700</strong> null searches. <strong>H2 supported.</strong> At the same data and the same nominal level, the Šidák max-PSR with the raw count is valid (2.0–3.4%) and has <strong>2.0–2.4× the power</strong> (35–37% against 15–18% at a true Sharpe ratio of 1.0; 87% against 68% at 1.5 in zoo A). With a Sharpe ratio of 0.5 a year, which is roughly what a good real strategy earns, nothing finds it reliably over 10 years. The textbook DSR finds it in 0.3–0.9% of searches.</p>
-<p><strong>No count of "effective trials" rescues both the DSR and the Šidák test at once</strong> (Figure 3, <code>results/implied_n.csv</code>). For the Šidák test to have exactly 5% size, $N$ would have to be 146 (A pooled, against a raw mean of 443), 36 (one index, against 114) and 102 (industries, against 176). These values lie between the Li-Ji count and the raw count. Li-Ji is closest for zoo A but undercounts zoo B, so its Šidák test is too liberal there (10.9%). For the <strong>DSR</strong> to reach 5%, $N$ would have to be understated <strong>17–33×</strong> (14, 6.9 and 5.3). The four estimators of the effective $N$ also disagree by up to 40× on the same correlation matrix: Nyholt is near the raw count, Li-Ji is about a quarter of it, and the participation ratio and the silhouette clusters give 4–23. The cluster-based DSR, the method López de Prado (2019) recommends, is <strong>too liberal</strong> (11–41%). Silhouette selection picks very few clusters (2–6 in a single-index or industry search, where it mostly splits momentum from reversal), so the max-over-clusters benchmark is set far too low.</p>
+<p><strong>No count of "effective trials" rescues both the DSR and the Šidák test at once</strong> (Figure 3, <code>results/implied_n.csv</code>). For the Šidák test to have exactly 5% size, <span class="math">N</span> would have to be 146 (A pooled, against a raw mean of 443), 36 (one index, against 114) and 102 (industries, against 176). These values lie between the Li-Ji count and the raw count. Li-Ji is closest for zoo A but undercounts zoo B, so its Šidák test is too liberal there (10.9%). For the <strong>DSR</strong> to reach 5%, <span class="math">N</span> would have to be understated <strong>17–33×</strong> (14, 6.9 and 5.3). The four estimators of the effective <span class="math">N</span> also disagree by up to 40× on the same correlation matrix: Nyholt is near the raw count, Li-Ji is about a quarter of it, and the participation ratio and the silhouette clusters give 4–23. The cluster-based DSR, the method López de Prado (2019) recommends, is <strong>too liberal</strong> (11–41%). Silhouette selection picks very few clusters (2–6 in a single-index or industry search, where it mostly splits momentum from reversal), so the max-over-clusters benchmark is set far too low.</p>
 <p><img alt="Effective trials" loading="lazy" src="figures/fig3_effective_trials.png" /></p>
 <p><img alt="Variance contamination" loading="lazy" src="figures/fig6_variance_contamination.png" /></p>
-<p><strong>Mechanism (Figure 6).</strong> In the placebo worlds, the cross-sectional variance of the trials' Sharpe ratios averages 0.7–1.0 × $1/T$: correlated trials have <em>less</em> dispersion than independent ones. On the real data it reaches up to 9.6 × $1/T$ (zoo A pooled; 19 in single-index searches) and 7.7 × $1/T$ (zoo B), because the zoo contains real winners together with their mirror images. The textbook DSR reads all of that as noise and raises its benchmark accordingly.</p>
+<p><strong>Mechanism (Figure 6).</strong> In the placebo worlds, the cross-sectional variance of the trials' Sharpe ratios averages 0.7–1.0 × <span class="math">1/T</span>: correlated trials have <em>less</em> dispersion than independent ones. On the real data it reaches up to 9.6 × <span class="math">1/T</span> (zoo A pooled; 19 in single-index searches) and 7.7 × <span class="math">1/T</span> (zoo B), because the zoo contains real winners together with their mirror images. The textbook DSR reads all of that as noise and raises its benchmark accordingly.</p>
 <h3>4.3 Part 2: real data, 1940–2020 (H3)</h3>
 <p><img alt="Real data" loading="lazy" src="figures/fig4_real_oos.png" /></p>
 <div class="table-scroll"><table>
@@ -319,21 +321,21 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <td>–</td>
 </tr>
 <tr>
-<td>DSR, $V = 1/T$</td>
+<td>DSR, <span class="math">V = 1/T</span></td>
 <td>24</td>
 <td>1.24</td>
 <td>0.27</td>
 <td>+0.97 [+0.70, +1.23]</td>
 </tr>
 <tr>
-<td><strong>Šidák max-PSR, raw $N$</strong></td>
+<td><strong>Šidák max-PSR, raw <span class="math">N</span></strong></td>
 <td><strong>28</strong></td>
 <td><strong>1.10</strong></td>
 <td><strong>0.27</strong></td>
 <td><strong>+0.83 [+0.53, +1.12]</strong></td>
 </tr>
 <tr>
-<td>Šidák max-PSR, Li-Ji $N$</td>
+<td>Šidák max-PSR, Li-Ji <span class="math">N</span></td>
 <td>39</td>
 <td>0.85</td>
 <td>0.28</td>
@@ -458,12 +460,12 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <th>Project and claim</th>
 <th>Years</th>
 <th>Sharpe (ann.)</th>
-<th>$N$ reported (Li-Ji)</th>
+<th><span class="math">N</span> reported (Li-Ji)</th>
 <th>PSR</th>
 <th>DSR textbook</th>
-<th>Šidák p, raw $N$</th>
-<th>Šidák p, Li-Ji $N$</th>
-<th>Verdict (raw $N$)</th>
+<th>Šidák p, raw <span class="math">N</span></th>
+<th>Šidák p, Li-Ji <span class="math">N</span></th>
+<th>Verdict (raw <span class="math">N</span>)</th>
 </tr>
 </thead>
 <tbody>
@@ -531,39 +533,39 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <td>0.77</td>
 <td>0.13</td>
 <td>0.025</td>
-<td><strong>does not survive</strong> with raw $N$</td>
+<td><strong>does not survive</strong> with raw <span class="math">N</span></td>
 </tr>
 </tbody>
 </table></div>
-<p><em><code>results/audit.csv</code>. Šidák p = $1-\mathrm{PSR}^N$. #11's moments are taken as normal because only summary rows are available, and its Li-Ji count could not be computed.</em></p>
+<p><em><code>results/audit.csv</code>. Šidák p = <span class="math">1-\mathrm{PSR}^N</span>. #11's moments are taken as normal because only summary rows are available, and its Li-Ji count could not be computed.</em></p>
 <p><strong>H4 supported.</strong> Three of the six claims fail a correctly sized bound with the projects' own trial counts. Each of those projects already flagged its claim as fragile. Project 03 found that the S&amp;P 500 return gain is concentrated before 1992. Project 11 reported only +0.44% a year net (t = 0.9). Project 20's full-sample Sharpe-ratio difference had p = 0.46. The audit makes that fragility quantitative. Two observations are uncomfortable for the textbook DSR:</p>
 <ul>
-<li>The textbook DSR fails <strong>#12's industry momentum</strong> (0.24), one of the most replicated anomalies in finance, observed here over 99 years. It does so because the 126 trading designs of #12 contain both fast and slow signals, so their Sharpe ratios are widely dispersed and $V$ is 6.6 × $1/T$. Every valid test passes it with p &lt; 0.001.</li>
+<li>The textbook DSR fails <strong>#12's industry momentum</strong> (0.24), one of the most replicated anomalies in finance, observed here over 99 years. It does so because the 126 trading designs of #12 contain both fast and slow signals, so their Sharpe ratios are widely dispersed and <span class="math">V</span> is 6.6 × <span class="math">1/T</span>. Every valid test passes it with p &lt; 0.001.</li>
 <li>The textbook DSR <strong>passes</strong> the Nasdaq 20-day rule (0.96). Project 03 had already shown that this rule exploits stale index prices. No statistical deflator can see that; only economics can.</li>
 </ul>
 <p><strong>Minimum track records.</strong> With its Li-Ji count, the S&amp;P 500 200-day alpha (Sharpe 0.31) would need <strong>99 years</strong> to pass the Šidák bound, and risk parity's alpha (0.26) would need 77. The record would have to be roughly as long as the history of the index for a Sharpe ratio of 0.3 to survive a search over a few dozen variants.</p>
 <h2>5. Robustness and checks</h2>
 <ul>
-<li><strong>Tests (9 pass, <code>tests/test_dsr.py</code>).</strong> The expected-maximum formula matches simulation within 3% (N = 10, 100, 1,000). The Mertens standard error matches simulation for Gaussian and Student-t(5) returns. The test of DSR size at 1/100 of nominal and of Šidák at exactly 5% reproduces the paper's first result in miniature. The effective-$N$ estimators have the right limits ($N$ for the identity matrix, 1 for perfect correlation). The clustering recovers three planted blocks. The minimum track record inverts the PSR. Zoo A and zoo B have no look-ahead (rewriting the future leaves the past unchanged). Sign flipping removes every rule's mean, even on a strongly trending series.</li>
+<li><strong>Tests (9 pass, <code>tests/test_dsr.py</code>).</strong> The expected-maximum formula matches simulation within 3% (N = 10, 100, 1,000). The Mertens standard error matches simulation for Gaussian and Student-t(5) returns. The test of DSR size at 1/100 of nominal and of Šidák at exactly 5% reproduces the paper's first result in miniature. The effective-<span class="math">N</span> estimators have the right limits (<span class="math">N</span> for the identity matrix, 1 for perfect correlation). The clustering recovers three planted blocks. The minimum track record inverts the PSR. Zoo A and zoo B have no look-ahead (rewriting the future leaves the past unchanged). Sign flipping removes every rule's mean, even on a strongly trending series.</li>
 <li><strong>Common sign versus independent signs.</strong> One sign per day across all indices keeps the cross-index correlation of the trials. Drawing independent signs per index would destroy it and make the pooled search look more independent than any real one.</li>
 <li><strong>Gross versus net in the placebo.</strong> Size and power use gross returns, where the true Sharpe ratio is exactly zero. Costs would make every true Sharpe ratio negative and the tests look more conservative still.</li>
-<li><strong>Searches by period.</strong> The textbook DSR is at 0% in every split of every zoo. The Šidák raw-$N$ size stays between 0.7% and 5.3% in every split of the pooled A and industry searches (300 worlds per split, <code>results/placebo_searches.csv.gz</code>).</li>
+<li><strong>Searches by period.</strong> The textbook DSR is at 0% in every split of every zoo. The Šidák raw-<span class="math">N</span> size stays between 0.7% and 5.3% in every split of the pooled A and industry searches (300 worlds per split, <code>results/placebo_searches.csv.gz</code>).</li>
 <li><strong>Trial counts in the audit.</strong> If the true number of trials were double the reported count, the Šidák p-values of the three surviving claims would stay below 0.001, and the three failing claims would fail more clearly (p = 0.12–0.24).</li>
 </ul>
 <h2>6. Limitations</h2>
 <ul>
 <li><strong>The null is "no predictability of the sign".</strong> The sign-flip worlds also make the return distribution symmetric, so negative skewness (short-volatility-like rules) is not stress-tested. A placebo that keeps skewness would need a different construction (for example, flipping signs of deviations from a skewed location). Strategy returns can still be skewed in the placebo (the winners' skewness has a median of +0.3 there, against −0.17 on real data, interquartile range −0.41 to +0.15). The PSR's skewness term is small at daily Sharpe ratios, so this matters little for zoo A, but a fat negative tail is not stress-tested.</li>
-<li><strong>Effective $N$ needs the trials' returns.</strong> Li-Ji, Nyholt and the clusters were computed on the in-sample correlation matrix of the actual trial returns. Most published backtests report a count at best. That is why the recommendation in §8 is the raw count with Šidák.</li>
+<li><strong>Effective <span class="math">N</span> needs the trials' returns.</strong> Li-Ji, Nyholt and the clusters were computed on the in-sample correlation matrix of the actual trial returns. Most published backtests report a count at best. That is why the recommendation in §8 is the raw count with Šidák.</li>
 <li><strong>Price indices and stale prices.</strong> Zoo A uses price indices without dividends, and before about 1990 their daily returns are autocorrelated because small stocks traded rarely. This inflates the persistence of short-term rules on real data (§4.3) but does not affect the placebo results, where the sign flip removes all autocorrelation.</li>
 <li><strong>No local cash rate outside the US</strong>, and no futures before 1982: the zoo-A rules could not have been traded at those prices. The project tests statistical procedures, not tradable strategies.</li>
 <li><strong>Overlapping searches.</strong> The 99 real searches share years and trials (the S&amp;P 500 search is the pooled search until 1960). Their CIs treat them as independent and are too narrow. The placebo CIs resample whole worlds and are valid.</li>
-<li><strong>A finite zoo.</strong> 1,316 rules is a lower bound on what researchers try. Larger, more heterogeneous zoos would make the cross-sectional $V$ more contaminated and the textbook DSR more conservative still.</li>
-<li><strong>Multiple testing within this project.</strong> Ten methods × three zoos are compared. The headline comparisons (textbook DSR against Šidák raw $N$) were fixed in advance after Part 0. The cluster and participation-ratio variants and the reality check were added for completeness. Their conclusions are labelled with that in mind and none of the headline numbers depends on them.</li>
+<li><strong>A finite zoo.</strong> 1,316 rules is a lower bound on what researchers try. Larger, more heterogeneous zoos would make the cross-sectional <span class="math">V</span> more contaminated and the textbook DSR more conservative still.</li>
+<li><strong>Multiple testing within this project.</strong> Ten methods × three zoos are compared. The headline comparisons (textbook DSR against Šidák raw <span class="math">N</span>) were fixed in advance after Part 0. The cluster and participation-ratio variants and the reality check were added for completeness. Their conclusions are labelled with that in mind and none of the headline numbers depends on them.</li>
 </ul>
 <h2>7. Referee-style self-review: what it changed</h2>
 <p>I reviewed the first complete draft as a referee would, and changed the following before publishing.</p>
 <ol>
-<li><strong>"Equivalent to beating buy &amp; hold" was false.</strong> The audit first described a positive alpha on the benchmark as "the rule's Sharpe ratio is higher than the benchmark's". That is wrong: alpha &gt; 0 means $SR_a &gt; \rho_{ab} SR_b$, i.e. the rule improves a mix with the benchmark. The claims are now labelled "alpha on buy &amp; hold", and the docstrings explain the difference.</li>
+<li><strong>"Equivalent to beating buy &amp; hold" was false.</strong> The audit first described a positive alpha on the benchmark as "the rule's Sharpe ratio is higher than the benchmark's". That is wrong: alpha &gt; 0 means <span class="math">SR_a &gt; \rho_{ab} SR_b</span>, i.e. the rule improves a mix with the benchmark. The claims are now labelled "alpha on buy &amp; hold", and the docstrings explain the difference.</li>
 <li><strong>The first audit tested the wrong series for #03.</strong> It used the rule minus buy &amp; hold (active return), whose Sharpe ratio is negative simply because the rule holds the market less often. That had nothing to do with #03's claim. It now uses the benchmark-hedged return.</li>
 <li><strong>The reality check first crashed silently.</strong> Indices with no data in a split had a missing mean, which turned the whole series into missing values. Those indices now keep a mean of zero, and the run logs are checked.</li>
 <li><strong>The industry score could not handle the placebo.</strong> A +120% month becomes −120% after a sign flip, and a log return is then undefined. The formation score is now the sum of simple returns.</li>
@@ -573,7 +575,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </ol>
 <p>Points a referee could still raise: a skewness-preserving placebo (§6); a bootstrap over overlapping searches for the real-data CIs; and a comparison with Harvey &amp; Liu's (2015) haircut and with the probability of backtest overfitting (Bailey et al. 2017), which is the subject of project 22's cross-validation design.</p>
 <h2>8. Conclusion</h2>
-<p>"DSR &gt; 0.95" is not a 5% test. On the real data used here its false-positive rate is 0% and its power is a fraction of what a valid test achieves. The fix costs nothing. With $N$ trials and a winner whose PSR you already computed, report $p = 1 - \mathrm{PSR}^N$ (Šidák) using the <strong>raw</strong> count of everything you tried. It is valid whatever the correlation between trials, and it found twice as many real strategies in this study. If you have the trials' returns, run a sign-flip reality check, which is exact and can also tell drift from timing. Report the DSR, if at all, as a <strong>descriptive</strong> shrinkage of the Sharpe ratio, not as a probability.</p>
+<p>"DSR &gt; 0.95" is not a 5% test. On the real data used here its false-positive rate is 0% and its power is a fraction of what a valid test achieves. The fix costs nothing. With <span class="math">N</span> trials and a winner whose PSR you already computed, report <span class="math">p = 1 - \mathrm{PSR}^N</span> (Šidák) using the <strong>raw</strong> count of everything you tried. It is valid whatever the correlation between trials, and it found twice as many real strategies in this study. If you have the trials' returns, run a sign-flip reality check, which is exact and can also tell drift from timing. Report the DSR, if at all, as a <strong>descriptive</strong> shrinkage of the Sharpe ratio, not as a probability.</p>
 <p>For this portfolio, the claims that survive are #12's industry momentum, #17's factor selector and #03's Nasdaq rule (an artefact of stale index prices). The S&amp;P 500 200-day alpha (#03), the country-ETF pairs (#11) and risk parity's alpha over 60/40 (#20) are best read as hypotheses.</p>
 <p><strong>Links to other projects.</strong> <a href="../02-volatility-dashboard-audit/">02</a> (variance ratios), <a href="../03-moving-average-volatility/">03</a> (same index data and the rule grid audited here), <a href="../09-beta-horse-race/">09</a> and <a href="../12-momentum-trading-costs/">12</a> (the industry panel), <a href="../11-pairs-trading/">11</a> (screening and false positives), <a href="../17-five-factor-holdout/">17</a> (the Sharpe haircut on a real holdout), <a href="../19-hmm-regime-hindsight/">19</a> (an inflated Sharpe from look-ahead, the case no deflator can fix), <a href="../20-risk-parity-bond-bull/">20</a> (risk parity's alpha). Next: 21 (one backtest engine for the whole portfolio) and 22 (purged cross-validation and the probability of backtest overfitting).</p>
 <h2>Reproduce</h2>
@@ -581,6 +583,19 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 bash run_all.sh      # tests, all experiments, all figures (about 45 minutes on 4 cores)
 </code></pre>
 <p><code>src/dsr.py</code> holds PSR, DSR, the expected maximum, the minimum track record and the effective-trial estimators. <code>src/zoo.py</code> builds the 1,316 rules, and <code>src/search.py</code> runs one world's searches. <code>run_placebo.py</code>, <code>run_real.py</code> and <code>run_reality_check.py</code> write the raw records, <code>analyze.py</code> writes the tables in <code>results/</code>, <code>audit.py</code> re-tests the earlier projects (it reads the sibling project folders of the monorepo), and <code>figures.py</code> draws every figure.</p>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p23_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">\widehat{SR}</span> is a per-period Sharpe ratio from <span class="math">T</span> returns with skewness <span class="math">\gamma_3</span> and kurtosis <span class="math">\gamma_4</span>. There are <span class="math">N</span> trials.</p>
+<p><strong>A.1 The standard error behind the PSR.</strong> Apply the delta method to <span class="math">SR=m_1/s</span> with <span class="math">\mathrm{Var}(\bar r)=s^2/T</span>, <span class="math">\mathrm{Var}(\hat s^2)\approx s^4(\gamma_4-1)/T</span> and <span class="math">\mathrm{Cov}(\bar r,\hat s^2)\approx s^3\gamma_3/T</span>:</p>
+<div class="math display">T\,\mathrm{Var}(\widehat{SR})\approx1-\gamma_3SR+\frac{\gamma_4-1}{4}SR^2 .</div>
+<p>Negative skewness and fat tails widen the error of a positive Sharpe ratio.</p>
+<p><strong>A.2 The expected maximum.</strong> For <span class="math">N</span> independent standard normals, extreme-value theory gives <span class="math">E[\max]\approx(1-\gamma)\Phi^{-1}(1-\tfrac1N)+\gamma\Phi^{-1}(1-\tfrac1{Ne})</span> with <span class="math">\gamma=0.5772</span>, the mean of the limiting Gumbel law. For <span class="math">N=100</span> this is 2.53. Multiplying by the standard deviation of the trials' Sharpe ratios gives <span class="math">SR_0</span>.</p>
+<p><strong>A.3 Why "DSR &gt; 0.95" is not a 5% test.</strong> Under the null with independent trials and the right <span class="math">V</span>, <span class="math">\mathrm{DSR}&gt;0.95</span> means <span class="math">Z_{\max}&gt;E[Z_{\max}]+1.645</span>. For <span class="math">N=100</span> the threshold is about 4.2, and</p>
+<div class="math display">P(Z_{\max}&gt;4.2)=1-\Phi(4.2)^{100}\approx0.1\%,</div>
+<p>not 5%. The benchmark <span class="math">E[Z_{\max}]</span> is the centre of the null distribution of the winner, but the distance to it is measured with the standard error of one trial, which is more than twice the standard deviation of the maximum. The correct 5% threshold is <span class="math">\Phi^{-1}(0.95^{1/100})=3.28</span>.</p>
+<p><strong>A.4 The Šidák bound.</strong> With independent trials <span class="math">P(\max_n\mathrm{PSR}_n\le x)=x^N</span> under the null, because each PSR is uniform. Setting <span class="math">x=0.95^{1/N}</span> gives a size of exactly 5%. For Gaussian trials with any correlation, Šidák's inequality makes the two-sided test conservative, and Slepian's inequality does the same for the one-sided maximum when correlations are non-negative.</p>
+<p><strong>A.5 Why real skill hides itself.</strong> If a share <span class="math">\eta</span> of trials has true Sharpe ratio <span class="math">\pm\mu</span>, the cross-sectional variance is <span class="math">V=1/T+\eta\mu^2</span>. For large <span class="math">T</span> the second term dominates, and <span class="math">SR_0\approx\mu\sqrt\eta\,E[Z_{\max}]</span>. With <span class="math">\eta=0.2</span> and <span class="math">N=1000</span>, <span class="math">E[Z_{\max}]=3.26</span> and <span class="math">SR_0\approx1.46\,\mu</span>: the benchmark exceeds the true Sharpe ratio of the skilled strategies, so no amount of data will let the test find them.</p>
+<p><strong>Where it breaks.</strong> Serial correlation changes A.1. The count <span class="math">N</span> is never fully known, and the trials an author forgot to report are the ones that matter most.</p>
 <h2>References</h2>
 <ul>
 <li>Bailey, D. H. &amp; López de Prado, M. (2012). The Sharpe ratio efficient frontier. <em>Journal of Risk</em> 15(2).</li>
@@ -597,6 +612,8 @@ bash run_all.sh      # tests, all experiments, all figures (about 45 minutes on 
 <li>White, H. (2000). A reality check for data snooping. <em>Econometrica</em> 68(5).</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/23-deflated-sharpe">23-deflated-sharpe on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

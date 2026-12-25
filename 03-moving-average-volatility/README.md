@@ -220,6 +220,30 @@ bash run_all.sh          # tests, all experiments, all figures; about 6 minutes 
 
 All numbers in this document are in `results/*.csv`. Seeds are fixed. Data refresh: `python src/fetch_data.py`.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p03_*`).*
+
+**Setting.** $S_t\in\{0,1\}$ is the rule's position, known at close $t$; $r_{t+1}$ is the next excess return; $K_t$ is the volatility decile, also known at $t$; $p_k=P(S_t=1\mid K_t=k)$.
+
+**A.1 What the benchmark removes.** The volatility-matched benchmark holds $p_{K_t}$. The mean return of the rule over the benchmark is
+
+$$E[S_tr_{t+1}]-E[p_{K_t}r_{t+1}]=\sum_k P(K_t=k)\,\mathrm{Cov}(S_t,r_{t+1}\mid K_t=k).$$
+
+*Proof.* Condition on $K_t=k$: $E[Sr\mid k]-p_kE[r\mid k]=E[Sr\mid k]-E[S\mid k]E[r\mid k]$, which is the conditional covariance. Sum over $k$. ∎ If the trend signal carried no information beyond the volatility decile, each covariance would be zero and the mean difference would vanish exactly.
+
+**A.2 The benchmark is a demanding one.** Holding a fraction $p_k$ is smoother than being in or out. If $S$ and $r$ are independent within a decile,
+
+$$E[(Sr)^2\mid k]-E[(p_kr)^2\mid k]=p_k(1-p_k)\,E[r^2\mid k]\ \ge0 .$$
+
+So a pure-noise signal with the same $p_k$ has the *same* mean and *more* variance than the benchmark, hence a lower Sharpe ratio when the mean is positive. The part labelled "beyond current volatility" is biased against the rule, not in favour of it.
+
+**A.3 Standard error of a Sharpe ratio.** Let $g(m_1,m_2)=m_1/\sqrt{m_2-m_1^2}$ with $m_1=E[r]$, $m_2=E[r^2]$. The delta method gives $\sqrt T(\widehat{SR}-SR)\to N(0,\nabla g'\Psi\nabla g)$, where $\Psi$ is the long-run covariance of $(r,r^2)$. For i.i.d. normal returns this is $1+\tfrac12SR^2$. The Ledoit–Wolf test stacks two strategies and estimates $\Psi$ with a HAC kernel, which keeps their correlation and the autocorrelation of $r^2$.
+
+**A.4 When does volatility timing pay?** Scale exposure by $w=\bar\sigma/\sigma_t$. If $E[r\mid\sigma_t]=\kappa\sigma_t$ (constant Sharpe ratio), the timed Sharpe ratio is $\kappa$ and the untimed one, ignoring the variance of the conditional mean, is $\kappa E[\sigma]/\sqrt{E[\sigma^2]}\le\kappa$ by Cauchy–Schwarz. The gain therefore rests on high volatility not being paid more per unit of risk. The recoveries described in §5.2 are where that assumption fails.
+
+**Where it breaks.** Deciles are finite, so some volatility information survives inside each one. A.2 uses independence within deciles; volatility clustering makes it approximate.
+
 ## References
 
 Brock, W., Lakonishok, J., LeBaron, B. (1992). Simple technical trading rules and the stochastic properties of stock returns. *Journal of Finance* 47(5).

@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 14 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 14</p>
@@ -705,6 +707,24 @@ endpoint no longer serves trades before 21 November 2024.</p>
 <li><strong><a href="../13-garch-shock-half-life/">13 · How Long Does a Volatility Shock Last?</a></strong> and
   <strong><a href="../02-volatility-dashboard-audit/">02 · volatility dashboard</a></strong>: the realised-volatility side of the same markets.</li>
 </ul>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p14_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">\sigma(k)</span> is the implied volatility at log-moneyness <span class="math">k=\ln(K/F)</span> for a fixed maturity <span class="math">T</span>, <span class="math">\psi=\sigma'(0)</span> the at-the-money skew, and <span class="math">x</span> the log move of the forward. Deribit prices are quoted in coin.</p>
+<p><strong>A.1 Parity in coin units.</strong> In dollars, <span class="math">C_{usd}-P_{usd}=e^{-rT}(F-K)</span>. Dividing by spot gives the coin prices, <span class="math">C-P=e^{-rT}(F-K)/S</span>. For strikes near the money <span class="math">F-K</span> is small, so replacing <span class="math">e^{-rT}</span> by 1 changes the implied forward by at most <span class="math">(1-e^{-rT})|F-K|</span>, a second-order amount. This gives <span class="math">F=K+S(C-P)</span>.</p>
+<p><strong>A.2 The three rules as values of R.</strong> Let volatility react to the move as <span class="math">\Delta\sigma_{ATM}=R\,\psi\,x</span>.</p>
+<ul>
+<li><em>Sticky moneyness:</em> the function <span class="math">\sigma(k)</span> does not change, so <span class="math">R=0</span>.</li>
+<li><em>Sticky strike:</em> the volatility of each fixed strike does not change. After the move the new at-the-money strike sits at old moneyness <span class="math">x</span>, so <span class="math">\Delta\sigma_{ATM}=\sigma(x)-\sigma(0)\approx\psi x</span> and <span class="math">R=1</span>.</li>
+<li><em>Local volatility at short maturity:</em> implied volatility is approximately the average of local volatility between spot and strike, <span class="math">\sigma(K)\approx\tfrac12[\ell(S)+\ell(K)]</span>. Then <span class="math">\psi=\tfrac12\ell'</span>, while the at-the-money volatility moves with <span class="math">\ell</span> itself: <span class="math">\Delta\sigma_{ATM}\approx\ell'x=2\psi x</span>, so <span class="math">R=2</span>.</li>
+</ul>
+<p>An estimate of <span class="math">R</span> between 1 and 2 means that volatility reacts more than a fixed smile implies and less than a deterministic function of price would.</p>
+<p><strong>A.3 Skew from SVI.</strong> With <span class="math">w(k)=\sigma^2(k)T=a+b\left(\rho(k-m)+\sqrt{(k-m)^2+s^2}\right)</span>,</p>
+<div class="math display">\psi=\frac{w'(0)}{2\,\sigma(0)\,T},\qquad w'(0)=b\left(\rho-\frac{m}{\sqrt{m^2+s^2}}\right).</div>
+<p><strong>A.4 No butterfly arbitrage.</strong> The risk-neutral density is proportional to</p>
+<div class="math display">g(k)=\left(1-\frac{k\,w'}{2w}\right)^2-\frac{w'^2}{4}\left(\frac1w+\frac14\right)+\frac{w''}{2},</div>
+<p>obtained by differentiating the Black–Scholes price twice in strike. The slice is free of butterfly arbitrage where <span class="math">g\ge0</span>.</p>
+<p><strong>A.5 The best R in hindsight.</strong> The skew-stickiness rule's error is <span class="math">e-(R-1)\psi x</span>, where <span class="math">e</span> is the sticky-strike error. Its mean square is <span class="math">A-2(R-1)B+(R-1)^2C</span> with <span class="math">B=E[e\,\psi x]</span> and <span class="math">C=E[(\psi x)^2]</span>, so the minimiser is <span class="math">R^*=1+B/C</span>: one plus the slope of sticky-strike errors on <span class="math">\psi x</span>.</p>
+<p><strong>Where it breaks.</strong> A.2 is first order in <span class="math">x</span>; on large moves the curvature of the smile matters, which is why sticky moneyness wins in 2024–26. A measured skew has noise, and noise in a regressor pulls <span class="math">R</span> towards zero.</p>
 <h2>References</h2>
 <ul>
 <li>Alexander, C. and Imeraj, A. (2021). The Bitcoin VIX and its variance risk premium. <em>Journal of Alternative Investments</em> 23(4).</li>
@@ -724,6 +744,8 @@ endpoint no longer serves trades before 21 November 2024.</p>
 <li>Vähämaa, S. (2004). Delta hedging with the smile. <em>Financial Markets and Portfolio Management</em> 18(3).</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/14-crypto-implied-surface">14-crypto-implied-surface on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 # LinkedIn post draft (do not publish before Carlos reviews it)
 
 **Image:** `figures/fig1_skew_sign_and_stickiness.png`
-**Link (put it in the first comment, not in the post):** the project page on GitHub Pages / `projects/14-crypto-implied-surface/`
+**Link:** goes in the first comment, not in the post (text at the end of this file).
 
 ---
 
@@ -26,3 +26,9 @@ There is an honest caveat. Deribit's free history now starts in Nov 2024, so the
 Full paper, code and one-command reproduction are in the first comment 👇
 
 #QuantitativeFinance #Options #Volatility #Bitcoin #Crypto #Derivatives #Research
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/14-crypto-implied-surface
+Article version: https://racuden28.github.io/30-quant-research-projects/14-crypto-implied-surface/

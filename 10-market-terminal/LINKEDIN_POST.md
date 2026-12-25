@@ -18,6 +18,12 @@ What I found:
 
 Then I built the terminal the audit implies. Every number carries a badge for what it has actually predicted. The return forecast reads "No signal", and the numbers that never predicted anything are greyed out.
 
-Paper, code, every number as CSV, and the terminal: [link]
+Paper, code, every number as CSV, and the terminal in the first comment.
 
 #QuantitativeFinance #Volatility #TechnicalAnalysis #Python #Research
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/10-market-terminal
+Article version: https://racuden28.github.io/30-quant-research-projects/10-market-terminal/

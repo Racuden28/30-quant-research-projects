@@ -29,8 +29,14 @@ daily risk, and the Fed's smoothed curve hides three quarters of that.
 
 PCA explains the curve. Hedging it is a different job.
 
-Full paper, code and every number: [link to the project page]
+Full paper, code and every number in the first comment.
 
 Project 18 of 30 in my self-directed quant research series.
 
 #FixedIncome #QuantitativeFinance #RiskManagement #InterestRates #PCA #Python
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/18-yield-curve-pca
+Article version: https://racuden28.github.io/30-quant-research-projects/18-yield-curve-pca/

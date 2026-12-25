@@ -358,6 +358,32 @@ parameters, and the multiple-testing adjustments.
 * **24 · PCA statistical arbitrage:** the eigenvalue clipping used here is the noise filter behind PCA
   factors.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p08_*`).*
+
+**Setting.** $z\in\mathbb R^N$ are devolatilised returns with correlation $R$; $m$ is the market return, scaled to unit variance; $A$ is a set of market returns used to select days, and $V_A=\mathrm{Var}(m\mid m\in A)$.
+
+**A.1 Conditioning on the market changes correlation even when $R$ is constant.** For jointly Gaussian $(z,m)$ write $z=bm+e$ with $b_i=\mathrm{Corr}(z_i,m)$ and $e$ independent of $m$. Selecting on $m$ leaves $e$ untouched, so
+
+$$\mathrm{Cov}(z\mid m\in A)=R-(1-V_A)\,bb',\qquad \rho_{ij\mid A}=\frac{\rho_{ij}-(1-V_A)b_ib_j}{\sqrt{\left(1-(1-V_A)b_i^2\right)\left(1-(1-V_A)b_j^2\right)}} .$$
+
+If $V_A<1$ measured correlation falls; if $V_A>1$ it rises. This is the result of Boyer, Gibson and Loretan (1999) with the market as conditioning variable.
+
+**A.2 One tail against two.** For the worst 5% of days, $V_A=1-\kappa(\kappa-q)$ with $q=1.645$ and $\kappa=\phi(q)/0.05=2.063$, so $V_A=0.14$. For the largest 10% of *absolute* moves $V_A=1+2q\phi(q)/0.10=4.39$. The same market therefore looks less correlated on crash days and more correlated on "volatile days". Neither says anything about $R$.
+
+With 19 stocks at an average correlation of $0.32$, $b^2=(1+18\times0.32)/19=0.36$ and A.1 gives a crash-day correlation of about $0.02$, a drop of $0.30$. The Gaussian world in §4.2 gives a drop of $0.21$. It is smaller because the simulation keeps the real volatility paths: crash days are drawn from days with very different volatilities, which raises $V_A$. The closed form gives the sign and the order of magnitude; the simulation is the estimate.
+
+**A.3 The decomposition is exact.** With $G$ the observed gap and $E_W$ the mean gap in null world $W$,
+
+$$G=E_{\text{Gauss}}+(E_t-E_{\text{Gauss}})+(E_{\text{DCC}}-E_t)+(G-E_{\text{DCC}}),$$
+
+which telescopes. Each bracket isolates the one feature by which consecutive worlds differ. The order of the worlds matters, as in any sequential decomposition.
+
+**A.4 Multi-day DCC forecasts.** With $Q_{t+1}=(1-a-b)\bar R+a\,z_tz_t'+bQ_t$ and the usual approximation $E[z_tz_t']\approx E[Q_t]$, the forecast is $E_t[Q_{t+k}]=\bar R+(a+b)^{k-1}(Q_{t+1}-\bar R)$. It reverts slowly to the long-run matrix, which is why DCC and shrinkage give similar answers at one month.
+
+**Where it breaks.** A.1 needs elliptical symmetry in the split $z=bm+e$. With Student-t shocks $e$ is uncorrelated with $m$ but not independent of it, and that is the fat-tail term of the decomposition.
+
 ## References
 
 Ang, A. & Chen, J. (2002). Asymmetric correlations of equity portfolios. *Journal of Financial Economics* 63, 443–494.

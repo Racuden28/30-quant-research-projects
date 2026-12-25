@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 11 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 11</p>
@@ -590,6 +592,18 @@ bash run_all.sh        # ~4 minutes on 4 cores: data -&gt; backtest (real + plac
 <p><code>src/backtest.py</code> writes per-window results to <code>results/raw_*.npz</code> (about 120 MB, not committed);
 <code>src/evaluate.py</code> and <code>src/diagnostics.py</code> turn them into every CSV quoted here. Seeds are fixed per window.
 The raw Yahoo download is in <code>data/raw/</code>; the industry panel is copied from project 09.</p>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p11_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">X_t</span> is the spread between two normalised prices. The placebo market makes relative prices driftless with no memory: <span class="math">E[X_{t+1}-X_t\mid\mathcal F_t]=0</span>.</p>
+<p><strong>A.1 No rule can profit on average in the placebo.</strong> Any rule holds a bounded position <span class="math">h_t</span> in the spread, chosen from <span class="math">\mathcal F_t</span>. Its gross P&amp;L is <span class="math">\sum_th_t(X_{t+1}-X_t)</span>, and by iterated expectations each term has mean zero:</p>
+<div class="math display">E\left[\sum_th_t(X_{t+1}-X_t)\right]=\sum_tE\left[h_t\,E[X_{t+1}-X_t\mid\mathcal F_t]\right]=0 .</div>
+<p>This holds however good the entry looks and however often the trade "converges".</p>
+<p><strong>A.2 Convergence on a random walk.</strong> Let the spread have daily standard deviation <span class="math">s</span> and open at distance <span class="math">a</span> from zero with <span class="math">\tau</span> days left. By the reflection principle</p>
+<div class="math display">P(\text{hits zero within }\tau)=2\Phi\!\left(-\frac{a}{s\sqrt\tau}\right).</div>
+<p>A random walk over a formation period of <span class="math">L</span> days has expected sample variance <span class="math">s^2L/6</span>, so two formation deviations are <span class="math">a\approx2s\sqrt{L/6}</span>. With <span class="math">L=252</span> and all <span class="math">126</span> days left the formula gives 25%. The rule trades the pairs with the <em>smallest</em> formation distance, so their formation deviation is below <span class="math">s\sqrt{L/6}</span>. The bar is then closer in units of <span class="math">s</span>, and convergence is more frequent: 36% for industries in the placebo. A convergence rate is a statement about the entry threshold, not about mean reversion.</p>
+<p><strong>A.3 Why winners converge and the strategy still loses.</strong> On a martingale the many small gains from converged trades are paid for by the few that keep diverging. If the spread opens at <span class="math">a</span>, gains <span class="math">a</span> with probability <span class="math">\pi</span> and otherwise ends at mean distance <span class="math">a+\ell</span>, then A.1 forces <span class="math">\pi a=(1-\pi)\ell</span>. A higher <span class="math">\pi</span> only means a larger <span class="math">\ell</span>.</p>
+<p><strong>A.4 The share of false discoveries.</strong> If a fraction <span class="math">\alpha_0</span> of memoryless pairs passes the cointegration test and a fraction <span class="math">\alpha_1</span> of real pairs does, at least <span class="math">(1-\pi_1)\alpha_0/\alpha_1</span> of the discoveries are false, with <span class="math">\pi_1</span> the share of truly cointegrated pairs. For small <span class="math">\pi_1</span> this is <span class="math">5.2/6.5=80\%</span> on industries and <span class="math">5.2/10.4=50\%</span> on countries.</p>
+<p><strong>Where it breaks.</strong> Costs, borrow fees and the buy-and-hold drift of the two legs are outside A.1. A.2 ignores the spread's own volatility clustering.</p>
 <h2>References</h2>
 <ul>
 <li>Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate. <em>JRSS B</em> 57, 289–300.</li>
@@ -615,6 +629,8 @@ The raw Yahoo download is in <code>data/raw/</code>; the industry panel is copie
   and copula methods. <em>Quantitative Finance</em> 16, 1541–1558.</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/11-pairs-trading">11-pairs-trading on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

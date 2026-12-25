@@ -362,6 +362,34 @@ in this paper is in `results/` as CSV.
 └── figures/
 ```
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p02_*`).*
+
+**Setting.** Inside a day the log price is a Brownian motion with variance $\sigma^2$ per day; $u,d,c$ are the log high, low and close relative to the open. $RV$ is realised variance, $F$ a forecast of it.
+
+**A.1 Parkinson's constant.** Feller's law for the range $R=u-d$ of a driftless Brownian motion has moments
+
+$$E[R^p]=\frac{4}{\sqrt\pi}\,\Gamma\!\left(\tfrac{p+1}{2}\right)\left(1-2^{2-p}\right)\zeta(p-1)\,(2\sigma^2)^{p/2}.$$
+
+At $p\to2$, $(1-2^{2-p})\zeta(p-1)\to\ln2$, so $E[R^2]=4\ln2\,\sigma^2$: this is the $4\ln 2$ in the estimator. At $p=4$, $E[R^4]=9\zeta(3)\sigma^4$. The relative variance of the Parkinson proxy is therefore $9\zeta(3)/(4\ln2)^2-1\approx0.41$, against $2$ for the squared return. One day of range is worth about **4.9** days of closes.
+
+**A.2 Rogers–Satchell is free of drift.** Stop the path at an independent exponential time with rate $\lambda$. For a Brownian motion with drift $\mu$, the maximum $u$ and the drawdown $u-c$ are then independent exponentials with rates $a,b$ satisfying $ab=2\lambda/\sigma^2$ (Wiener–Hopf factorisation). So $E[u(u-c)]=1/(ab)=\sigma^2/(2\lambda)$, and the same holds for $d(d-c)$. The sum is $\sigma^2/\lambda=\sigma^2E[\tau]$ for every $\lambda$, and by uniqueness of the Laplace transform the expectation at a fixed time $t$ is $\sigma^2t$, whatever $\mu$ is.
+
+**A.3 The √t rule.** For stationary returns with autocorrelations $\rho_k$,
+
+$$VR(h)=\frac{\mathrm{Var}(r_{t+1}+\dots+r_{t+h})}{h\,\mathrm{Var}(r)}=1+2\sum_{k=1}^{h-1}\left(1-\tfrac kh\right)\rho_k .$$
+
+√t scaling is exact only if the weighted sum of autocorrelations is zero. A median $VR(22)=0.80$ means that √t overstates the 22-day variance by $1/0.80-1=25\%$.
+
+**A.4 QLIKE is safe with a noisy target.** With $L=RV/F-\ln(RV/F)-1$ and any $RV$ that is unbiased for the true variance $V$,
+
+$$\frac{\partial}{\partial F}E[L\mid\mathcal F]=-\frac{E[RV\mid\mathcal F]}{F^2}+\frac1F=0\iff F=E[RV\mid\mathcal F]=V .$$
+
+The noise in $RV$ enters $E[L]$ only through $-E[\ln RV]$, which does not depend on $F$, so rankings of forecasts are preserved (Patton 2011).
+
+**Where it breaks.** Trading is discrete, so the observed high and low lie inside the true ones and the range is biased down. Stale opens (§5.5) break A.1 directly. Intraday volatility is not constant.
+
 ## References
 
 * Corsi, F. (2009). A simple approximate long-memory model of realized volatility. *Journal of Financial Econometrics*, 7(2).

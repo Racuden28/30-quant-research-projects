@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 24 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 24</p>
@@ -592,6 +594,17 @@ multiple-testing question further, and #25 (Kalman hedge ratio) replaces the 60-
 <code>src/experiments.py</code> (all specifications) · <code>src/evaluate.py</code> (tables) · <code>src/diagnostics.py</code> (crypto tails) ·
 <code>src/figures.py</code> · <code>tests/test_engine.py</code>. Per-run outputs (<code>results/runs*/</code>) are rebuilt by the script and are
 not committed.</p>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p24_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">\varepsilon_1,\dots,\varepsilon_L</span> are the OLS residuals of one asset on the factor returns over <span class="math">L=60</span> days, with intercept. <span class="math">X_j=\sum_{i\le j}\varepsilon_i</span>.</p>
+<p><strong>A.1 From OU to AR(1).</strong> <span class="math">dX=\kappa(m-X)dt+\sigma dW</span> integrates to <span class="math">X_{t+\Delta}=m+e^{-\kappa\Delta}(X_t-m)+\eta</span> with <span class="math">\mathrm{Var}(\eta)=\sigma^2(1-e^{-2\kappa\Delta})/(2\kappa)</span>. The AR(1) slope is <span class="math">b=e^{-\kappa\Delta}</span>, so with daily data <span class="math">1/\kappa=-1/\ln b</span> days, and the stationary deviation is <span class="math">\sigma_{eq}=\sigma/\sqrt{2\kappa}=\sqrt{\mathrm{Var}(\eta)/(1-b^2)}</span>. The filter "<span class="math">1/\kappa&lt;30</span> days" is the same as <span class="math">b&lt;e^{-1/30}=0.967</span>.</p>
+<p><strong>A.2 The residual path is a bridge.</strong> OLS with an intercept makes <span class="math">\sum\varepsilon_i=0</span>, so <span class="math">X_L=0</span>. A path tied down at both ends returns to where it started by construction, and an AR(1) fitted to it reports mean reversion whatever the data are.</p>
+<p><strong>A.3 The s-score is a recency kernel.</strong> The fitted equilibrium is close to the average level <span class="math">\bar X</span>, and <span class="math">X_L=0</span>, so the numerator of the s-score is <span class="math">X_L-m\approx-\bar X</span>. Exchanging sums,</p>
+<div class="math display">\bar X=\frac1L\sum_{j=1}^{L}\sum_{i\le j}\varepsilon_i=\sum_{i=1}^{L}\frac{L-i+1}{L}\,\varepsilon_i ,</div>
+<p>and subtracting this from <span class="math">\frac{L}{L}\sum\varepsilon_i=0</span> gives <span class="math">-\bar X=\sum_{i=1}^L\frac{i-1}{L}\varepsilon_i</span>. The weights rise linearly from 0 for the oldest residual to nearly 1 for the latest. Their mean age is about <span class="math">L/3=20</span> days. No parameter of the OU process appears.</p>
+<p><strong>A.4 The placebo has no predictability and the same risk.</strong> Let <span class="math">\tilde r_t=\epsilon_tr_t</span> with <span class="math">\epsilon_t=\pm1</span> i.i.d. and independent of the data. Then <span class="math">\tilde r_t\tilde r_t'=r_tr_t'</span> for every day, so every sample second-moment matrix is unchanged. For any position <span class="math">h_{t-1}</span> built from the placebo's past, <span class="math">E[h_{t-1}'\tilde r_t\mid\text{past},\{r\}]=E[\epsilon_t]\,h_{t-1}'r_t=0</span>. The expected gross P&amp;L is exactly zero, and any Sharpe ratio seen there is luck or a fault in the code.</p>
+<p><strong>A.5 Break-even cost.</strong> If gross return per day is <span class="math">g</span> and turnover per day is <span class="math">\tau</span>, net return is <span class="math">g-c\tau</span> and the break-even is <span class="math">c^*=g/\tau</span>. A slower signal with the same <span class="math">g</span> has a higher <span class="math">c^*</span>. This is the only advantage the OU machinery keeps over a plain five-day z-score.</p>
+<p><strong>Where it breaks.</strong> A.2 and A.3 are exact for the sum and approximate for <span class="math">m</span>, which the AR(1) estimates with error. The sign flip removes skewness and drift, so it cannot test a strategy that depends on either.</p>
 <h2>References</h2>
 <ul>
 <li>Avellaneda, M. and Lee, J.-H. (2010). Statistical arbitrage in the US equities market. <em>Quantitative Finance</em>
@@ -610,6 +623,8 @@ not committed.</p>
   65–70.</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/24-pca-stat-arb">24-pca-stat-arb on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

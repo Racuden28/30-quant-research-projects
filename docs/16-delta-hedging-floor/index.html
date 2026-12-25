@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 16 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 16</p>
@@ -695,6 +697,22 @@ bash run_all.sh          # about 2 minutes on 4 cores; writes results/, figures/
   the floor measured here, not against zero.</li>
 </ul>
 <hr />
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p16_*</code>).</em></p>
+<p><strong>Setting.</strong> Zero rates. One at-the-money call sold and hedged at <span class="math">\sigma_q</span>, rebalanced <span class="math">N</span> times over <span class="math">[0,T]</span>. <span class="math">\mathcal V=S\sqrt{T}\,\phi(0)</span> is vega at inception.</p>
+<p><strong>A.1 The textbook law.</strong> Suppose the volatility is right (<span class="math">\sigma_q=\sigma</span>). Over a step <span class="math">\Delta t=T/N</span> the hedging error is <span class="math">\tfrac12\Gamma S^2\sigma^2\Delta t\,(1-Z^2)</span> with <span class="math">Z\sim N(0,1)</span>, and <span class="math">\mathrm{Var}(Z^2)=2</span>. Errors in different steps are uncorrelated, so</p>
+<div class="math display">\mathrm{Var}(\Pi)\approx\tfrac12\sigma^4\Delta t\int_0^TE\left[(\Gamma S^2)^2\right]dt .</div>
+<p>For an at-the-money option <span class="math">\Gamma S^2=S\phi(d)/(\sigma\sqrt{T-t})</span>, and <span class="math">E[\phi(d)^2]=\frac1{2\pi}\sqrt{(T-t)/(T+t)}</span> since <span class="math">d\approx N(0,t/(T-t))</span>. Therefore</p>
+<div class="math display">\int_0^TE\left[(\Gamma S^2)^2\right]dt=\frac{S^2}{2\pi\sigma^2}\int_0^T\frac{dt}{\sqrt{T^2-t^2}}=\frac{S^2}{4\sigma^2},</div>
+<p>and <span class="math">\mathrm{Var}(\Pi)=\sigma^2S^2T/(8N)=\frac\pi4\,(\mathcal V\sigma)^2/N</span>. This is the Kamal–Derman formula. The variance is proportional to <span class="math">1/N</span> with no intercept. Going from 5 to 21 hedges a month leaves <span class="math">5/21=24\%</span> of it.</p>
+<p><strong>A.2 Where the floor comes from.</strong> If the true variance <span class="math">\sigma_t^2</span> differs from the quoted one, continuous hedging leaves</p>
+<div class="math display">\Pi=\int_0^T\tfrac12\Gamma S^2(\sigma_q^2-\sigma_t^2)\,dt\approx\mathcal V\,(\sigma_q-\sigma_R),</div>
+<p>with <span class="math">\sigma_R</span> the gamma-weighted realised volatility. This does not depend on <span class="math">N</span>. Adding A.1, <span class="math">\mathrm{Var}(\Pi)\approx a+b\,T/N</span> with <span class="math">a\approx\mathcal V^2\,\mathrm{Var}(\sigma_q-\sigma_R)</span>, the variance of the volatility forecast error. A jump adds to <span class="math">a</span> as well: its loss, <span class="math">V(S+J)-V(S)-\Delta J</span>, is taken before any rebalancing can happen.</p>
+<p><strong>A.3 The minimum-variance delta.</strong> Let the option be marked at a volatility that moves with the index, <span class="math">d\sigma=\beta\,dS/S+d\eta</span>, with <span class="math">\eta</span> uncorrelated with <span class="math">S</span>. Then <span class="math">dC=(\Delta_{BS}+\mathcal V_t\beta/S)\,dS+\mathcal V_t\,d\eta+\dots</span> The position that minimises the variance of <span class="math">dC-h\,dS</span> is the regression coefficient</p>
+<div class="math display">h^*=\Delta_{BS}+\frac{\mathcal V_t\,\beta}{S}.</div>
+<p>With <span class="math">\beta&lt;0</span> the hedger holds fewer shares than Black–Scholes. The unhedged remainder is <span class="math">\mathcal V_t^2\mathrm{Var}(d\eta)</span>.</p>
+<p><strong>Where it breaks.</strong> The law in A.1 assumes a constant, known volatility and no jumps, which is what the paper rejects. The linear law <span class="math">a+bT/N</span> is fitted from daily to weekly and extrapolated below one day.</p>
+<hr />
 <h2>References</h2>
 <p>Ahmad, R. and Wilmott, P. (2005). Which free lunch would you like today, sir? Delta hedging, volatility
 arbitrage and optimal portfolios. <em>Wilmott Magazine</em>. · Andersen, T., Bollerslev, T., Diebold, F. and
@@ -710,6 +728,8 @@ option pricing with transaction costs. <em>Math. Finance</em>.</p>
 <hr />
 <p>Code: MIT. Text and figures: CC BY 4.0.</p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/16-delta-hedging-floor">16-delta-hedging-floor on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

@@ -30,3 +30,9 @@ The lesson: in long-only portfolio construction, the expected-return view is the
 Full paper, code and data (every number reproducible with one command) in the first comment.
 
 #QuantitativeFinance #PortfolioOptimization #Markowitz #Python #Research
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/05-efficient-frontier
+Article version: https://racuden28.github.io/30-quant-research-projects/05-efficient-frontier/

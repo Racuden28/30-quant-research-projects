@@ -24,8 +24,14 @@ What I found:
 
 Takeaway: split by date into contiguous blocks, always. Purge when labels are long relative to a fold. And budget for the out-of-time error, which is larger than everything else.
 
-Full paper, code and data (one command reproduces every number): [link]
+Full paper, code and data (one command reproduces every number) in the first comment.
 
 Project 22 of 30 in my self-directed quant research series.
 
 #QuantitativeFinance #MachineLearning #CrossValidation #Backtesting #FX #Python
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/22-purged-cv-leakage
+Article version: https://racuden28.github.io/30-quant-research-projects/22-purged-cv-leakage/

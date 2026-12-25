@@ -396,6 +396,34 @@ Every number above is in `results/*.csv`; every figure is produced by `src/figur
 └── run_all.sh  requirements.txt  LINKEDIN_POST.md
 ```
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p09_*`).*
+
+**Setting.** $y$ and $x$ are the excess returns of an industry and the market. $\hat\beta$ is set at the end of month $t$, and $S_{xx}=\sum x^2$ is computed over the evaluation period.
+
+**A.1 The hedge loss prices beta error by variance.** Let $\beta^*=\sum xy/\sum x^2$ be the best constant hedge in hindsight. Since $\sum x(y-\beta^*x)=0$,
+
+$$\sum(y-\hat\beta x)^2=\sum(y-\beta^*x)^2+(\hat\beta-\beta^*)^2S_{xx}.$$
+
+The first term does not depend on the estimator. The avoidable loss is squared beta error times realised market variance, which is why the most volatile tenth of months supplies about half of every estimator's advantage (§6.4).
+
+**A.2 Noise in $\beta^*$ is conservative.** Write $\beta^*=\beta+\eta$ with $\eta$ unrelated to $\hat\beta$. Then $E[(\hat\beta-\beta^*)^2]=E[(\hat\beta-\beta)^2]+\mathrm{Var}(\eta)$. The same constant enters the numerator and the denominator of the excess-loss ratio and pulls it towards 1.
+
+**A.3 Vasicek shrinkage is a posterior mean.** With prior $\beta_i\sim N(b,\tau^2)$ and $\hat\beta_i\mid\beta_i\sim N(\beta_i,s_i^2)$, completing the square gives
+
+$$E[\beta_i\mid\hat\beta_i]=\frac{\tau^2}{\tau^2+s_i^2}\hat\beta_i+\frac{s_i^2}{\tau^2+s_i^2}\,b,$$
+
+which minimises mean squared beta error, and by A.1 the hedge loss when market variance is unrelated to the error. Blume's rule is the same formula with one fixed weight.
+
+**A.4 Why the best beta depends on the horizon.** Suppose prices react with a delay: $y_t=\sum_{k=0}^{K}\beta_kx_{t-k}+\varepsilon_t$ with $x$ serially uncorrelated. A daily regression estimates $\beta_0$ only. A regression on $h$-day sums estimates
+
+$$\beta(h)=\sum_{k=0}^{K}\left(1-\tfrac kh\right)^+\beta_k\ \longrightarrow\ \sum_k\beta_k .$$
+
+*Proof.* $\mathrm{Cov}\big(\sum_{s\le h}y_s,\sum_{u\le h}x_u\big)$ counts the pairs with $s-k=u$ inside the window, and there are $h-k$ of them. Divide by $h\,\mathrm{Var}(x)$. ∎ Dimson's estimator adds the lagged slopes and so recovers the long-horizon beta from daily data. When $\sum_{k\ge1}\beta_k>0$, as for industries of small firms, a daily beta is right for a one-day hedge and too low for a one-year hedge.
+
+**Where it breaks.** Betas also move over time, so a long-horizon hedge faces drift that A.4 leaves out. Market returns are not exactly uncorrelated, least of all before 1960.
+
 ## References
 
 Black, F., Jensen, M. C. & Scholes, M. (1972). The capital asset pricing model: some empirical tests.

@@ -314,6 +314,8 @@ already carry.
 validation paths (no test data), then let each copy hedge the real test options on its own
 (`src/distill.py`, Figure 4):
 
+![Figure 4. What a simple rule can copy from the network](figures/fig4_distillation.png)
+
 | Copy of the network trained in | Cost | Rule | R² of daily trades (days 1–20) | CVaR network | CVaR copy, hedging alone |
 |---|---|---|---|---|---|
 | History | 0 | lean only (5 parameters, trades daily) | 0.66 | 12.28 | **12.29** |
@@ -411,6 +413,8 @@ but leaves USO at 49 vol points, still 1.7 times the daily delta.
   in the GJR-t world, so longer training could still improve the in-world numbers (which would only widen
   the gap). In the history world it is 100–1,000 and early stopping does real work.
 
+![Figure 7. Training curves](figures/fig7_training.png)
+
 ---
 
 ## 10. Referee self-review: what it changed
@@ -503,6 +507,38 @@ Seeds are fixed (training seed + 7·fold per configuration, world seeds by fold 
   that loses out of sample is the same selection problem.
 * [29 Optimal execution](../29-execution-impact-model-risk/): linear costs here. Impact would penalise the
   large re-hedges the network makes.
+
+---
+
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p30_*`).*
+
+**Setting.** One option sold, positions $h_0,\dots,h_{n-1}$ in the underlying, proportional cost rate $\kappa$. $L$ is the final loss per unit of vega.
+
+**A.1 The objective is convex in the positions.** Rockafellar and Uryasev (2000) write
+
+$$\mathrm{CVaR}_\alpha(L)=\min_z\left\{z+\frac{1}{1-\alpha}E\left[(L-z)^+\right]\right\}.$$
+
+*Proof.* The derivative in $z$ is $1-P(L>z)/(1-\alpha)$, zero at $z=\mathrm{VaR}_\alpha$. Substituting gives $E[L\mid L>\mathrm{VaR}_\alpha]$. ∎ The loss is $L=\text{payoff}-\sum_th_t\Delta S_{t+1}+\kappa\sum_tS_t\lvert h_t-h_{t-1}\rvert$, which is convex in $h$. CVaR is convex and increasing, so the objective is convex in the positions and in the weights of a *linear* policy with position-independent inputs. It is not convex in the weights of a network. The gradient of the empirical CVaR is the average gradient of $L$ over the worst 5% of paths, so a batch of 512 paths carries information from about 26 of them.
+
+**A.2 Leland's volatility.** Between hedges the expected cost is $\kappa S\,E\lvert\Delta h\rvert\approx\kappa S\,\Gamma S\sigma\sqrt{\Delta t}\sqrt{2/\pi}$. The hedger's gamma cost per step is $\tfrac12\Gamma S^2\sigma^2\Delta t$. Adding the two and writing the sum as $\tfrac12\Gamma S^2\hat\sigma^2\Delta t$ gives
+
+$$\hat\sigma^2=\sigma^2\left(1+\sqrt{\frac2\pi}\,\frac{2\kappa}{\sigma\sqrt{\Delta t}}\right).$$
+
+A short option is hedged at a higher volatility, which smooths the delta and saves trades.
+
+**A.3 The no-trade band.** Near the frictionless delta, a deviation $y$ costs risk at rate $\tfrac\gamma2\sigma^2S^2y^2$, and the target delta diffuses at rate $\Gamma S\sigma$. Balancing the risk of a wide band against the frequency of trades at its edge gives a half-width
+
+$$H=\left(\frac{3\,\kappa\,S\,\Gamma^2}{2\gamma}\right)^{1/3}$$
+
+(Whalley and Wilmott 1997). Small costs therefore justify wide bands: the width grows with the cube root of the cost.
+
+**A.4 Why the network leans.** Holding $\Delta_{BS}-\ell$ adds $-\ell\,(S_T-S_0)$ to the P&L. In the worst 5% of outcomes for a short at-the-money call, the leverage effect makes volatility and losses arrive with falling prices. Then $E[S_T-S_0\mid\text{tail}]<0$, and the derivative of CVaR with respect to $\ell$ at zero is $E[S_T-S_0\mid\text{tail}]$ in the same units, which is negative. Any policy trained on such paths lowers its CVaR by holding less stock, whatever its architecture.
+
+**A.5 Why it fails outside its training range.** Beyond its data a SiLU network extrapolates close to linearly in its inputs, and nothing in the loss restrains the slope there. The true delta lies in $[0,1]$. An unconstrained output is therefore a modelling error, and clipping is part of the model rather than a repair.
+
+**Where it breaks.** Costs are proportional and there is no market impact. CVaR estimated from overlapping options has a wide standard error, which is why most of the differences in §4 are not significant.
 
 ---
 

@@ -367,6 +367,38 @@ python -m pytest tests     # 16 tests: pricer vs 60-digit reference, Greeks, IV,
 * **26 Heston calibration**: Heston's ρ is the parametric version of the skew measured here.
 * **27 Merton credit**: why high-yield credit has the steepest realised put skew.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p04_*`).*
+
+**Setting.** Zero rates. The seller marks and hedges at a constant $\sigma$; the true path follows $dS=\mu_tS\,dt+\sigma_tS\,dW$ under P. $V(t,S)$ is the Black–Scholes value at $\sigma$ and $\Gamma=V_{SS}$.
+
+**A.1 The hedged P&L.** $V$ solves $V_t+\tfrac12\sigma^2S^2\Gamma=0$. Itô's lemma along the true path gives $dV=V_t\,dt+V_S\,dS+\tfrac12\sigma_t^2S^2\Gamma\,dt$. The seller is short $V$ and long $V_S$ shares, so
+
+$$d\Pi=V_S\,dS-dV=\tfrac12\Gamma S^2(\sigma^2-\sigma_t^2)\,dt,\qquad \Pi_T=\int_0^T\tfrac12\Gamma S^2(\sigma^2-\sigma_t^2)\,dt .$$
+
+The drift $\mu_t$ has cancelled. Replacing $\sigma_t^2dt$ by the squared return over one step gives the formula used in §3.1. The error of that step is third order in the return.
+
+**A.2 The break-even volatility is a weighted average.** Setting the mean P&L to zero,
+
+$$\sigma^{*2}=\frac{E\left[\sum_j\Gamma_jS_j^2R_j^2\right]}{E\left[\sum_j\Gamma_jS_j^2\,\Delta t\right]},$$
+
+with $\Gamma$ evaluated at $\sigma^*$ itself. That is a fixed point, which the paper solves on a grid. It exists because the right-hand side is a weighted mean of realised variances and so stays between their minimum and maximum.
+
+**A.3 Why leverage makes a skew and symmetric volatility does not.** For any strike, $\Gamma S^2=S\phi(d_1)/(\sigma\sqrt{\tau})$ peaks where $S\approx K$. To first order
+
+$$\sigma^{*2}(K)\approx E\left[\sigma_t^2\mid S_t\approx K\right]$$
+
+averaged over the option's life. If variance is high when prices are low, low strikes average over high variance: a downward skew. If variance is independent of the direction of the price, large moves up and down both come with high variance: a symmetric smile. An i.i.d. jump has the same variance at every price level, so it adds little skew at daily hedging.
+
+**A.4 The stable price.** Write $N(-x)=\tfrac12e^{-x^2/2}\,\mathrm{erfcx}(x/\sqrt2)$. Since $d_1^2-d_2^2=(d_1-d_2)(d_1+d_2)=2\ln(F/K)$, we have $Ke^{-d_2^2/2}=Fe^{-d_1^2/2}$, and
+
+$$F N(d_1)-K N(d_2)=\tfrac12Fe^{-d_1^2/2}\left[\mathrm{erfcx}(-d_1/\sqrt2)-\mathrm{erfcx}(-d_2/\sqrt2)\right].$$
+
+The tiny exponential is factored out, so the subtraction happens between numbers of order one.
+
+**Where it breaks.** Transaction costs, discrete hedging and overnight gaps all add terms that A.1 ignores. A.3 is a first-order argument: the exact weighting also depends on time to expiry.
+
 ## References
 
 Bergomi, L. (2016). *Stochastic Volatility Modeling*. Chapman & Hall/CRC. · Black, F. (1976). The pricing of

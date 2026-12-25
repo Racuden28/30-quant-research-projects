@@ -442,6 +442,30 @@ look-ahead in every investable strategy, cost accounting, the Holm correction an
 └── study/                  ESTUDIO_05.pdf (plain-Spanish study notes)
 ```
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p05_*`).*
+
+**Setting.** $N$ assets with excess mean $\mu$ and covariance $\Sigma$ per period, $T$ i.i.d. Gaussian observations, $\theta^2=\mu'\Sigma^{-1}\mu$ the squared Sharpe ratio per period, and risk aversion $\gamma$.
+
+**A.1 Max-Sharpe as a quadratic program.** The Sharpe ratio is unchanged when $w$ is scaled by a positive constant. If some feasible $w$ has $\mu'w>0$, put $y=w/(\mu'w)$. Maximising $\mu'w/\sqrt{w'\Sigma w}$ over $w\ge0$ is then the same as minimising $y'\Sigma y$ subject to $\mu'y=1$, $y\ge0$, and $w=y/\mathbf 1'y$. This is convex, so the optimum is global.
+
+**A.2 Errors in means add a constant loss; errors in covariances scale with the signal.** Use the unconstrained rule $w=\Sigma^{-1}\hat\mu/\gamma$ with $\Sigma$ known and $\hat\mu\sim N(\mu,\Sigma/T)$. Then $E[w'\mu]=\theta^2/\gamma$ and $E[w'\Sigma w]=(\theta^2+N/T)/\gamma^2$, so expected utility is
+
+$$E\left[w'\mu-\tfrac\gamma2w'\Sigma w\right]=\frac{1}{2\gamma}\left(\theta^2-\frac NT\right).$$
+
+The loss is $N/(2\gamma T)$, whatever the size of the opportunity. If instead $\mu$ is known and $\Sigma$ is estimated, $w=\hat\Sigma^{-1}\mu/\gamma$ and the loss is of order $\theta^2N/(2\gamma T)$. The two differ by a factor of order $\theta^2$. A monthly Sharpe ratio of $0.2$ means $\theta^2=0.04$, so errors in means are the larger problem by more than an order of magnitude. This is the result behind finding 1, and it also explains the interaction in finding 2: the value of $\Sigma$ is proportional to a $\theta^2$ that must first be captured.
+
+**A.3 The Shapley split.** With values $v_{SS},v_{CS},v_{SC},v_{CC}$ (means first, covariance second), the share of the means is
+
+$$\varphi_\mu=\tfrac12\left[(v_{CS}-v_{SS})+(v_{CC}-v_{SC})\right],$$
+
+and symmetrically for $\Sigma$. The two add up to $v_{CC}-v_{SS}$ exactly. The interaction $v_{CC}-v_{CS}-v_{SC}+v_{SS}$ is split equally between them.
+
+**A.4 Why shrinkage adds little under a long-only constraint** (Jagannathan and Ma 2003). The first-order conditions of the long-only minimum-variance problem are $\Sigma w-\nu=\lambda\mathbf 1$, $\nu\ge0$, $\nu'w=0$. Define $\tilde\Sigma=\Sigma-(\nu\mathbf 1'+\mathbf 1\nu')$. Then $\tilde\Sigma w=\Sigma w-\nu=\lambda\mathbf 1$, so $w$ is the *unconstrained* minimum-variance portfolio of $\tilde\Sigma$. The constraint already lowers the covariances of the assets it binds on, which is what shrinkage would do.
+
+**Where it breaks.** A.2 is for unconstrained weights and i.i.d. Gaussian returns. Long-only limits cap the damage from bad means, and real moments drift, which is what the counterfactual in §4.5 measures.
+
 ## References
 
 * Chopra, V. & Ziemba, W. (1993). The effect of errors in means, variances, and covariances on optimal portfolio choice. *Journal of Portfolio Management* 19(2).

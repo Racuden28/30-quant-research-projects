@@ -339,6 +339,30 @@ bash run_all.sh        # ~4 minutes on 4 cores: data -> backtest (real + placebo
 `src/evaluate.py` and `src/diagnostics.py` turn them into every CSV quoted here. Seeds are fixed per window.
 The raw Yahoo download is in `data/raw/`; the industry panel is copied from project 09.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p11_*`).*
+
+**Setting.** $X_t$ is the spread between two normalised prices. The placebo market makes relative prices driftless with no memory: $E[X_{t+1}-X_t\mid\mathcal F_t]=0$.
+
+**A.1 No rule can profit on average in the placebo.** Any rule holds a bounded position $h_t$ in the spread, chosen from $\mathcal F_t$. Its gross P&L is $\sum_th_t(X_{t+1}-X_t)$, and by iterated expectations each term has mean zero:
+
+$$E\left[\sum_th_t(X_{t+1}-X_t)\right]=\sum_tE\left[h_t\,E[X_{t+1}-X_t\mid\mathcal F_t]\right]=0 .$$
+
+This holds however good the entry looks and however often the trade "converges".
+
+**A.2 Convergence on a random walk.** Let the spread have daily standard deviation $s$ and open at distance $a$ from zero with $\tau$ days left. By the reflection principle
+
+$$P(\text{hits zero within }\tau)=2\Phi\!\left(-\frac{a}{s\sqrt\tau}\right).$$
+
+A random walk over a formation period of $L$ days has expected sample variance $s^2L/6$, so two formation deviations are $a\approx2s\sqrt{L/6}$. With $L=252$ and all $126$ days left the formula gives 25%. The rule trades the pairs with the *smallest* formation distance, so their formation deviation is below $s\sqrt{L/6}$. The bar is then closer in units of $s$, and convergence is more frequent: 36% for industries in the placebo. A convergence rate is a statement about the entry threshold, not about mean reversion.
+
+**A.3 Why winners converge and the strategy still loses.** On a martingale the many small gains from converged trades are paid for by the few that keep diverging. If the spread opens at $a$, gains $a$ with probability $\pi$ and otherwise ends at mean distance $a+\ell$, then A.1 forces $\pi a=(1-\pi)\ell$. A higher $\pi$ only means a larger $\ell$.
+
+**A.4 The share of false discoveries.** If a fraction $\alpha_0$ of memoryless pairs passes the cointegration test and a fraction $\alpha_1$ of real pairs does, at least $(1-\pi_1)\alpha_0/\alpha_1$ of the discoveries are false, with $\pi_1$ the share of truly cointegrated pairs. For small $\pi_1$ this is $5.2/6.5=80\%$ on industries and $5.2/10.4=50\%$ on countries.
+
+**Where it breaks.** Costs, borrow fees and the buy-and-hold drift of the two legs are outside A.1. A.2 ignores the spread's own volatility clustering.
+
 ## References
 
 * Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate. *JRSS B* 57, 289–300.

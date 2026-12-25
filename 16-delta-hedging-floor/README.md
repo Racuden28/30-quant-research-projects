@@ -393,6 +393,38 @@ Seeds are fixed (16, 1616, 1603, 1604). Every number in this README is in a CSV 
 
 ---
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p16_*`).*
+
+**Setting.** Zero rates. One at-the-money call sold and hedged at $\sigma_q$, rebalanced $N$ times over $[0,T]$. $\mathcal V=S\sqrt{T}\,\phi(0)$ is vega at inception.
+
+**A.1 The textbook law.** Suppose the volatility is right ($\sigma_q=\sigma$). Over a step $\Delta t=T/N$ the hedging error is $\tfrac12\Gamma S^2\sigma^2\Delta t\,(1-Z^2)$ with $Z\sim N(0,1)$, and $\mathrm{Var}(Z^2)=2$. Errors in different steps are uncorrelated, so
+
+$$\mathrm{Var}(\Pi)\approx\tfrac12\sigma^4\Delta t\int_0^TE\left[(\Gamma S^2)^2\right]dt .$$
+
+For an at-the-money option $\Gamma S^2=S\phi(d)/(\sigma\sqrt{T-t})$, and $E[\phi(d)^2]=\frac1{2\pi}\sqrt{(T-t)/(T+t)}$ since $d\approx N(0,t/(T-t))$. Therefore
+
+$$\int_0^TE\left[(\Gamma S^2)^2\right]dt=\frac{S^2}{2\pi\sigma^2}\int_0^T\frac{dt}{\sqrt{T^2-t^2}}=\frac{S^2}{4\sigma^2},$$
+
+and $\mathrm{Var}(\Pi)=\sigma^2S^2T/(8N)=\frac\pi4\,(\mathcal V\sigma)^2/N$. This is the Kamal–Derman formula. The variance is proportional to $1/N$ with no intercept. Going from 5 to 21 hedges a month leaves $5/21=24\%$ of it.
+
+**A.2 Where the floor comes from.** If the true variance $\sigma_t^2$ differs from the quoted one, continuous hedging leaves
+
+$$\Pi=\int_0^T\tfrac12\Gamma S^2(\sigma_q^2-\sigma_t^2)\,dt\approx\mathcal V\,(\sigma_q-\sigma_R),$$
+
+with $\sigma_R$ the gamma-weighted realised volatility. This does not depend on $N$. Adding A.1, $\mathrm{Var}(\Pi)\approx a+b\,T/N$ with $a\approx\mathcal V^2\,\mathrm{Var}(\sigma_q-\sigma_R)$, the variance of the volatility forecast error. A jump adds to $a$ as well: its loss, $V(S+J)-V(S)-\Delta J$, is taken before any rebalancing can happen.
+
+**A.3 The minimum-variance delta.** Let the option be marked at a volatility that moves with the index, $d\sigma=\beta\,dS/S+d\eta$, with $\eta$ uncorrelated with $S$. Then $dC=(\Delta_{BS}+\mathcal V_t\beta/S)\,dS+\mathcal V_t\,d\eta+\dots$ The position that minimises the variance of $dC-h\,dS$ is the regression coefficient
+
+$$h^*=\Delta_{BS}+\frac{\mathcal V_t\,\beta}{S}.$$
+
+With $\beta<0$ the hedger holds fewer shares than Black–Scholes. The unhedged remainder is $\mathcal V_t^2\mathrm{Var}(d\eta)$.
+
+**Where it breaks.** The law in A.1 assumes a constant, known volatility and no jumps, which is what the paper rejects. The linear law $a+bT/N$ is fitted from daily to weekly and extrapolated below one day.
+
+---
+
 ## References
 
 Ahmad, R. and Wilmott, P. (2005). Which free lunch would you like today, sir? Delta hedging, volatility

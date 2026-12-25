@@ -229,6 +229,34 @@ pip install -r requirements.txt
 * [09](../09-beta-horse-race/) (non-synchronous trading) and [02](../02-volatility-dashboard-audit/) (stale opens): the microstructure behind the index results.
 * Next: projects 22 (purged cross-validation) and 23 (deflated Sharpe). The fill is one more researcher degree of freedom that a deflated Sharpe should count.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p21_*`).*
+
+**Setting.** $s_t$ is the target position decided at close $t$ from $\mathcal F_t$. $x_{t+1}$ is the excess return from close $t$ to close $t+1$.
+
+**A.1 The delay identity.** Filling at the same close earns $\sum_ts_tx_{t+1}$. Filling one close later means that $s_{t-1}$ is held over day $t+1$. The difference is
+
+$$\sum_ts_tx_{t+1}-\sum_ts_{t-1}x_{t+1}=\sum_t\Delta s_t\,x_{t+1},\qquad\Delta s_t=s_t-s_{t-1}.$$
+
+Only the days after a trade contribute. Dividing by $\sum_t\lvert\Delta s_t\rvert$ expresses the cost of waiting in the unit of a transaction cost. The identity is algebraic, so it holds path by path and needs no model.
+
+**A.2 When is it predictable?** Let $E[x_{t+1}\mid x_t]=\mu+\rho_1(x_t-\mu)$, with $\rho_1$ the first autocorrelation. If a trade is caused by the day's return, the expected delay cost per unit traded is
+
+$$E\left[\mathrm{sign}(\Delta s_t)\,x_{t+1}\mid\text{trade}\right]\approx\rho_1\,E\left[\mathrm{sign}(\Delta s_t)\,x_t\mid\text{trade}\right]$$
+
+for small $\mu$. A moving-average crossing selects large returns in the direction of the trade (156–186 bp), so even $\rho_1=0.05$ costs 8–9 bp per trade. A regime model trades after large moves of either sign, so the bracket is small and so is the cost.
+
+**A.3 Why an index has $\rho_1>0$ and its ETF does not.** Let each of many stocks reflect a common factor $m_t$ with a delay: a fraction $\pi$ of the index trades late and shows yesterday's news. Then $x_t=(1-\pi)m_t+\pi m_{t-1}$ and
+
+$$\rho_1=\frac{\pi(1-\pi)}{(1-\pi)^2+\pi^2}>0 .$$
+
+An ETF is one traded price that reflects the factor today, so $\pi\approx0$. The "profit" from filling at the index close was earned at prices nobody could trade.
+
+**A.4 What the causality audit proves.** If every decision dated $\le\tau$ is unchanged when the input is cut at $\tau$, decisions up to $\tau$ are a function of data up to $\tau$ at that cut. Passing at random cut dates is evidence and not a proof. If a leak affects a fraction $\varepsilon$ of cut dates, $n$ independent cuts miss it with probability $(1-\varepsilon)^n$.
+
+**Where it breaks.** A.2 is linear, while trades happen on unusually large days. That, and the noise in the estimated $\rho_1$, is why the measured slope is 0.59 and not 1.
+
 ## References
 
 Gatev, E., Goetzmann, W. & Rouwenhorst, K. G. (2006). Pairs trading. *RFS* 19(3).

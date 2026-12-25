@@ -477,6 +477,34 @@ Newey–West regression.
 └── study/                  ESTUDIO_20.pdf (plain-Spanish study notes)
 ```
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p20_*`).*
+
+**Setting.** Stocks and bonds have Sharpe ratios $S_s>0$ and $S_b$ and correlation $\rho$. $k$ is the ratio of the bond position's volatility to the stock position's; $r=S_b/S_s$.
+
+**A.1 Sharpe ratio of a two-asset book.** In units of the stock position's volatility the excess mean is $S_s+kS_b$ and the variance $1+k^2+2\rho k$, which gives the formula in §3.2. Leverage multiplies both the mean and the volatility and drops out.
+
+**A.2 The hurdle.** Risk parity ($k=1$) beats a book with $k=a$ when $(1+r)/A>(1+ar)/B$, that is $r(B-aA)>A-B$. The coefficient is positive, because
+
+$$B^2-a^2A^2=1-a^2+2\rho a(1-a)=(1-a)\left[1+a+2\rho a\right]>0\quad\text{for }0<a<1,\ \rho>-\frac{1+a}{2a},$$
+
+and the lower bound on $\rho$ is below $-1$ for every $a<1$. Dividing keeps the inequality and gives $r^*=(A-B)/(B-aA)$.
+
+**A.3 When is risk parity optimal?** Maximising $\mathrm{SR}(k)$ over $k$ gives
+
+$$k^*=\frac{r-\rho}{1-\rho r},$$
+
+which equals 1 if and only if $r=1$. Risk parity is the tangency portfolio only when both assets have the same Sharpe ratio. At $r=r^*$ the two books lie on opposite sides of the optimum with the same Sharpe ratio.
+
+**A.4 The bond windfall.** A par bond with yield $y$, modified duration $D$ and convexity $C$ earns over a month
+
+$$R_b\approx\frac{y}{12}-D\,\Delta y+\tfrac12C(\Delta y)^2 .$$
+
+The first term is carry. The mean of the rest over an era is the windfall: about $D$ times the fall in yield divided by the length of the era. A fall of 15 points over 39 years with a duration of 7 to 8 is close to 3% a year, which is the order of the 2.9% removed in §4.3. A windfall of this kind cannot be repeated from a yield of 0.5%.
+
+**Where it breaks.** The comparison assumes both books can be brought to the same volatility at the bill rate. Financing spreads and margin calls penalise the levered one. The formula is static: volatilities and $\rho$ change inside an era.
+
 ## References
 
 * Anderson, R., Bianchi, S. & Goldberg, L. (2012). Will my risk parity strategy outperform? *Financial Analysts Journal* 68(6).

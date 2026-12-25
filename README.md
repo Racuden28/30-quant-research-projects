@@ -52,6 +52,8 @@ in the write-up as CSV, and a section on what does *not* work.
 4. **Proper statistics.** Formal tests with stated assumptions, and effect sizes rather than p-values alone.
 5. **Limitations section.** What would change the conclusion, and what was not tested.
 6. **One command to reproduce** every figure and table.
+7. **Derivations, checked.** Every paper has a mathematical appendix, and the closed forms in it are tested
+   numerically (`python -m pytest -q derivation_checks`).
 
 ## Repository layout
 
@@ -59,9 +61,10 @@ in the write-up as CSV, and a section on what does *not* work.
 30-quant-research-projects/
 ├── README.md                  this index
 ├── docs/                      GitHub Pages site (one article per project)
+├── derivation_checks/         numerical tests of the formulas derived in the appendices
 ├── 01-monte-carlo-calibration/
 │   ├── README.md              the paper
-│   ├── src/  data/  results/  figures/
+│   ├── src/  tests/  data/  results/  figures/
 │   └── requirements.txt  run_all.sh
 └── ...
 ```

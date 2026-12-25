@@ -22,6 +22,12 @@ The takeaway for anyone building a market-making bot: the edge is not in choosin
 
 Caveats up front: trades only (no order book), one-lot quotes refreshed every second, one exchange. Two analyses were added after the pre-registration and are labelled as such.
 
-Paper, code and data (one command reproduces every table): [link to project page]
+Paper, code and data (one command reproduces every table) in the first comment.
 
 #QuantitativeFinance #MarketMaking #MarketMicrostructure #AlgorithmicTrading #Crypto
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/28-market-making-toxicity
+Article version: https://racuden28.github.io/30-quant-research-projects/28-market-making-toxicity/

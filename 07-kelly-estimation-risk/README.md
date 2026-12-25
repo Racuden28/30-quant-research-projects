@@ -371,6 +371,32 @@ pip install -r requirements.txt
 All seeds are fixed. `data/gjr_garch_t_weekly_forecasts_from_project01.csv` is the GJR-GARCH-t, 5-day
 subset of Project 01's `results/forecasts.csv.gz` (columns asset, origin, t, y, sd, mean).
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p07_*`).*
+
+**Setting.** Excess returns follow $dX=\mu\,dt+\sigma\,dW$ under P. A fraction $f$ of wealth is held in the asset, rebalanced continuously. $\theta=\mu/\sigma$ is the annual Sharpe ratio and $T$ the years of data.
+
+**A.1 Growth.** $dW/W=f\,dX$, so Itô's lemma gives $d\ln W=(f\mu-\tfrac12f^2\sigma^2)dt+f\sigma\,dW$. Growth $g(f)=f\mu-\tfrac12f^2\sigma^2$ is concave, with maximum $f^*=\mu/\sigma^2$ and $g(f^*)=\tfrac12\theta^2$. At $f=2f^*$ growth is back to zero.
+
+**A.2 The cost of estimating the mean.** Let $f=c\hat\mu/\sigma^2$ with $\hat\mu\sim N(\mu,\sigma^2/T)$. Then $E[f]\mu=c\,\theta^2$ and $\tfrac12\sigma^2E[f^2]=\tfrac12c^2(\mu^2+\sigma^2/T)/\sigma^2$, so
+
+$$E[g]=c\,\theta^2-\tfrac12c^2\left(\theta^2+\tfrac1T\right),\qquad c^*=\frac{\theta^2T}{\theta^2T+1}.$$
+
+At $c=1$ this is $\tfrac12(\theta^2-1/T)$, which is negative unless $\theta^2T>1$. At $c=c^*$ it is $\tfrac12\theta^2c^*$, always positive but a fraction $c^*$ of the oracle's growth.
+
+**A.3 The feasible rule.** The t-statistic of the mean is $t=\hat\mu\sqrt T/\sigma\sim N(\theta\sqrt T,1)$, so $E[t^2]=\theta^2T+1$. Hence $t^2-1$ is unbiased for $\theta^2T$, and substituting it into $c^*$ gives $\hat c=1-1/t^2$. It is negative when $|t|<1$, and then the rule holds nothing.
+
+**A.4 The drawdown law.** With $f=cf^*$, log wealth is a Brownian motion with drift $g=\theta^2(c-\tfrac12c^2)$ and variance $s^2=c^2\theta^2$ per year. A Brownian motion with drift $g>0$ ever reaches $\ln x<0$ with probability $e^{2g\ln x/s^2}=x^{2g/s^2}$, because $e^{-2g\,Y/s^2}$ is a martingale. The exponent is $2g/s^2=2/c-1$, so
+
+$$P\left(\inf_tW_t\le xW_0\right)=x^{\,2/c-1}.$$
+
+It depends on neither $\mu$ nor $\sigma$.
+
+**A.5 Years needed.** $f$ is known to within $\pm m$ at 90% confidence when $1.645/(\sigma\sqrt T)<m$, so $T>(1.645/(m\sigma))^2$. For $\sigma=16\%$ and $m=0.5$ this is about 420 years. More frequent sampling does not help, because the precision of $\hat\mu$ depends on $T$ and not on the number of observations.
+
+**Where it breaks.** Returns have fat tails and clustered volatility, rebalancing is discrete and leverage costs money. §5 and §7 measure how far each result moves on bootstrapped real returns.
+
 ## References
 
 * Kelly, J. L. (1956). A new interpretation of information rate. *Bell System Technical Journal*, 35(4).

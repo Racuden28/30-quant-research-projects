@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 17 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 17</p>
@@ -932,6 +934,18 @@ are committed under <code>data/raw/</code>; <code>src/fetch_data.js</code> refre
 ├── study/ESTUDIO_17.pdf     Spanish study guide (not part of the paper)
 └── run_all.sh  requirements.txt  LINKEDIN_POST.md
 </code></pre>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p17_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">f\in\mathbb R^N</span> are monthly excess factor returns with mean <span class="math">\mu</span> and covariance <span class="math">\Sigma</span>; <span class="math">\theta^2=\mu'\Sigma^{-1}\mu</span>; <span class="math">T</span> months of data.</p>
+<p><strong>A.1 A spanning alpha is an improvement in the Sharpe ratio.</strong> Regress factor <span class="math">g</span> on the others: <span class="math">g=\alpha+\beta'f+\varepsilon</span>. The hedged portfolio <span class="math">g-\beta'f</span> has mean <span class="math">\alpha</span>, variance <span class="math">\sigma^2_\varepsilon</span> and zero covariance with <span class="math">f</span>. Squared Sharpe ratios of uncorrelated portfolios add, so</p>
+<div class="math display">\theta^2(f,g)-\theta^2(f)=\frac{\alpha^2}{\sigma_\varepsilon^2}.</div>
+<p>A factor is redundant for a mean–variance investor exactly when its spanning alpha is zero. The GRS statistic is the same quantity for many assets, <span class="math">\frac{T-n-N}{n}\,\frac{\hat\alpha'\hat\Sigma_\varepsilon^{-1}\hat\alpha}{1+\hat\theta^2}\sim F_{n,\,T-n-N}</span> under normality.</p>
+<p><strong>A.2 The smallest alpha the holdout can see.</strong> A two-sided 5% test rejects when <span class="math">\lvert\hat\alpha\rvert&gt;1.96\,se</span>. It does so with 80% probability when <span class="math">\alpha=(1.96+0.84)\,se=2.8\,se</span>. For HML the holdout standard error is about <span class="math">0.25\%</span> a month, so nothing below <span class="math">0.71\%</span> is detectable. Standard errors fall as <span class="math">1/\sqrt T</span>: halving that threshold would take four times 153 months, about 51 years.</p>
+<p><strong>A.3 The optimism of an in-sample Sharpe ratio.</strong> For Gaussian returns with the maximum-likelihood covariance, <span class="math">\frac{T-N}{N}\hat\theta^2</span> follows a noncentral <span class="math">F_{N,T-N}(T\theta^2)</span>, so</p>
+<div class="math display">E[\hat\theta^2]=\frac{T\theta^2+N}{T-N-2}\quad\Longrightarrow\quad\frac{(T-N-2)\hat\theta^2-N}{T}\ \text{is unbiased for }\theta^2 .</div>
+<p>This is the adjustment used in §4. Even worthless factors have <span class="math">E[\hat\theta^2]\approx N/T</span>. With five factors and 606 months the correction is small, so estimation optimism explains little of the fall from 1.12 to 0.35.</p>
+<p><strong>A.4 Frozen weights.</strong> With <span class="math">w=\hat\Sigma_{IS}^{-1}\hat\mu_{IS}</span> the holdout Sharpe ratio is <span class="math">w'\mu_{HO}/\sqrt{w'\Sigma_{HO}w}</span>. It can fall because the weights were wrong or because <span class="math">\mu</span> changed. An equal-weight mix has no estimated weights, so its equal fall identifies the second cause.</p>
+<p><strong>Where it breaks.</strong> Normality fails for monthly factor returns, above all for momentum, so A.3 is a first-order correction. A.1 is about an unconstrained investor who trades without costs.</p>
 <h2>References</h2>
 <ul>
 <li>Akey, P., Robertson, A. and Simutin, M. "Noisy Factors." Working paper, University of Toronto.</li>
@@ -954,6 +968,8 @@ are committed under <code>data/raw/</code>; <code>src/fetch_data.js</code> refre
 <li>Politis, D. and Romano, J. (1994). "The Stationary Bootstrap." <em>Journal of the American Statistical Association</em> 89(428).</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/17-five-factor-holdout">17-five-factor-holdout on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

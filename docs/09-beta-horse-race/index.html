@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 09 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 09</p>
@@ -915,6 +917,20 @@ python src/fetch_data.py   # optional: re-download the raw Ken French files and 
 ├── study/ESTUDIO_09.pdf     Spanish study guide (not part of the paper)
 └── run_all.sh  requirements.txt  LINKEDIN_POST.md
 </code></pre>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p09_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">y</span> and <span class="math">x</span> are the excess returns of an industry and the market. <span class="math">\hat\beta</span> is set at the end of month <span class="math">t</span>, and <span class="math">S_{xx}=\sum x^2</span> is computed over the evaluation period.</p>
+<p><strong>A.1 The hedge loss prices beta error by variance.</strong> Let <span class="math">\beta^*=\sum xy/\sum x^2</span> be the best constant hedge in hindsight. Since <span class="math">\sum x(y-\beta^*x)=0</span>,</p>
+<div class="math display">\sum(y-\hat\beta x)^2=\sum(y-\beta^*x)^2+(\hat\beta-\beta^*)^2S_{xx}.</div>
+<p>The first term does not depend on the estimator. The avoidable loss is squared beta error times realised market variance, which is why the most volatile tenth of months supplies about half of every estimator's advantage (§6.4).</p>
+<p><strong>A.2 Noise in <span class="math">\beta^*</span> is conservative.</strong> Write <span class="math">\beta^*=\beta+\eta</span> with <span class="math">\eta</span> unrelated to <span class="math">\hat\beta</span>. Then <span class="math">E[(\hat\beta-\beta^*)^2]=E[(\hat\beta-\beta)^2]+\mathrm{Var}(\eta)</span>. The same constant enters the numerator and the denominator of the excess-loss ratio and pulls it towards 1.</p>
+<p><strong>A.3 Vasicek shrinkage is a posterior mean.</strong> With prior <span class="math">\beta_i\sim N(b,\tau^2)</span> and <span class="math">\hat\beta_i\mid\beta_i\sim N(\beta_i,s_i^2)</span>, completing the square gives</p>
+<div class="math display">E[\beta_i\mid\hat\beta_i]=\frac{\tau^2}{\tau^2+s_i^2}\hat\beta_i+\frac{s_i^2}{\tau^2+s_i^2}\,b,</div>
+<p>which minimises mean squared beta error, and by A.1 the hedge loss when market variance is unrelated to the error. Blume's rule is the same formula with one fixed weight.</p>
+<p><strong>A.4 Why the best beta depends on the horizon.</strong> Suppose prices react with a delay: <span class="math">y_t=\sum_{k=0}^{K}\beta_kx_{t-k}+\varepsilon_t</span> with <span class="math">x</span> serially uncorrelated. A daily regression estimates <span class="math">\beta_0</span> only. A regression on <span class="math">h</span>-day sums estimates</p>
+<div class="math display">\beta(h)=\sum_{k=0}^{K}\left(1-\tfrac kh\right)^+\beta_k\ \longrightarrow\ \sum_k\beta_k .</div>
+<p><em>Proof.</em> <span class="math">\mathrm{Cov}\big(\sum_{s\le h}y_s,\sum_{u\le h}x_u\big)</span> counts the pairs with <span class="math">s-k=u</span> inside the window, and there are <span class="math">h-k</span> of them. Divide by <span class="math">h\,\mathrm{Var}(x)</span>. ∎ Dimson's estimator adds the lagged slopes and so recovers the long-horizon beta from daily data. When <span class="math">\sum_{k\ge1}\beta_k&gt;0</span>, as for industries of small firms, a daily beta is right for a one-day hedge and too low for a one-year hedge.</p>
+<p><strong>Where it breaks.</strong> Betas also move over time, so a long-horizon hedge faces drift that A.4 leaves out. Market returns are not exactly uncorrelated, least of all before 1960.</p>
 <h2>References</h2>
 <p>Black, F., Jensen, M. C. &amp; Scholes, M. (1972). The capital asset pricing model: some empirical tests.
 Blume, M. E. (1975). Betas and their regression tendencies. <em>Journal of Finance</em> 30(3).
@@ -933,6 +949,8 @@ Vasicek, O. A. (1973). A note on using cross-sectional information in Bayesian e
 Welch, I. (2022). Simply better market betas. <em>Critical Finance Review</em> 11(1).</p>
 <p>Data: Kenneth R. French Data Library, Tuck School of Business, Dartmouth College.</p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/09-beta-horse-race">09-beta-horse-race on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

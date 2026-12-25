@@ -216,6 +216,32 @@ bash run_all.sh      # tests, all experiments, all figures (about 45 minutes on 
 
 `src/dsr.py` holds PSR, DSR, the expected maximum, the minimum track record and the effective-trial estimators. `src/zoo.py` builds the 1,316 rules, and `src/search.py` runs one world's searches. `run_placebo.py`, `run_real.py` and `run_reality_check.py` write the raw records, `analyze.py` writes the tables in `results/`, `audit.py` re-tests the earlier projects (it reads the sibling project folders of the monorepo), and `figures.py` draws every figure.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p23_*`).*
+
+**Setting.** $\widehat{SR}$ is a per-period Sharpe ratio from $T$ returns with skewness $\gamma_3$ and kurtosis $\gamma_4$. There are $N$ trials.
+
+**A.1 The standard error behind the PSR.** Apply the delta method to $SR=m_1/s$ with $\mathrm{Var}(\bar r)=s^2/T$, $\mathrm{Var}(\hat s^2)\approx s^4(\gamma_4-1)/T$ and $\mathrm{Cov}(\bar r,\hat s^2)\approx s^3\gamma_3/T$:
+
+$$T\,\mathrm{Var}(\widehat{SR})\approx1-\gamma_3SR+\frac{\gamma_4-1}{4}SR^2 .$$
+
+Negative skewness and fat tails widen the error of a positive Sharpe ratio.
+
+**A.2 The expected maximum.** For $N$ independent standard normals, extreme-value theory gives $E[\max]\approx(1-\gamma)\Phi^{-1}(1-\tfrac1N)+\gamma\Phi^{-1}(1-\tfrac1{Ne})$ with $\gamma=0.5772$, the mean of the limiting Gumbel law. For $N=100$ this is 2.53. Multiplying by the standard deviation of the trials' Sharpe ratios gives $SR_0$.
+
+**A.3 Why "DSR > 0.95" is not a 5% test.** Under the null with independent trials and the right $V$, $\mathrm{DSR}>0.95$ means $Z_{\max}>E[Z_{\max}]+1.645$. For $N=100$ the threshold is about 4.2, and
+
+$$P(Z_{\max}>4.2)=1-\Phi(4.2)^{100}\approx0.1\%,$$
+
+not 5%. The benchmark $E[Z_{\max}]$ is the centre of the null distribution of the winner, but the distance to it is measured with the standard error of one trial, which is more than twice the standard deviation of the maximum. The correct 5% threshold is $\Phi^{-1}(0.95^{1/100})=3.28$.
+
+**A.4 The Šidák bound.** With independent trials $P(\max_n\mathrm{PSR}_n\le x)=x^N$ under the null, because each PSR is uniform. Setting $x=0.95^{1/N}$ gives a size of exactly 5%. For Gaussian trials with any correlation, Šidák's inequality makes the two-sided test conservative, and Slepian's inequality does the same for the one-sided maximum when correlations are non-negative.
+
+**A.5 Why real skill hides itself.** If a share $\eta$ of trials has true Sharpe ratio $\pm\mu$, the cross-sectional variance is $V=1/T+\eta\mu^2$. For large $T$ the second term dominates, and $SR_0\approx\mu\sqrt\eta\,E[Z_{\max}]$. With $\eta=0.2$ and $N=1000$, $E[Z_{\max}]=3.26$ and $SR_0\approx1.46\,\mu$: the benchmark exceeds the true Sharpe ratio of the skilled strategies, so no amount of data will let the test find them.
+
+**Where it breaks.** Serial correlation changes A.1. The count $N$ is never fully known, and the trials an author forgot to report are the ones that matter most.
+
 ## References
 
 * Bailey, D. H. & López de Prado, M. (2012). The Sharpe ratio efficient frontier. *Journal of Risk* 15(2).

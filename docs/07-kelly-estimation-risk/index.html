@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 07 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 07</p>
@@ -761,6 +763,19 @@ hindsight would have earned. The part of Kelly you can know is the denominator.<
 </table></div>
 <p>All seeds are fixed. <code>data/gjr_garch_t_weekly_forecasts_from_project01.csv</code> is the GJR-GARCH-t, 5-day
 subset of Project 01's <code>results/forecasts.csv.gz</code> (columns asset, origin, t, y, sd, mean).</p>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p07_*</code>).</em></p>
+<p><strong>Setting.</strong> Excess returns follow <span class="math">dX=\mu\,dt+\sigma\,dW</span> under P. A fraction <span class="math">f</span> of wealth is held in the asset, rebalanced continuously. <span class="math">\theta=\mu/\sigma</span> is the annual Sharpe ratio and <span class="math">T</span> the years of data.</p>
+<p><strong>A.1 Growth.</strong> <span class="math">dW/W=f\,dX</span>, so Itô's lemma gives <span class="math">d\ln W=(f\mu-\tfrac12f^2\sigma^2)dt+f\sigma\,dW</span>. Growth <span class="math">g(f)=f\mu-\tfrac12f^2\sigma^2</span> is concave, with maximum <span class="math">f^*=\mu/\sigma^2</span> and <span class="math">g(f^*)=\tfrac12\theta^2</span>. At <span class="math">f=2f^*</span> growth is back to zero.</p>
+<p><strong>A.2 The cost of estimating the mean.</strong> Let <span class="math">f=c\hat\mu/\sigma^2</span> with <span class="math">\hat\mu\sim N(\mu,\sigma^2/T)</span>. Then <span class="math">E[f]\mu=c\,\theta^2</span> and <span class="math">\tfrac12\sigma^2E[f^2]=\tfrac12c^2(\mu^2+\sigma^2/T)/\sigma^2</span>, so</p>
+<div class="math display">E[g]=c\,\theta^2-\tfrac12c^2\left(\theta^2+\tfrac1T\right),\qquad c^*=\frac{\theta^2T}{\theta^2T+1}.</div>
+<p>At <span class="math">c=1</span> this is <span class="math">\tfrac12(\theta^2-1/T)</span>, which is negative unless <span class="math">\theta^2T&gt;1</span>. At <span class="math">c=c^*</span> it is <span class="math">\tfrac12\theta^2c^*</span>, always positive but a fraction <span class="math">c^*</span> of the oracle's growth.</p>
+<p><strong>A.3 The feasible rule.</strong> The t-statistic of the mean is <span class="math">t=\hat\mu\sqrt T/\sigma\sim N(\theta\sqrt T,1)</span>, so <span class="math">E[t^2]=\theta^2T+1</span>. Hence <span class="math">t^2-1</span> is unbiased for <span class="math">\theta^2T</span>, and substituting it into <span class="math">c^*</span> gives <span class="math">\hat c=1-1/t^2</span>. It is negative when <span class="math">|t|&lt;1</span>, and then the rule holds nothing.</p>
+<p><strong>A.4 The drawdown law.</strong> With <span class="math">f=cf^*</span>, log wealth is a Brownian motion with drift <span class="math">g=\theta^2(c-\tfrac12c^2)</span> and variance <span class="math">s^2=c^2\theta^2</span> per year. A Brownian motion with drift <span class="math">g&gt;0</span> ever reaches <span class="math">\ln x&lt;0</span> with probability <span class="math">e^{2g\ln x/s^2}=x^{2g/s^2}</span>, because <span class="math">e^{-2g\,Y/s^2}</span> is a martingale. The exponent is <span class="math">2g/s^2=2/c-1</span>, so</p>
+<div class="math display">P\left(\inf_tW_t\le xW_0\right)=x^{\,2/c-1}.</div>
+<p>It depends on neither <span class="math">\mu</span> nor <span class="math">\sigma</span>.</p>
+<p><strong>A.5 Years needed.</strong> <span class="math">f</span> is known to within <span class="math">\pm m</span> at 90% confidence when <span class="math">1.645/(\sigma\sqrt T)&lt;m</span>, so <span class="math">T&gt;(1.645/(m\sigma))^2</span>. For <span class="math">\sigma=16\%</span> and <span class="math">m=0.5</span> this is about 420 years. More frequent sampling does not help, because the precision of <span class="math">\hat\mu</span> depends on <span class="math">T</span> and not on the number of observations.</p>
+<p><strong>Where it breaks.</strong> Returns have fat tails and clustered volatility, rebalancing is discrete and leverage costs money. §5 and §7 measure how far each result moves on bootstrapped real returns.</p>
 <h2>References</h2>
 <ul>
 <li>Kelly, J. L. (1956). A new interpretation of information rate. <em>Bell System Technical Journal</em>, 35(4).</li>
@@ -776,6 +791,8 @@ subset of Project 01's <code>results/forecasts.csv.gz</code> (columns asset, ori
 <hr />
 <p><em>Not investment advice. Code MIT, text and figures CC BY 4.0.</em></p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/07-kelly-estimation-risk">07-kelly-estimation-risk on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

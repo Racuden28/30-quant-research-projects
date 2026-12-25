@@ -28,6 +28,12 @@ The engine also ships a causality audit. It truncates the data at random dates a
 
 The lesson I'm taking away: the longer the history in a backtest, the more its fill convention matters, and the sign depends on whether you're testing an index you can't trade or an instrument you can.
 
-Paper, code and data: [link to the project page]
+Paper, code and data in the first comment.
 
 #QuantitativeFinance #Backtesting #MarketMicrostructure #Python #Research
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/21-backtest-engine-fills
+Article version: https://racuden28.github.io/30-quant-research-projects/21-backtest-engine-fills/

@@ -30,6 +30,12 @@ filter moving its own intercept. What it earns is one-day reversal, and 5 bp per
 Takeaway: a Kalman filter is a good way to write a time-varying hedge ratio and a poor way to tune one. And a
 sophisticated estimator mostly changes how convincing the diagnostics look, not what the hedge is worth.
 
-Paper, code and data (all reproducible): [link to project 25]
+Paper, code and data (all reproducible) in the first comment.
 
 #QuantitativeFinance #KalmanFilter #Hedging #PairsTrading #Backtesting #Python
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/25-kalman-hedge-ratio
+Article version: https://racuden28.github.io/30-quant-research-projects/25-kalman-hedge-ratio/

@@ -22,8 +22,14 @@ the 0.4% of days when a coin jumps by more than 30%, and those days decide every
 A side lesson: my first two placebo markets were biased themselves (Sharpe +0.8 and −3.2 on pure noise). Both
 are documented and unit-tested in the repo.
 
-Full paper, code and data: [link to GitHub Pages]
+Full paper, code and data in the first comment.
 
 #QuantitativeFinance #StatisticalArbitrage #PCA #Backtesting #Crypto #Python
 
 *Image: figures/fig1_filter_and_edge.png*
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/24-pca-stat-arb
+Article version: https://racuden28.github.io/30-quant-research-projects/24-pca-stat-arb/

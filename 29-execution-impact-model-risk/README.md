@@ -146,13 +146,21 @@ Per-coin tests at 60 minutes, Holm-adjusted (`results/hypothesis_tests_fit.csv`)
 
 This is the concave-to-linear crossover of aggregate impact reported for equities and futures by Patzelt and Bouchaud (2018), reproduced out of sample on crypto spot: curvature describes how the *next minute* reacts to a burst of flow, not where the price settles an hour later.
 
+![Figure 2. Fitted impact kernels: decay follows a power law, and the free kernel agrees](figures/fig2_kernels.png)
+
 ### 5.2 The concave model is not an admissible cost model
 
 Median fitted parameters (`results/summary_params.csv`): NLPOW δ = 0.59 (IQR 0.54–0.64), β = 0.23 (0.05–0.39), τ₀ = 2.6 minutes; POW β = 0.19, τ₀ = 1.4 minutes. **δ + β < 1 in 77% of training-year and 82% of test-year NLPOW fits** (figure 5; `results/gatheral_condition.csv`). About a quarter of the fits (23%) sit at the lower bound of β, i.e. the curvature is bought by making the transient part almost permanent. Per-minute concavity makes every large slice cheap per unit, and slow decay means the price displaced by that slice barely recovers anyway, so the optimiser trades almost everything at once (figure 4: about all of a 60-minute BTC order in the first minute). On synthetic kernels with δ = 0.6 the first-minute share is 99% when β = 0.1 (inadmissible), 69% at β = 0.6 and 48% at β = 0.9 (`tests/test_execution.py`): curvature alone front-loads, and the violation of δ + β ≥ 1 turns front-loading into a block trade. Curato, Gatheral and Lillo (2017) study optimal execution in exactly this class of models and stress that the no-arbitrage constraint must bind for the optimum to be meaningful; here the fitted parameters fall outside it in 75–86% of fits in every coin.
 
+![Figure 5. Most fitted concave propagators break the no-dynamic-arbitrage condition](figures/fig5_gatheral.png)
+
+![Figure 4. The schedule each model asks for: the concave one trades almost everything at once](figures/fig4_schedules.png)
+
 ### 5.3 What choosing the wrong model costs
 
 Extra impact over the best schedule, 60-minute order at 10% participation, mean over 44 coin-years × 6 start hours (figure 3; `results/regret_matrix.csv`):
+
+![Figure 3. Regret matrix: schedule designed under one model, costed under another](figures/fig3_regret_matrix.png)
 
 | Schedule ↓ / truth → | AC | EXP | POW | NP | NLPOW | NLPOWLT |
 |---|---|---|---|---|---|---|
@@ -178,6 +186,8 @@ Extra impact over the best schedule, 60-minute order at 10% participation, mean 
 
 TWAP cost multiplier in σ units, stress kernel / pre-window kernel, median across coins (figure 7; `results/exec_stress.csv`):
 
+![Figure 7. Impact cost in stress relative to the year before](figures/fig7_stress_multiplier.png)
+
 | Window | POW | NLPOW | POW cost in bps, before → during (median) |
 |---|---|---|---|
 | COVID crash | 3.5× | 1.2× | 11 → 157 |
@@ -192,6 +202,8 @@ In the three liquidation-driven crashes impact per unit of risk roughly tripled 
 ### 5.5 Liquidity through time
 
 Monthly impact cost of the headline TWAP (figure 6, `results/exec_monthly.csv`) fell for BTC from a 2022 median of 23 bps to 4.7 bps in 2026, and for every coin to 4–7 bps in 2026. Crash months show up as spikes in every coin. Kernels fitted on one year are therefore always somewhat stale, which is why the regret matrix is computed with design and truth from different years.
+
+![Figure 6. Monthly impact cost of the headline order, by coin](figures/fig6_liquidity_monthly.png)
 
 ## 6. Robustness and ablations
 

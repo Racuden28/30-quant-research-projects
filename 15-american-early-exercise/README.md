@@ -373,6 +373,32 @@ python -m pytest tests     # 36 tests: convergence, parity, McDonald–Schroder 
 * **26 Heston calibration**: the stochastic-volatility version of Part III.
 * **30 Deep hedging**: learned exercise and hedging rules can be benchmarked against the lattice policy evaluator.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p15_*`).*
+
+**Setting.** Under the risk-neutral measure Q, $dS=(r-q)S\,dt+\sigma S\,dW$. $P(t,S)$ is the American put, $p$ the European one, and $B_t$ the critical price below which the put is exercised.
+
+**A.1 The recursion.** With step $\Delta t$, $u=e^{\sigma\sqrt{\Delta t}}$, $d=1/u$, no arbitrage requires $E^Q[S_{t+\Delta t}]=S_te^{(r-q)\Delta t}$, so $\pi=(e^{(r-q)\Delta t}-d)/(u-d)$. The price is the smallest discounted supermartingale above the payoff (the Snell envelope):
+
+$$V_t=\max\left\{K-S_t,\ e^{-r\Delta t}\left[\pi V^u_{t+\Delta t}+(1-\pi)V^d_{t+\Delta t}\right]\right\}.$$
+
+**A.2 What the premium pays for.** In the exercise region $P=K-S$. Substituting it into the Black–Scholes operator $\mathcal L=\partial_t+\tfrac12\sigma^2S^2\partial_{SS}+(r-q)S\partial_S-r$ gives $\mathcal LP=qS-rK$. Itô's lemma on $e^{-rt}P$ and the smooth-pasting condition $P_S(B)=-1$ yield (Kim 1990; Carr, Jarrow and Myneni 1992)
+
+$$P-p=\int_0^T E^Q\!\left[e^{-rt}(rK-qS_t)\,\mathbf 1\{S_t<B_t\}\right]dt .$$
+
+The holder collects interest on the strike and gives up dividends while the option should be dead. Two facts follow. If $r=0$ the integrand is never positive, early exercise is never optimal and $P=p$: this is why the premium was zero in 2008 and 2020. By put–call symmetry the call premium is the same expression with the roles of $(r,K)$ and $(q,S)$ exchanged, so the sign of $r-q$ decides which side carries it. That is the century of flips in §3.
+
+**A.3 Richardson extrapolation needs the right exponent.** If $V_n=V+c\,n^{-\gamma}+o(n^{-\gamma})$, then
+
+$$\frac{2^\gamma V_{2n}-V_n}{2^\gamma-1}=V+o(n^{-\gamma}).$$
+
+With $\gamma=1$ the weights are $(2,-1)$; with $\gamma=2$ they are $(4,-1)/3$. Applying the second to an error that is really $c/n$ leaves $c\,(4/2-1)/(3n)=c/(3n)$: a third of the original error survives. The Leisen–Reimer tree has $\gamma=2$ for European payoffs, but the free boundary, located only to the nearest node, reduces it to $\gamma=1$.
+
+**A.4 The cost of a wrong boundary.** The value $J(B)$ of exercising at an arbitrary boundary is maximised at $B^*$, so its first variation is zero there and $J(B^*)-J(B)\approx\tfrac12\lvert J''\rvert(B-B^*)^2$. Since $\ln B$ moves smoothly with $\ln\sigma$, the loss is quadratic in $\ln m$ when volatility is misjudged by a factor $m$. The constant of 3 to 5 premia per unit of $(\ln m)^2$ is measured, not derived. For a large underestimate the quadratic is useless: the option is killed at once and only intrinsic value is left.
+
+**Where it breaks.** Discrete dividends make the exercise region of a call shrink to the days before the ex-date. Stochastic volatility turns $B_t$ into a function of volatility, which is the subject of §4.2.
+
 ## References
 
 Andersen, L. and Broadie, M. (2004). Primal-dual simulation algorithm for pricing multidimensional American options.

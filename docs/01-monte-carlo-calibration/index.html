@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 01 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 01</p>
@@ -621,6 +623,7 @@ fixes the kurtosis of the histogram but cannot put the fat tails in the right we
 <p>For SPY the <em>count</em> of GBM breaches is only mildly too high (24 vs 19 expected). The <em>timing</em> is the
 problem: breaches pile up in late 2008, March 2020 and 2022, while the band is visibly too wide through
 2012–2019. The GJR-GARCH-t band moves with the market.</p>
+<p><img alt="USO bands" loading="lazy" src="figures/fig4_bands_uso.png" /></p>
 <h3>6.6 Tail tests</h3>
 <p>1-week horizon; number of the seven assets on which each test rejects at 5%:</p>
 <div class="table-scroll"><table>
@@ -852,7 +855,8 @@ tests.</p>
 bash run_all.sh               # about 8 minutes on 4 cores
 </code></pre>
 <p>which runs</p>
-<pre><code class="language-bash">python src/backtest.py        # -&gt; results/forecasts.csv.gz, results/fitted_params.csv.gz
+<pre><code class="language-bash">python -m pytest -q tests     # 13 unit tests: closed forms, score functions, no look-ahead
+python src/backtest.py        # -&gt; results/forecasts.csv.gz, results/fitted_params.csv.gz
 python src/evaluate.py        # tests, confidence intervals, diagnostics -&gt; results/*.csv
 python src/figures.py         # -&gt; figures/*.png
 </code></pre>
@@ -867,9 +871,27 @@ Every number in this paper comes from the committed file.</p>
 ├── src/evaluate.py                  coverage, Kupiec, Christoffersen, Berkowitz, CRPS, DM, bootstrap CIs
 ├── src/figures.py                   all figures
 ├── src/fetch_data.py                rebuilds the data file
+├── tests/test_core.py               simulators vs closed forms, scores vs known answers, no look-ahead
 ├── results/                         every number quoted above, as CSV
 └── figures/                         all charts
 </code></pre>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p01_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">r_{t+1}=\mu+\sigma_{t+1}z_{t+1}</span> under the physical measure P, with <span class="math">\mathcal F_t</span> the information at close <span class="math">t</span>. <span class="math">F_t</span> is a forecaster's distribution for the <span class="math">h</span>-day log return <span class="math">y</span>.</p>
+<p><strong>A.1 GBM in log returns.</strong> From <span class="math">dS=\mu S\,dt+\sigma S\,dW</span>, Itô's lemma on <span class="math">\ln S</span> gives <span class="math">d\ln S=(\mu-\tfrac12\sigma^2)dt+\sigma dW</span>, so <span class="math">y\sim N\big((\mu-\tfrac12\sigma^2)h,\ \sigma^2h\big)</span>. The code estimates the drift of <span class="math">\ln S</span> directly, so the Itô term is already inside the sample mean.</p>
+<p><strong>A.2 Why a static model can be right on average and wrong in every state.</strong> Let the true return be <span class="math">\sigma_t z</span> with <span class="math">z\sim N(0,1)</span> and let a static model quote <span class="math">\pm z_\alpha\bar\sigma</span>. Its coverage given the state is</p>
+<div class="math display">c(\sigma_t)=2\Phi\!\left(z_\alpha\,\bar\sigma/\sigma_t\right)-1,</div>
+<p>which is strictly decreasing in <span class="math">\sigma_t</span>. The average of <span class="math">c(\sigma_t)</span> over calm and stressed weeks can sit near 90% while no single state does. Inverting the formula at GBM's measured coverage (96.9% in calm weeks, 78.4% in stressed ones) gives <span class="math">\sigma_t/\bar\sigma\approx0.76</span> and <span class="math">1.33</span>: a modest swing in true volatility is enough to produce the whole gap.</p>
+<p><strong>A.3 Jumps cannot close the gap.</strong> In Merton's model <span class="math">y</span> is a Poisson mixture of normals,</p>
+<div class="math display">f(r)=\sum_{k\ge0}\frac{e^{-\lambda}\lambda^k}{k!}\,\phi\!\left(r;\ \mu+k\mu_J,\ \sigma^2+k\sigma_J^2\right),\qquad \mathrm{Var}(r)=\sigma^2+\lambda(\mu_J^2+\sigma_J^2).</div>
+<p>The increments are i.i.d., so <span class="math">F_t</span> does not depend on <span class="math">\mathcal F_t</span> beyond the estimated parameters, and A.2 applies with a different shape in place of <span class="math">\Phi</span>. Its excess kurtosis also dies as <span class="math">1/h</span> when returns are summed. Fat tails change the shape of the interval, not its response to the state.</p>
+<p><strong>A.4 GARCH mean-reverts, EWMA does not.</strong> With symmetric shocks and <span class="math">\rho=\alpha+\tfrac12\gamma+\beta&lt;1</span>, iterated expectations give</p>
+<div class="math display">E[\sigma^2_{t+k}\mid\mathcal F_t]=\bar\sigma^2+\rho^{\,k-1}(\sigma^2_{t+1}-\bar\sigma^2),\qquad \bar\sigma^2=\omega/(1-\rho).</div>
+<p>RiskMetrics is the case <span class="math">\rho=1</span>, <span class="math">\omega=0</span>: today's variance is held flat over the horizon. After a calm spell the true variance is expected to rise, so EWMA bands are too narrow (85.3% in calm weeks); after a storm they are too wide (92.9%).</p>
+<p><strong>A.5 What the tests assume.</strong> If <span class="math">F_t</span> is the true conditional law and continuous, <span class="math">U=F_t(y)</span> is uniform, because <span class="math">P(U\le u)=P(y\le F_t^{-1}(u))=u</span>. Berkowitz tests <span class="math">\Phi^{-1}(U)\sim N(0,1)</span> i.i.d. The CRPS is proper because, for a true law <span class="math">G</span>,</p>
+<div class="math display">E_G[\mathrm{CRPS}(F,y)]=\int (F-G)^2dx+\int G(1-G)\,dx,</div>
+<p>which is minimised only at <span class="math">F=G</span>.</p>
+<p><strong>Where it breaks.</strong> Symmetric shocks fail for equities, so the <span class="math">\tfrac12\gamma</span> term is an approximation. PIT values of overlapping forecasts are not independent, which is why the one-month tests use non-overlapping origins.</p>
 <h2>References</h2>
 <ul>
 <li>Berkowitz, J. (2001). Testing density forecasts, with applications to risk management. <em>Journal of Business &amp; Economic Statistics</em>, 19(4).</li>
@@ -890,6 +912,8 @@ Every number in this paper comes from the committed file.</p>
 <hr />
 <p><em>Data: Yahoo Finance adjusted closes, used for research only. This is not investment advice.</em></p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/01-monte-carlo-calibration">01-monte-carlo-calibration on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>
