@@ -15,8 +15,14 @@ What I found:
 
 Then I ran the same test on my own portfolio. Industry momentum (#12) and the real-time factor selector (#17) survive. The S&P 500 200-day rule's alpha (#3), country-ETF pairs (#11) and risk parity's alpha over 60/40 (#20) do not.
 
-Paper, code and data: [link to GitHub Pages]
+Paper, code and data in the first comment.
 
 #QuantitativeFinance #Backtesting #MultipleTesting #SharpeRatio #Research
 
 *(Image: figures/fig1_dsr_is_not_a_p_value.png)*
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/23-deflated-sharpe
+Article version: https://racuden28.github.io/30-quant-research-projects/23-deflated-sharpe/

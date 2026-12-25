@@ -310,6 +310,30 @@ pip install -r requirements.txt
 | `results/vol_slopes_full_sample.csv` | Section 6.3 |
 | `terminal/` | The terminal page and its JSON |
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p10_*`).*
+
+**Setting.** $y_{t+1}$ is a target; $\bar y_t$ is the prevailing-mean forecast; $\hat y_t=\hat a_t+\hat b_tx_t$ uses a widget $x_t$. All parameters are estimated on data whose target window has closed.
+
+**A.1 Why a true signal can have a negative out-of-sample R².** Campbell and Thompson's statistic is $R^2_{OS}=1-\sum(y-\hat y)^2/\sum(y-\bar y)^2$. For a one-regressor model estimated on $n$ independent observations,
+
+$$E[R^2_{OS}]\approx R^2-\frac{1-R^2}{n},$$
+
+where $R^2$ is the population value: the last term is the price of estimating one more coefficient. A signal has to be stronger than $1/n$ to help. With overlapping 21-day targets the effective $n$ is roughly the number of months, so 60 months of training already cost about 1.7 points of $R^2$.
+
+**A.2 Clark–West against Diebold–Mariano.** Let $\hat e_1=y-\bar y$ and $\hat e_2=y-\hat y$. Under the null that $x$ is useless, $E[\hat e_1^2-\hat e_2^2]=-E[(\bar y-\hat y)^2]<0$, because the larger model only adds noise. The Clark–West statistic averages
+
+$$\hat e_1^2-\left[\hat e_2^2-(\bar y-\hat y)^2\right],$$
+
+which has mean zero under that null. It asks whether the signal exists in the population. Diebold–Mariano omits the correction and asks whether the forecast, as estimated, is better. A widget can pass the first test and fail the second, and a user of the screen needs the second.
+
+**A.3 What an R² of 0.08% would be worth.** For an investor who sizes by the forecast, the squared Sharpe ratio rises from $s^2$ to $(s^2+R^2)/(1-R^2)$ (Campbell and Thompson 2008). At a monthly $R^2=0.0008$ and $s=0$, that is an annual Sharpe ratio of $\sqrt{12\times0.0008}\approx0.10$. This is the best return forecast on the screen, before costs, and its confidence interval includes zero.
+
+**A.4 False discovery rate.** Sort the $m$ p-values and reject the $k$ smallest, where $k$ is the largest index with $p_{(k)}\le kq/m$. Under independence or positive dependence, the expected share of false rejections is at most $q\,m_0/m\le q$ (Benjamini and Hochberg 1995).
+
+**Where it breaks.** A.1 assumes a stable relation. §6.3 shows that the sign of the volatility information differs between assets, so pooling the coefficient would hide it.
+
 ## References
 
 Andersen, T. & Bollerslev, T. (1998). Answering the skeptics: yes, standard volatility models do provide accurate forecasts. *IER*.

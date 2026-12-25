@@ -20,6 +20,12 @@ The rule I take away: use curvature to forecast, use a linear decaying kernel to
 
 Caveat up front: the kernels come from all takers' flow, not from my own orders, and the paper says where that matters.
 
-Paper, code and data (one command reproduces everything): [link to project page]
+Paper, code and data (one command reproduces everything) in the first comment.
 
 #QuantitativeFinance #MarketMicrostructure #OptimalExecution #AlgorithmicTrading #Crypto
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/29-execution-impact-model-risk
+Article version: https://racuden28.github.io/30-quant-research-projects/29-execution-impact-model-risk/

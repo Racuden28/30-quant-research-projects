@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 13 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 13</p>
@@ -640,6 +642,7 @@ in November 1963, or the February 2018 "Volmageddon" day. Another <strong>18% ta
 A single exponential is fitted to the average of a mixture of very short and very long episodes. Figure 7 shows four
 of them. In 1987 the expanding-window S&amp;P GARCH actually forecast <em>rising</em> volatility after the crash, because its anchor
 was the 1930s.</p>
+<p><img alt="Figure 7. Four shocks, four speeds of decay" loading="lazy" src="figures/fig7_example_episodes.png" /></p>
 <h3>4.5 Does it matter for forecasting? (Figure 5)</h3>
 <p><img alt="QLIKE by horizon" loading="lazy" src="figures/fig5_qlike_by_horizon.png" /></p>
 <p>Panel QLIKE relative to GARCH(1,1), geometric mean over 10 indices with a 90% year-block bootstrap
@@ -884,6 +887,20 @@ project 03 (refresh with <code>../03-moving-average-volatility/src/fetch_data.py
 </tr>
 </tbody>
 </table></div>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p13_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">r_t=\sigma_tz_t</span> under P with <span class="math">E[z^2]=1</span>, <span class="math">\kappa_z=E[z^4]</span>, <span class="math">\sigma^2_{t+1}=\omega+\alpha r_t^2+\beta\sigma_t^2</span> and <span class="math">\rho=\alpha+\beta&lt;1</span>.</p>
+<p><strong>A.1 The half-life.</strong> Taking expectations, <span class="math">E_t[\sigma^2_{t+k+1}]=\omega+\rho E_t[\sigma^2_{t+k}]</span>. The deviation from <span class="math">\bar\sigma^2=\omega/(1-\rho)</span> is multiplied by <span class="math">\rho</span> each day:</p>
+<div class="math display">E_t[\sigma^2_{t+k}]-\bar\sigma^2=\rho^{\,k-1}(\sigma^2_{t+1}-\bar\sigma^2),\qquad \text{half-life}=\frac{\ln0.5}{\ln\rho}.</div>
+<p>At <span class="math">\rho=0.99</span> it is 69 days; at <span class="math">\rho=0.995</span>, 138 days. A small error in <span class="math">\rho</span> near 1 is a large error in the half-life.</p>
+<p><strong>A.2 The local projection and its bias.</strong> Regress <span class="math">r^2_{t+k}</span> on <span class="math">s_t=\sigma^2_{t+1}</span>. Because <span class="math">E_t[r^2_{t+k}]=E_t[\sigma^2_{t+k}]</span>, the population slope is <span class="math">b_k=\rho^{k-1}</span>, exactly the model's decay. The sample slope needs finite moments to converge at the usual rate. The variance of <span class="math">\sigma_t^2</span> exists only if</p>
+<div class="math display">\kappa_z\alpha^2+2\alpha\beta+\beta^2&lt;1 .</div>
+<p>For <span class="math">t_5</span> shocks <span class="math">\kappa_z=9</span>. With <span class="math">\alpha=0.08</span> and <span class="math">\beta=0.91</span> the left side is <span class="math">1.03</span>, so the condition fails even though <span class="math">\rho=0.99&lt;1</span>. Sample slopes are then pulled down in finite samples, most of all at long lags. That is why the paper compares the data with the same measurement on simulated GARCH worlds, and not with <span class="math">\ln0.5/\ln\rho</span>.</p>
+<p><strong>A.3 Level shifts look like persistence.</strong> Suppose <span class="math">r^2_t=m_t+u_t</span>, where <span class="math">m_t</span> is a level that changes rarely, independent of the short-lived component <span class="math">u_t</span>. Then</p>
+<div class="math display">\mathrm{Cov}(r^2_t,r^2_{t+k})=\mathrm{Cov}(u_t,u_{t+k})+\mathrm{Cov}(m_t,m_{t+k}),</div>
+<p>and for lags much shorter than a regime the second term is about <span class="math">\mathrm{Var}(m)</span>, a constant. A model with a single exponential can only fit autocovariances that do not decay by pushing <span class="math">\rho</span> towards 1. Within a decade <span class="math">\mathrm{Var}(m)</span> is small and the estimated half-life drops to about 20 days (§4.3).</p>
+<p><strong>A.4 Two speeds.</strong> In the component model, <span class="math">E_t[\sigma^2_{t+k}]-\bar\sigma^2=\rho_L^{\,k-1}(q_{t+1}-\bar\sigma^2)+(\alpha+\beta)^{k-1}(\sigma^2_{t+1}-q_{t+1})</span> with <span class="math">\rho_L&gt;\alpha+\beta</span>. The transitory part controls the first weeks and the permanent part the one-year tail. One exponential cannot match both.</p>
+<p><strong>Where it breaks.</strong> The leverage effect makes the response depend on the sign of the shock. A true long-memory process would decay as a power law, which two exponentials only imitate over a finite range.</p>
 <h2>References</h2>
 <p>Andersen, T., Bollerslev, T. (1997). Heterogeneous information arrivals and return volatility dynamics. <em>Journal of Finance</em> 52(3).
 Bollerslev, T. (1986). Generalized autoregressive conditional heteroskedasticity. <em>Journal of Econometrics</em> 31(3).
@@ -898,6 +915,8 @@ Lamoureux, C., Lastrapes, W. (1990). Persistence in variance, structural change,
 Mikosch, T., Stărică, C. (2004). Nonstationarities in financial time series, the long-range dependence, and the IGARCH effects. <em>Review of Economics and Statistics</em> 86(1).
 Patton, A. (2011). Volatility forecast comparison using imperfect volatility proxies. <em>Journal of Econometrics</em> 160(1).</p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/13-garch-shock-half-life">13-garch-shock-half-life on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

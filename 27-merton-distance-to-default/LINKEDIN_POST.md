@@ -29,6 +29,12 @@ volatility, not through its balance sheet.
 
 Caveat up front: 14 bankruptcies is a small sample, and the paper says where that bites.
 
-Paper, code and data (all reproducible): [link to project 27]
+Paper, code and data (all reproducible) in the first comment.
 
 #QuantitativeFinance #CreditRisk #Merton #DefaultPrediction #Python #Research
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/27-merton-distance-to-default
+Article version: https://racuden28.github.io/30-quant-research-projects/27-merton-distance-to-default/

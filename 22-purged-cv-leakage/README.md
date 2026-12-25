@@ -635,6 +635,30 @@ permutes whole dates, the cleaning filters remove bad ticks but keep the CHF jum
 └── figures/                   7 figures
 ```
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p22_*`).*
+
+**Setting.** A panel of $M$ assets and $T$ dates. The label $y_{i,t}$ is an $h$-day forward return. $p$ is the number of features.
+
+**A.1 Overlapping labels.** If daily returns are i.i.d., labels $j$ days apart share $h-j$ of their $h$ returns, so $\mathrm{Corr}(y_t,y_{t+j})=(1-j/h)^+$. The variance of a mean of $T$ labels is inflated by
+
+$$1+2\sum_{j=1}^{h-1}\left(1-\tfrac jh\right)=h,$$
+
+so $T$ overlapping dates carry the information of $T/h$ independent ones.
+
+**A.2 Correlated assets.** With eigenvalues $\lambda_i$ of the correlation matrix, the variance of a sum of squares of $M$ correlated Gaussians equals that of $m_{\mathrm{eff}}=(\sum\lambda_i)^2/\sum\lambda_i^2$ independent ones. That is the participation ratio. Together, $N_{\mathrm{eff}}\approx T\,m_{\mathrm{eff}}/h$.
+
+**A.3 The linear leak.** Regressing pure noise on $p$ features with $N$ independent rows gives an in-sample $R^2$ with mean $p/(N-1)$, because the fitted values are a projection on a random $p$-dimensional subspace. Under row shuffling almost every test row has near-duplicates in training, so its score behaves like an in-sample one. Replacing $N$ by $N_{\mathrm{eff}}$ gives
+
+$$\text{leak}\approx\frac{p\,h}{T\,m_{\mathrm{eff}}} .$$
+
+**A.4 Why shuffling leaks so much more than fold edges.** With 5 random folds, the probability that at least one adjacent date is in training is $1-(1/5)^2=96\%$. By A.1 that neighbour's label has correlation $1-1/h$ with the test label (0.95 at $h=21$). A flexible model only has to find the neighbour. With contiguous folds, the rows whose labels overlap a training label are the $h-1$ at each inner edge of a test block, a share of about $2(h-1)/(T/5)$. For ten years and $h=21$ that is 8% of the rows, each with a partial overlap. Purging acts on this small group only.
+
+**A.5 Leakage without overlap.** At $h=1$ labels on different dates are uncorrelated, but labels of two assets on the *same* date have correlation $\rho_{ij}$. Shuffling rows puts EUR in the test fold and DKK, same day, in training. Splitting by date is the only cure.
+
+**Where it breaks.** Features are themselves overlapping sums, so rows are more alike than A.1 suggests and the true $N_{\mathrm{eff}}$ is lower. The measured leak is 1.5 to 2.9 times the formula.
+
 ## References
 
 * Arlot, S. and Celisse, A. (2010). A survey of cross-validation procedures for model selection. *Statistics Surveys* 4.

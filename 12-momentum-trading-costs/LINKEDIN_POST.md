@@ -26,8 +26,14 @@ What I found:
 
 Takeaway: report two break-evens, not one. The average tells you whether a strategy is worth running. The marginal tells you whether you are trading it at the right speed.
 
-Full paper, code and data (one command reproduces every number): [link]
+Full paper, code and data (one command reproduces every number) in the first comment.
 
 Project 12 of 30 in my self-directed quant research series.
 
 #QuantitativeFinance #Momentum #TradingCosts #Backtesting #AssetPricing #Python
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/12-momentum-trading-costs
+Article version: https://racuden28.github.io/30-quant-research-projects/12-momentum-trading-costs/

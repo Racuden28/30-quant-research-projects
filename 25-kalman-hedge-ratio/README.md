@@ -210,12 +210,18 @@ The filter's gain p⁻x_t/(1 + x_t²p⁻) is largest on the days the market move
 therefore moves the Kalman beta further than it moves the EWMA beta (Figure 7: Japan in October 2008, Brazil in
 March 2020). That reaction hurts in crashes and helps in calm months, and the two cancel.
 
+![Figure 4. The filter wins calm months and loses the volatile ones](figures/fig4_stress_and_crash_days.png)
+
+![Figure 7. Beta paths around two crashes](figures/fig7_beta_paths.png)
+
 ### 4.2 The likelihood picks the wrong memory
 
 The median half-life implied by the likelihood-chosen r is 9 days for industries and 15 for country ETFs. Past
 hedging loss chooses 55 and 38 (`results/halflife_by_decade.csv`). Figure 1 marks both on the loss curve: the
 likelihood's choice is 3.6 % above the minimum for industries, 0.5 % for country ETFs. The gap is stable: in
 every decade since the 1930s the likelihood picks 6–13 days for industries (Figure 3, right).
+
+![Figure 3. Why the likelihood is fooled](figures/fig3_why_the_likelihood_is_fooled.png)
 
 Simulation (`src/mechanism.py`, 200 paths of 6,000 days per world; the first 4,000 choose, the last 2,000 score):
 
@@ -241,6 +247,8 @@ combination with fat tails is what fools the likelihood.
 ### 4.3 Project 09's scoreboard, with the Kalman filter added
 
 Same 54,245 industry-months, same loss, same oracle, same textbook benchmark (Figure 2):
+
+![Figure 2. Project 09 scoreboard with the Kalman filter added](figures/fig2_project09_scoreboard.png)
 
 | Estimator | Share of textbook's avoidable error left | 95 % CI | DM t vs textbook |
 |---|---|---|---|
@@ -289,6 +297,8 @@ nine. The static hedge ratio of project 11's world is the worst estimator in mos
 
 Same 20 distance pairs per window; real market against project 11's placebo (Figure 5):
 
+![Figure 5. The evidence a Kalman filter produces on noise](figures/fig5_pairs_mechanical_evidence.png)
+
 | | Static | Rolling 63d | **Kalman** |
 |---|---|---|---|
 | Trades that converge, countries: real / placebo | 41 % / 37 % | 85 % / 83 % | **99 % / 99 %** |
@@ -311,6 +321,8 @@ the prices converging. All three classic pieces of pairs-trading evidence are me
 ### 5.2 What the Kalman pairs trade actually earns (H6)
 
 Returns on committed capital, distance pairs, % a year (Figure 6):
+
+![Figure 6. What the pairs rules earn](figures/fig6_pairs_returns.png)
 
 | Rule | Countries 2002–2026: real gross | net 5 bp | placebo | edge over placebo (t) | Industries 1927–2026: real gross | net 5 bp | edge (t) |
 |---|---|---|---|---|---|---|---|
@@ -438,6 +450,32 @@ bash run_all.sh          # about 6 minutes on 4 cores
 `src/mechanism.py` (simulation), `src/evaluate.py` (every table above), `src/figures.py`, and
 `tests/test_kalman.py` (12 tests: filter against a textbook implementation, scale invariance, no look-ahead,
 recovery of a known noise ratio, steady-state algebra, zero P&L on a placebo, and the spread decomposition).
+
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p25_*`).*
+
+**Setting.** Observation $y_t=\beta_tx_t+e_t$ with $e_t\sim N(0,R)$; state $\beta_t=\beta_{t-1}+w_t$ with $w_t\sim N(0,Q)$. $q=Q/R$ is the noise ratio, $P_t$ the variance of the predicted beta.
+
+**A.1 The filter.** The joint normality of state and observation gives
+
+$$k_t=\frac{P_tx_t^2}{P_tx_t^2+R},\qquad \hat\beta_{t+1}=\hat\beta_t+k_t\,\frac{y_t-\hat\beta_tx_t}{x_t},\qquad P_{t+1}=(1-k_t)P_t+Q ,$$
+
+where $k_t$ is the share of the pricing error that is attributed to beta.
+
+**A.2 In steady state it is an EWMA.** Hold $x_t^2=s^2$ and let $p=Ps^2/R$. The fixed point of the variance recursion is $p=p/(1+p)+qs^2$. With $k=p/(1+p)$ this becomes
+
+$$\frac{k^2}{1-k}=q\,s^2 .$$
+
+An exponentially weighted regression through the origin with decay $\lambda$ has $\hat\beta_{t+1}=\hat\beta_t+\frac{x_t}{S_t}(y_t-\hat\beta_tx_t)$ and $S_t=\lambda S_{t-1}+x_t^2$, whose steady state is $S=s^2/(1-\lambda)$. Its gain is $1-\lambda$. The two recursions are the same when $\lambda=1-k$. The half-life is $\ln0.5/\ln(1-k)$, so $q$ is only a way of writing a memory length.
+
+**A.3 The one real difference.** The filter's gain $k_t$ increases with $x_t^2$: it learns more from a large market move. That is right when $R$ is constant. If $R_t$ rises in proportion to $x_t^2$, as it does when volatility clusters, a large move carries no extra information about beta and the filter over-reacts on exactly those days.
+
+**A.4 Why the likelihood wants a short memory.** The Gaussian log-likelihood is $-\tfrac12\sum[\ln F_t+v_t^2/F_t]$ with $v_t$ the prediction error and $F_t=P_tx_t^2+R$. Suppose that in truth $\mathrm{Var}(v_t)$ grows with $x_t^2$ through $R_t$. The model has one term that grows with $x_t^2$, and it is $P_t$. Raising $q$ raises $P$, so it improves the fit of the *variance* of the errors at the expense of a noisier beta. The hedging loss $\sum v_t^2$ contains no reward for this, and so it selects a longer memory.
+
+**A.5 Why a Kalman spread always converges.** The innovation is $v_t=y_t-\hat\alpha_t-\hat\beta_tx_t$. After each observation the intercept and slope absorb a share $k_t$ of it. For a spread that jumps and then stays put, the innovation decays like $(1-k)^n$ with no movement in prices. The filter closes the trade by moving its own estimate of fair value.
+
+**Where it breaks.** A.2 needs a stable $x_t^2$; on daily returns it holds on average, which is why the paper tests equivalence instead of assuming it. A true break in beta is handled badly by both estimators.
 
 ## References
 

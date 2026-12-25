@@ -5,6 +5,7 @@ Build the GitHub Pages site in docs/ from the project READMEs.
 
 * docs/index.html                      programme landing page (all 30 projects)
 * docs/<project>/index.html            one article per published project, rendered from its README.md
+* docs/assets/katex/                   KaTeX 0.16.11 (MIT), self-hosted, renders the LaTeX
 * docs/<project>/figures/*.png         copied from the project folder
 
 Requires: pip install markdown
@@ -109,6 +110,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -148,6 +150,38 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '&display=swap">')
 
 
+# --- LaTeX -----------------------------------------------------------------------------------------
+# GitHub renders $...$ and $$...$$ in the READMEs by itself. The site uses a self-hosted KaTeX.
+# Math is taken out before Markdown runs, so that underscores and asterisks inside it survive.
+MATH = re.compile(
+    r"(?P<code>^```.*?^```|`[^`\n]+`)"                               # code is left alone
+    r"|\$\$(?P<block>.+?)\$\$"                                       # display math
+    r"|(?<![\w$\\])\$(?=\S)(?P<inline>(?:\\.|[^$\\\n]|\n(?!\n))+?)(?<=\S)\$(?![\w$])",  # inline; "$1 long, $1 short" is not math
+    re.S | re.M)
+KATEX_HEAD = '<link rel="stylesheet" href="../assets/katex/katex.min.css">\n'
+KATEX_RUN = """<script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>"""
+
+
+def protect_math(src: str) -> tuple[str, list[str]]:
+    found: list[str] = []
+
+    def take(m: re.Match) -> str:
+        if m.group("code"):
+            return m.group(0)
+        tag, cls, tex = ("div", "math display", m.group("block")) if m.group("block") else \
+                        ("span", "math", m.group("inline"))
+        found.append(f'<{tag} class="{cls}">{escape(tex.strip(), quote=False)}</{tag}>')
+        return f"MATHTOKEN{len(found) - 1}X"
+    return MATH.sub(take, src), found
+
+
+def restore_math(html: str, found: list[str]) -> str:
+    html = re.sub(r"<p>\s*MATHTOKEN(\d+)X\s*</p>", lambda m: found[int(m.group(1))], html)
+    return re.sub(r"MATHTOKEN(\d+)X", lambda m: found[int(m.group(1))], html)
+
+
 def page(title: str, body: str, description: str, standalone: bool = True) -> str:
     head = (f"<title>{escape(title)}</title>\n"
             '<meta name="claude:viewport-fit-sides" content="cover">\n'
@@ -185,7 +219,8 @@ def render_article(folder: str, standalone: bool = True, home_href: str = "../")
     src = re.sub(r"^# .+\n", "", src, count=1, flags=re.M)
     src = src.replace("](../README.md)", f"]({home_href})")
     src = rewrite_links(src, folder)
-    html = markdown.markdown(src, extensions=["tables", "fenced_code", "sane_lists"])
+    src, math = protect_math(src)
+    html = restore_math(markdown.markdown(src, extensions=["tables", "fenced_code", "sane_lists"]), math)
     html = re.sub(r"<table>", '<div class="table-scroll"><table>', html)
     html = html.replace("</table>", "</table></div>")
     html = re.sub(r'<img alt="([^"]*)" src="([^"]+)"', r'<img alt="\1" loading="lazy" src="\2"', html)
@@ -196,6 +231,8 @@ def render_article(folder: str, standalone: bool = True, home_href: str = "../")
             f"<h1>{escape(title)}</h1>\n{html}\n"
             f'<footer>Code, data and every number in this article: '
             f'<a href="{REPO_URL}/tree/main/{folder}">{folder} on GitHub</a>.</footer>\n</div>')
+    if math:
+        body = KATEX_HEAD + body + KATEX_RUN
     desc = next(d for n, f, t, d in PROJECTS if f == folder)
     return page(title, body, desc, standalone), title
 

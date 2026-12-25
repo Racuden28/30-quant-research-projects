@@ -250,6 +250,8 @@ bound. But rotation does not explain the failures. Month by month, the log loss 
 hedge has correlation −0.21 with the largest principal angle, and **0.96 with the log of the gross hedge
 it requires**.
 
+![Figure 5. Loadings through time](figures/fig5_loadings_through_time.png)
+
 The mechanism is conditioning. With K instruments the neutral hedge solves L_H′h = −L_T′w, where L_H is the
 K×K matrix of factor loadings at the hedge maturities. On 1Y–10Y data the third PC is usually a front-end
 shape: its median loadings at 2Y/5Y/10Y are (+0.44, +0.09, −0.31). Over those three points that is almost a
@@ -475,6 +477,32 @@ principal angles, and the multiple-testing helpers.
 | `src/analysis.py` | variance decomposition, horse race, planned tests, factor count, stress, rotation, robustness |
 | `src/stats.py` | HAC Diebold–Mariano, moving-block bootstrap, Holm |
 | `src/figures.py` | all figures |
+
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p18_*`).*
+
+**Setting.** $\Delta y=(\Delta y_T,\Delta y_H)$ are daily yield changes at the target and hedge maturities, with covariance $\Sigma$ partitioned accordingly. A book has DV01s $w$ on the targets and the hedge $h$ on the hedge maturities. Its P&L is $-(\Delta y_T'w+\Delta y_H'h)$.
+
+**A.1 The minimum-variance hedge.** The variance $w'\Sigma_{TT}w+2h'\Sigma_{HT}w+h'\Sigma_{HH}h$ is minimised at
+
+$$h^*=-\Sigma_{HH}^{-1}\Sigma_{HT}\,w .$$
+
+This is an OLS regression of the book on the hedge instruments. With sample moments no other linear hedge has lower variance in the estimation window. A factor model replaces $\Sigma$ by $V_j\Lambda_jV_j'+\Psi$ and coincides with OLS when every component is kept.
+
+**A.2 The factor-neutral hedge.** Write $\Delta y=Vf+e$ with $K$ factors and as many hedge instruments. Zero exposure requires $V_T'w+V_H'h=0$, so $h_{PCA}=-(V_H')^{-1}V_T'w$. The residual risk is then only
+
+$$\mathrm{Var}=\mathrm{Var}\left(e_T'w+e_H'h_{PCA}\right)=w'\Psi_Tw+h_{PCA}'\Psi_Hh_{PCA}$$
+
+for uncorrelated $e$. The factors are gone, but the hedge's own idiosyncratic risk grows with $\lVert h_{PCA}\rVert^2$, and nothing in the recipe limits that size.
+
+**A.3 Why the hedge blows up.** $\lVert h_{PCA}\rVert\le\lVert V_T'w\rVert/s_{\min}(V_H)$, where $s_{\min}$ is the smallest singular value of the loadings at the hedge points. If slope and curvature look alike at 2Y, 5Y and 10Y, two columns of $V_H$ are nearly parallel, $s_{\min}$ is close to zero and tiny unexplained moves are multiplied by a huge position. The minimum-variance hedge contains $\Sigma_{HH}^{-1}$ too, but $\Psi_H$ inside $\Sigma_{HH}$ acts as a ridge penalty and stops the explosion. Neutrality asks for zero factor risk at any price; minimum variance weighs that price.
+
+**A.4 "99% explained" for a curve book.** A DV01-neutral book has $w'\mathbf 1=0$, so it does not see the parallel part of a move. If the parallel part is a fraction $\ell$ of total variance and the model misses a fraction $m$ of the total, the miss relative to what a curve book is exposed to is $m/(1-\ell)$. Finding 1 reports $m=1.8\%$ and a miss of $15.9\%$, which implies $\ell\approx89\%$. The headline "98% explained" is mostly one factor that a curve trade has already hedged.
+
+**A.5 Bucketing.** Linear interpolation assigns a target at maturity $m\in[m_1,m_2]$ the hedge weights $\frac{m_2-m}{m_2-m_1}$ and $\frac{m-m_1}{m_2-m_1}$. It is exact when yield changes are linear between hedge points. The hedge ratios sum to one, so its size can never exceed the book's.
+
+**Where it breaks.** Yields do not change in a stable way: $\Sigma$ moves with monetary policy. P&L here is linear in yields; convexity and carry are left out of the residuals.
 
 ## References
 

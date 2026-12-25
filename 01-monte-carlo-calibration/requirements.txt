@@ -4,6 +4,7 @@ pandas==3.0.5
 scipy==1.18.1
 arch==9.0.0
 matplotlib==3.11.2
+pytest==9.1.1
 # Only needed to rebuild the data file with src/fetch_data.py
 pandas_market_calendars==5.6.1
 yfinance==1.8.0

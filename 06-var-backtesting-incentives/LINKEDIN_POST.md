@@ -29,3 +29,9 @@ The lesson: a backtest that only counts exceptions is not incentive compatible o
 Full paper, code and data (every number reproducible with one command) in the first comment.
 
 #QuantitativeFinance #RiskManagement #ValueAtRisk #Basel #FRTB #Python
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/06-var-backtesting-incentives
+Article version: https://racuden28.github.io/30-quant-research-projects/06-var-backtesting-incentives/

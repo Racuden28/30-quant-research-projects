@@ -382,6 +382,28 @@ pip install -r requirements.txt
 `src/figures.py` · `tests/test_engine.py`. Per-run outputs (`results/runs*/`) are rebuilt by the script and are
 not committed.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p24_*`).*
+
+**Setting.** $\varepsilon_1,\dots,\varepsilon_L$ are the OLS residuals of one asset on the factor returns over $L=60$ days, with intercept. $X_j=\sum_{i\le j}\varepsilon_i$.
+
+**A.1 From OU to AR(1).** $dX=\kappa(m-X)dt+\sigma dW$ integrates to $X_{t+\Delta}=m+e^{-\kappa\Delta}(X_t-m)+\eta$ with $\mathrm{Var}(\eta)=\sigma^2(1-e^{-2\kappa\Delta})/(2\kappa)$. The AR(1) slope is $b=e^{-\kappa\Delta}$, so with daily data $1/\kappa=-1/\ln b$ days, and the stationary deviation is $\sigma_{eq}=\sigma/\sqrt{2\kappa}=\sqrt{\mathrm{Var}(\eta)/(1-b^2)}$. The filter "$1/\kappa<30$ days" is the same as $b<e^{-1/30}=0.967$.
+
+**A.2 The residual path is a bridge.** OLS with an intercept makes $\sum\varepsilon_i=0$, so $X_L=0$. A path tied down at both ends returns to where it started by construction, and an AR(1) fitted to it reports mean reversion whatever the data are.
+
+**A.3 The s-score is a recency kernel.** The fitted equilibrium is close to the average level $\bar X$, and $X_L=0$, so the numerator of the s-score is $X_L-m\approx-\bar X$. Exchanging sums,
+
+$$\bar X=\frac1L\sum_{j=1}^{L}\sum_{i\le j}\varepsilon_i=\sum_{i=1}^{L}\frac{L-i+1}{L}\,\varepsilon_i ,$$
+
+and subtracting this from $\frac{L}{L}\sum\varepsilon_i=0$ gives $-\bar X=\sum_{i=1}^L\frac{i-1}{L}\varepsilon_i$. The weights rise linearly from 0 for the oldest residual to nearly 1 for the latest. Their mean age is about $L/3=20$ days. No parameter of the OU process appears.
+
+**A.4 The placebo has no predictability and the same risk.** Let $\tilde r_t=\epsilon_tr_t$ with $\epsilon_t=\pm1$ i.i.d. and independent of the data. Then $\tilde r_t\tilde r_t'=r_tr_t'$ for every day, so every sample second-moment matrix is unchanged. For any position $h_{t-1}$ built from the placebo's past, $E[h_{t-1}'\tilde r_t\mid\text{past},\{r\}]=E[\epsilon_t]\,h_{t-1}'r_t=0$. The expected gross P&L is exactly zero, and any Sharpe ratio seen there is luck or a fault in the code.
+
+**A.5 Break-even cost.** If gross return per day is $g$ and turnover per day is $\tau$, net return is $g-c\tau$ and the break-even is $c^*=g/\tau$. A slower signal with the same $g$ has a higher $c^*$. This is the only advantage the OU machinery keeps over a plain five-day z-score.
+
+**Where it breaks.** A.2 and A.3 are exact for the sum and approximate for $m$, which the AR(1) estimates with error. The sign flip removes skewness and drift, so it cannot test a strategy that depends on either.
+
 ## References
 
 * Avellaneda, M. and Lee, J.-H. (2010). Statistical arbitrage in the US equities market. *Quantitative Finance*

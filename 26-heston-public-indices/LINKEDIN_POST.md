@@ -32,3 +32,9 @@ Takeaway: Heston's vol of vol is real, but SKEW prices something else, namely ju
 Exact closed forms, 14 tests, block-bootstrap CIs, Holm corrections and a full referee self-review are in the repo.
 
 #QuantFinance #Options #Volatility #Heston #Research
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/26-heston-public-indices
+Article version: https://racuden28.github.io/30-quant-research-projects/26-heston-public-indices/

@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 05 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 05</p>
@@ -830,6 +832,18 @@ look-ahead in every investable strategy, cost accounting, the Holm correction an
 ├── figures/
 └── study/                  ESTUDIO_05.pdf (plain-Spanish study notes)
 </code></pre>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p05_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">N</span> assets with excess mean <span class="math">\mu</span> and covariance <span class="math">\Sigma</span> per period, <span class="math">T</span> i.i.d. Gaussian observations, <span class="math">\theta^2=\mu'\Sigma^{-1}\mu</span> the squared Sharpe ratio per period, and risk aversion <span class="math">\gamma</span>.</p>
+<p><strong>A.1 Max-Sharpe as a quadratic program.</strong> The Sharpe ratio is unchanged when <span class="math">w</span> is scaled by a positive constant. If some feasible <span class="math">w</span> has <span class="math">\mu'w&gt;0</span>, put <span class="math">y=w/(\mu'w)</span>. Maximising <span class="math">\mu'w/\sqrt{w'\Sigma w}</span> over <span class="math">w\ge0</span> is then the same as minimising <span class="math">y'\Sigma y</span> subject to <span class="math">\mu'y=1</span>, <span class="math">y\ge0</span>, and <span class="math">w=y/\mathbf 1'y</span>. This is convex, so the optimum is global.</p>
+<p><strong>A.2 Errors in means add a constant loss; errors in covariances scale with the signal.</strong> Use the unconstrained rule <span class="math">w=\Sigma^{-1}\hat\mu/\gamma</span> with <span class="math">\Sigma</span> known and <span class="math">\hat\mu\sim N(\mu,\Sigma/T)</span>. Then <span class="math">E[w'\mu]=\theta^2/\gamma</span> and <span class="math">E[w'\Sigma w]=(\theta^2+N/T)/\gamma^2</span>, so expected utility is</p>
+<div class="math display">E\left[w'\mu-\tfrac\gamma2w'\Sigma w\right]=\frac{1}{2\gamma}\left(\theta^2-\frac NT\right).</div>
+<p>The loss is <span class="math">N/(2\gamma T)</span>, whatever the size of the opportunity. If instead <span class="math">\mu</span> is known and <span class="math">\Sigma</span> is estimated, <span class="math">w=\hat\Sigma^{-1}\mu/\gamma</span> and the loss is of order <span class="math">\theta^2N/(2\gamma T)</span>. The two differ by a factor of order <span class="math">\theta^2</span>. A monthly Sharpe ratio of <span class="math">0.2</span> means <span class="math">\theta^2=0.04</span>, so errors in means are the larger problem by more than an order of magnitude. This is the result behind finding 1, and it also explains the interaction in finding 2: the value of <span class="math">\Sigma</span> is proportional to a <span class="math">\theta^2</span> that must first be captured.</p>
+<p><strong>A.3 The Shapley split.</strong> With values <span class="math">v_{SS},v_{CS},v_{SC},v_{CC}</span> (means first, covariance second), the share of the means is</p>
+<div class="math display">\varphi_\mu=\tfrac12\left[(v_{CS}-v_{SS})+(v_{CC}-v_{SC})\right],</div>
+<p>and symmetrically for <span class="math">\Sigma</span>. The two add up to <span class="math">v_{CC}-v_{SS}</span> exactly. The interaction <span class="math">v_{CC}-v_{CS}-v_{SC}+v_{SS}</span> is split equally between them.</p>
+<p><strong>A.4 Why shrinkage adds little under a long-only constraint</strong> (Jagannathan and Ma 2003). The first-order conditions of the long-only minimum-variance problem are <span class="math">\Sigma w-\nu=\lambda\mathbf 1</span>, <span class="math">\nu\ge0</span>, <span class="math">\nu'w=0</span>. Define <span class="math">\tilde\Sigma=\Sigma-(\nu\mathbf 1'+\mathbf 1\nu')</span>. Then <span class="math">\tilde\Sigma w=\Sigma w-\nu=\lambda\mathbf 1</span>, so <span class="math">w</span> is the <em>unconstrained</em> minimum-variance portfolio of <span class="math">\tilde\Sigma</span>. The constraint already lowers the covariances of the assets it binds on, which is what shrinkage would do.</p>
+<p><strong>Where it breaks.</strong> A.2 is for unconstrained weights and i.i.d. Gaussian returns. Long-only limits cap the damage from bad means, and real moments drift, which is what the counterfactual in §4.5 measures.</p>
 <h2>References</h2>
 <ul>
 <li>Chopra, V. &amp; Ziemba, W. (1993). The effect of errors in means, variances, and covariances on optimal portfolio choice. <em>Journal of Portfolio Management</em> 19(2).</li>
@@ -846,6 +860,8 @@ look-ahead in every investable strategy, cost accounting, the Holm correction an
 <li>Shapley, L. (1953). A value for n-person games. <em>Contributions to the Theory of Games</em> II.</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/05-efficient-frontier">05-efficient-frontier on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

@@ -484,6 +484,30 @@ are committed under `data/raw/`; `src/fetch_data.js` refreshes them from the Ken
 └── run_all.sh  requirements.txt  LINKEDIN_POST.md
 ```
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p17_*`).*
+
+**Setting.** $f\in\mathbb R^N$ are monthly excess factor returns with mean $\mu$ and covariance $\Sigma$; $\theta^2=\mu'\Sigma^{-1}\mu$; $T$ months of data.
+
+**A.1 A spanning alpha is an improvement in the Sharpe ratio.** Regress factor $g$ on the others: $g=\alpha+\beta'f+\varepsilon$. The hedged portfolio $g-\beta'f$ has mean $\alpha$, variance $\sigma^2_\varepsilon$ and zero covariance with $f$. Squared Sharpe ratios of uncorrelated portfolios add, so
+
+$$\theta^2(f,g)-\theta^2(f)=\frac{\alpha^2}{\sigma_\varepsilon^2}.$$
+
+A factor is redundant for a mean–variance investor exactly when its spanning alpha is zero. The GRS statistic is the same quantity for many assets, $\frac{T-n-N}{n}\,\frac{\hat\alpha'\hat\Sigma_\varepsilon^{-1}\hat\alpha}{1+\hat\theta^2}\sim F_{n,\,T-n-N}$ under normality.
+
+**A.2 The smallest alpha the holdout can see.** A two-sided 5% test rejects when $\lvert\hat\alpha\rvert>1.96\,se$. It does so with 80% probability when $\alpha=(1.96+0.84)\,se=2.8\,se$. For HML the holdout standard error is about $0.25\%$ a month, so nothing below $0.71\%$ is detectable. Standard errors fall as $1/\sqrt T$: halving that threshold would take four times 153 months, about 51 years.
+
+**A.3 The optimism of an in-sample Sharpe ratio.** For Gaussian returns with the maximum-likelihood covariance, $\frac{T-N}{N}\hat\theta^2$ follows a noncentral $F_{N,T-N}(T\theta^2)$, so
+
+$$E[\hat\theta^2]=\frac{T\theta^2+N}{T-N-2}\quad\Longrightarrow\quad\frac{(T-N-2)\hat\theta^2-N}{T}\ \text{is unbiased for }\theta^2 .$$
+
+This is the adjustment used in §4. Even worthless factors have $E[\hat\theta^2]\approx N/T$. With five factors and 606 months the correction is small, so estimation optimism explains little of the fall from 1.12 to 0.35.
+
+**A.4 Frozen weights.** With $w=\hat\Sigma_{IS}^{-1}\hat\mu_{IS}$ the holdout Sharpe ratio is $w'\mu_{HO}/\sqrt{w'\Sigma_{HO}w}$. It can fall because the weights were wrong or because $\mu$ changed. An equal-weight mix has no estimated weights, so its equal fall identifies the second cause.
+
+**Where it breaks.** Normality fails for monthly factor returns, above all for momentum, so A.3 is a first-order correction. A.1 is about an unconstrained investor who trades without costs.
+
 ## References
 
 * Akey, P., Robertson, A. and Simutin, M. "Noisy Factors." Working paper, University of Toronto.

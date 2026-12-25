@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 12 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 12</p>
@@ -732,6 +734,19 @@ bash run_all.sh          # under 2 minutes on 4 cores; every CSV in results/ and
 ├── results/                  every number in this paper as CSV
 └── figures/
 </code></pre>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p12_*</code>).</em></p>
+<p><strong>Setting.</strong> A family of implementations of one signal is indexed by turnover <span class="math">\tau</span>. <span class="math">G(\tau)</span> is the gross premium and <span class="math">c</span> the cost per dollar traded.</p>
+<p><strong>A.1 Average and marginal break-even.</strong> Net return is <span class="math">G(\tau)-c\tau</span>. The strategy is worth running if <span class="math">c&lt;G(\tau)/\tau</span>, the average break-even. The best speed solves <span class="math">G'(\tau)=c</span>, the marginal break-even. If <span class="math">G</span> is concave with <span class="math">G(0)=0</span>, then <span class="math">G(\tau)=\int_0^\tau G'(u)\,du\ge\tau G'(\tau)</span>, so</p>
+<div class="math display">\underbrace{G'(\tau)}_{\text{marginal}}\le\underbrace{G(\tau)/\tau}_{\text{average}},</div>
+<p>with equality only on a straight line through the origin. The estimate <span class="math">c_{marg}=(G_{base}-G_d)/(\tau_{base}-\tau_d)</span> is the average slope of <span class="math">G</span> between two designs. An investor whose cost lies between the two numbers should run momentum, but more slowly than the textbook.</p>
+<p><strong>A.2 Signal decay sets the curvature.</strong> Let <span class="math">\alpha_k</span> be the premium earned by a book formed <span class="math">k</span> months ago. Holding the average of the last <span class="math">K</span> selections earns <span class="math">G_K=\tfrac1K\sum_{k&lt;K}\alpha_k</span>. Partial rebalancing, <span class="math">w_t=(1-\theta)w_{t-1}+\theta w^*_t</span>, unrolls to <span class="math">w_t=\theta\sum_k(1-\theta)^kw^*_{t-k}</span>, so</p>
+<div class="math display">G_\theta=\theta\sum_{k\ge0}(1-\theta)^k\alpha_k .</div>
+<p>With geometric decay <span class="math">\alpha_k=\alpha_0\rho^k</span> this is <span class="math">G_\theta=\theta\alpha_0/(1-(1-\theta)\rho)</span>. For <span class="math">\theta=0.5</span> and <span class="math">\rho=0.85</span> it is <span class="math">0.87\,\alpha_0</span>: trading at half speed gives up about 13% of the premium. A slowly ageing signal is what makes the last trades nearly worthless.</p>
+<p><strong>A.3 The cost-timing multiplier.</strong> Write <span class="math">\tau_m=\sum_i|\Delta w_{i,m}|</span> and <span class="math">\bar\sigma_m</span> for the mean volatility across assets in month <span class="math">m</span>. Then</p>
+<div class="math display">\kappa=\frac{\sum_m\sum_i|\Delta w_{i,m}|\sigma_{i,m}}{\bar\sigma\sum_m\tau_m}=\underbrace{\frac{\sum_m\tau_m\bar\sigma_m}{\bar\sigma\sum_m\tau_m}}_{\kappa_{time}}\times\underbrace{\frac{\sum_m\sum_i|\Delta w_{i,m}|\sigma_{i,m}}{\sum_m\tau_m\bar\sigma_m}}_{\kappa_{cross}} .</div>
+<p>The first factor exceeds 1 if and only if turnover and volatility are positively correlated over time. Volatility scaling shrinks the book when <span class="math">\bar\sigma_m</span> is high and pushes it below 1.</p>
+<p><strong>Where it breaks.</strong> Weight drift between trades makes A.2 approximate for partial rebalancing (within 1.2 points a year, §6.2). Costs are linear in trade size here; with market impact they are convex, which favours slower trading still.</p>
 <h2>References</h2>
 <ul>
 <li>Barroso, P. and Santa-Clara, P. (2015). Momentum has its moments. <em>Journal of Financial Economics</em>.</li>
@@ -749,6 +764,8 @@ bash run_all.sh          # under 2 minutes on 4 cores; every CSV in results/ and
 <li>Tóth, B. et al. (2011). Anomalous price impact and the critical nature of liquidity in financial markets. <em>Physical Review X</em>.</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/12-momentum-trading-costs">12-momentum-trading-costs on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

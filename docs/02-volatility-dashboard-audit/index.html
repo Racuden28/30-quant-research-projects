@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 02 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 02</p>
@@ -582,6 +584,20 @@ in this paper is in <code>results/</code> as CSV.</p>
 ├── results/                  every number in this paper as CSV
 └── figures/
 </code></pre>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p02_*</code>).</em></p>
+<p><strong>Setting.</strong> Inside a day the log price is a Brownian motion with variance <span class="math">\sigma^2</span> per day; <span class="math">u,d,c</span> are the log high, low and close relative to the open. <span class="math">RV</span> is realised variance, <span class="math">F</span> a forecast of it.</p>
+<p><strong>A.1 Parkinson's constant.</strong> Feller's law for the range <span class="math">R=u-d</span> of a driftless Brownian motion has moments</p>
+<div class="math display">E[R^p]=\frac{4}{\sqrt\pi}\,\Gamma\!\left(\tfrac{p+1}{2}\right)\left(1-2^{2-p}\right)\zeta(p-1)\,(2\sigma^2)^{p/2}.</div>
+<p>At <span class="math">p\to2</span>, <span class="math">(1-2^{2-p})\zeta(p-1)\to\ln2</span>, so <span class="math">E[R^2]=4\ln2\,\sigma^2</span>: this is the <span class="math">4\ln 2</span> in the estimator. At <span class="math">p=4</span>, <span class="math">E[R^4]=9\zeta(3)\sigma^4</span>. The relative variance of the Parkinson proxy is therefore <span class="math">9\zeta(3)/(4\ln2)^2-1\approx0.41</span>, against <span class="math">2</span> for the squared return. One day of range is worth about <strong>4.9</strong> days of closes.</p>
+<p><strong>A.2 Rogers–Satchell is free of drift.</strong> Stop the path at an independent exponential time with rate <span class="math">\lambda</span>. For a Brownian motion with drift <span class="math">\mu</span>, the maximum <span class="math">u</span> and the drawdown <span class="math">u-c</span> are then independent exponentials with rates <span class="math">a,b</span> satisfying <span class="math">ab=2\lambda/\sigma^2</span> (Wiener–Hopf factorisation). So <span class="math">E[u(u-c)]=1/(ab)=\sigma^2/(2\lambda)</span>, and the same holds for <span class="math">d(d-c)</span>. The sum is <span class="math">\sigma^2/\lambda=\sigma^2E[\tau]</span> for every <span class="math">\lambda</span>, and by uniqueness of the Laplace transform the expectation at a fixed time <span class="math">t</span> is <span class="math">\sigma^2t</span>, whatever <span class="math">\mu</span> is.</p>
+<p><strong>A.3 The √t rule.</strong> For stationary returns with autocorrelations <span class="math">\rho_k</span>,</p>
+<div class="math display">VR(h)=\frac{\mathrm{Var}(r_{t+1}+\dots+r_{t+h})}{h\,\mathrm{Var}(r)}=1+2\sum_{k=1}^{h-1}\left(1-\tfrac kh\right)\rho_k .</div>
+<p>√t scaling is exact only if the weighted sum of autocorrelations is zero. A median <span class="math">VR(22)=0.80</span> means that √t overstates the 22-day variance by <span class="math">1/0.80-1=25\%</span>.</p>
+<p><strong>A.4 QLIKE is safe with a noisy target.</strong> With <span class="math">L=RV/F-\ln(RV/F)-1</span> and any <span class="math">RV</span> that is unbiased for the true variance <span class="math">V</span>,</p>
+<div class="math display">\frac{\partial}{\partial F}E[L\mid\mathcal F]=-\frac{E[RV\mid\mathcal F]}{F^2}+\frac1F=0\iff F=E[RV\mid\mathcal F]=V .</div>
+<p>The noise in <span class="math">RV</span> enters <span class="math">E[L]</span> only through <span class="math">-E[\ln RV]</span>, which does not depend on <span class="math">F</span>, so rankings of forecasts are preserved (Patton 2011).</p>
+<p><strong>Where it breaks.</strong> Trading is discrete, so the observed high and low lie inside the true ones and the range is biased down. Stale opens (§5.5) break A.1 directly. Intraday volatility is not constant.</p>
 <h2>References</h2>
 <ul>
 <li>Corsi, F. (2009). A simple approximate long-memory model of realized volatility. <em>Journal of Financial Econometrics</em>, 7(2).</li>
@@ -598,6 +614,8 @@ in this paper is in <code>results/</code> as CSV.</p>
 <li>Yang, D. &amp; Zhang, Q. (2000). Drift-independent volatility estimation based on high, low, open, and close prices. <em>Journal of Business</em>, 73(3).</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/02-volatility-dashboard-audit">02-volatility-dashboard-audit on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

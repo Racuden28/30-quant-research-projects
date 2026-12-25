@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 08 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 08</p>
@@ -751,6 +753,19 @@ parameters, and the multiple-testing adjustments.</p>
 <li><strong>24 · PCA statistical arbitrage:</strong> the eigenvalue clipping used here is the noise filter behind PCA
   factors.</li>
 </ul>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p08_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">z\in\mathbb R^N</span> are devolatilised returns with correlation <span class="math">R</span>; <span class="math">m</span> is the market return, scaled to unit variance; <span class="math">A</span> is a set of market returns used to select days, and <span class="math">V_A=\mathrm{Var}(m\mid m\in A)</span>.</p>
+<p><strong>A.1 Conditioning on the market changes correlation even when <span class="math">R</span> is constant.</strong> For jointly Gaussian <span class="math">(z,m)</span> write <span class="math">z=bm+e</span> with <span class="math">b_i=\mathrm{Corr}(z_i,m)</span> and <span class="math">e</span> independent of <span class="math">m</span>. Selecting on <span class="math">m</span> leaves <span class="math">e</span> untouched, so</p>
+<div class="math display">\mathrm{Cov}(z\mid m\in A)=R-(1-V_A)\,bb',\qquad \rho_{ij\mid A}=\frac{\rho_{ij}-(1-V_A)b_ib_j}{\sqrt{\left(1-(1-V_A)b_i^2\right)\left(1-(1-V_A)b_j^2\right)}} .</div>
+<p>If <span class="math">V_A&lt;1</span> measured correlation falls; if <span class="math">V_A&gt;1</span> it rises. This is the result of Boyer, Gibson and Loretan (1999) with the market as conditioning variable.</p>
+<p><strong>A.2 One tail against two.</strong> For the worst 5% of days, <span class="math">V_A=1-\kappa(\kappa-q)</span> with <span class="math">q=1.645</span> and <span class="math">\kappa=\phi(q)/0.05=2.063</span>, so <span class="math">V_A=0.14</span>. For the largest 10% of <em>absolute</em> moves <span class="math">V_A=1+2q\phi(q)/0.10=4.39</span>. The same market therefore looks less correlated on crash days and more correlated on "volatile days". Neither says anything about <span class="math">R</span>.</p>
+<p>With 19 stocks at an average correlation of <span class="math">0.32</span>, <span class="math">b^2=(1+18\times0.32)/19=0.36</span> and A.1 gives a crash-day correlation of about <span class="math">0.02</span>, a drop of <span class="math">0.30</span>. The Gaussian world in §4.2 gives a drop of <span class="math">0.21</span>. It is smaller because the simulation keeps the real volatility paths: crash days are drawn from days with very different volatilities, which raises <span class="math">V_A</span>. The closed form gives the sign and the order of magnitude; the simulation is the estimate.</p>
+<p><strong>A.3 The decomposition is exact.</strong> With <span class="math">G</span> the observed gap and <span class="math">E_W</span> the mean gap in null world <span class="math">W</span>,</p>
+<div class="math display">G=E_{\text{Gauss}}+(E_t-E_{\text{Gauss}})+(E_{\text{DCC}}-E_t)+(G-E_{\text{DCC}}),</div>
+<p>which telescopes. Each bracket isolates the one feature by which consecutive worlds differ. The order of the worlds matters, as in any sequential decomposition.</p>
+<p><strong>A.4 Multi-day DCC forecasts.</strong> With <span class="math">Q_{t+1}=(1-a-b)\bar R+a\,z_tz_t'+bQ_t</span> and the usual approximation <span class="math">E[z_tz_t']\approx E[Q_t]</span>, the forecast is <span class="math">E_t[Q_{t+k}]=\bar R+(a+b)^{k-1}(Q_{t+1}-\bar R)</span>. It reverts slowly to the long-run matrix, which is why DCC and shrinkage give similar answers at one month.</p>
+<p><strong>Where it breaks.</strong> A.1 needs elliptical symmetry in the split <span class="math">z=bm+e</span>. With Student-t shocks <span class="math">e</span> is uncorrelated with <span class="math">m</span> but not independent of it, and that is the fat-tail term of the decomposition.</p>
 <h2>References</h2>
 <p>Ang, A. &amp; Chen, J. (2002). Asymmetric correlations of equity portfolios. <em>Journal of Financial Economics</em> 63, 443–494.
 Boyer, B., Gibson, M. &amp; Loretan, M. (1999). Pitfalls in tests for changes in correlations. Federal Reserve IFDP 597.
@@ -766,6 +781,8 @@ Politis, D. &amp; Romano, J. (1994). The stationary bootstrap. <em>JASA</em> 89,
 for fat-tail dependence, green for regimes, blue for what is left, orange for observed values.
 Diverging maps are centred at zero.</p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/08-correlation-crash-illusion">08-correlation-crash-illusion on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

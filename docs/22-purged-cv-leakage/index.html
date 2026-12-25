@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 22 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 22</p>
@@ -1362,6 +1364,18 @@ permutes whole dates, the cleaning filters remove bad ticks but keep the CHF jum
 ├── results/                   every CSV quoted above
 └── figures/                   7 figures
 </code></pre>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p22_*</code>).</em></p>
+<p><strong>Setting.</strong> A panel of <span class="math">M</span> assets and <span class="math">T</span> dates. The label <span class="math">y_{i,t}</span> is an <span class="math">h</span>-day forward return. <span class="math">p</span> is the number of features.</p>
+<p><strong>A.1 Overlapping labels.</strong> If daily returns are i.i.d., labels <span class="math">j</span> days apart share <span class="math">h-j</span> of their <span class="math">h</span> returns, so <span class="math">\mathrm{Corr}(y_t,y_{t+j})=(1-j/h)^+</span>. The variance of a mean of <span class="math">T</span> labels is inflated by</p>
+<div class="math display">1+2\sum_{j=1}^{h-1}\left(1-\tfrac jh\right)=h,</div>
+<p>so <span class="math">T</span> overlapping dates carry the information of <span class="math">T/h</span> independent ones.</p>
+<p><strong>A.2 Correlated assets.</strong> With eigenvalues <span class="math">\lambda_i</span> of the correlation matrix, the variance of a sum of squares of <span class="math">M</span> correlated Gaussians equals that of <span class="math">m_{\mathrm{eff}}=(\sum\lambda_i)^2/\sum\lambda_i^2</span> independent ones. That is the participation ratio. Together, <span class="math">N_{\mathrm{eff}}\approx T\,m_{\mathrm{eff}}/h</span>.</p>
+<p><strong>A.3 The linear leak.</strong> Regressing pure noise on <span class="math">p</span> features with <span class="math">N</span> independent rows gives an in-sample <span class="math">R^2</span> with mean <span class="math">p/(N-1)</span>, because the fitted values are a projection on a random <span class="math">p</span>-dimensional subspace. Under row shuffling almost every test row has near-duplicates in training, so its score behaves like an in-sample one. Replacing <span class="math">N</span> by <span class="math">N_{\mathrm{eff}}</span> gives</p>
+<div class="math display">\text{leak}\approx\frac{p\,h}{T\,m_{\mathrm{eff}}} .</div>
+<p><strong>A.4 Why shuffling leaks so much more than fold edges.</strong> With 5 random folds, the probability that at least one adjacent date is in training is <span class="math">1-(1/5)^2=96\%</span>. By A.1 that neighbour's label has correlation <span class="math">1-1/h</span> with the test label (0.95 at <span class="math">h=21</span>). A flexible model only has to find the neighbour. With contiguous folds, the rows whose labels overlap a training label are the <span class="math">h-1</span> at each inner edge of a test block, a share of about <span class="math">2(h-1)/(T/5)</span>. For ten years and <span class="math">h=21</span> that is 8% of the rows, each with a partial overlap. Purging acts on this small group only.</p>
+<p><strong>A.5 Leakage without overlap.</strong> At <span class="math">h=1</span> labels on different dates are uncorrelated, but labels of two assets on the <em>same</em> date have correlation <span class="math">\rho_{ij}</span>. Shuffling rows puts EUR in the test fold and DKK, same day, in training. Splitting by date is the only cure.</p>
+<p><strong>Where it breaks.</strong> Features are themselves overlapping sums, so rows are more alike than A.1 suggests and the true <span class="math">N_{\mathrm{eff}}</span> is lower. The measured leak is 1.5 to 2.9 times the formula.</p>
 <h2>References</h2>
 <ul>
 <li>Arlot, S. and Celisse, A. (2010). A survey of cross-validation procedures for model selection. <em>Statistics Surveys</em> 4.</li>
@@ -1375,6 +1389,8 @@ permutes whole dates, the cleaning filters remove bad ticks but keep the CHF jum
 <li>Tashman, L. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. <em>International Journal of Forecasting</em> 16.</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/22-purged-cv-leakage">22-purged-cv-leakage on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

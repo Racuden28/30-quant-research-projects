@@ -295,6 +295,8 @@ A single exponential is fitted to the average of a mixture of very short and ver
 of them. In 1987 the expanding-window S&P GARCH actually forecast *rising* volatility after the crash, because its anchor
 was the 1930s.
 
+![Figure 7. Four shocks, four speeds of decay](figures/fig7_example_episodes.png)
+
 ### 4.5 Does it matter for forecasting? (Figure 5)
 
 ![QLIKE by horizon](figures/fig5_qlike_by_horizon.png)
@@ -442,6 +444,34 @@ project 03 (refresh with `../03-moving-average-volatility/src/fetch_data.py`).
 | `src/evaluate.py` | QLIKE, Diebold–Mariano, Holm, stress windows, calibration by state |
 | `src/figures.py` | all figures |
 | `tests/` | 11 tests, including cross-checks against the `arch` package and a no-look-ahead test |
+
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p13_*`).*
+
+**Setting.** $r_t=\sigma_tz_t$ under P with $E[z^2]=1$, $\kappa_z=E[z^4]$, $\sigma^2_{t+1}=\omega+\alpha r_t^2+\beta\sigma_t^2$ and $\rho=\alpha+\beta<1$.
+
+**A.1 The half-life.** Taking expectations, $E_t[\sigma^2_{t+k+1}]=\omega+\rho E_t[\sigma^2_{t+k}]$. The deviation from $\bar\sigma^2=\omega/(1-\rho)$ is multiplied by $\rho$ each day:
+
+$$E_t[\sigma^2_{t+k}]-\bar\sigma^2=\rho^{\,k-1}(\sigma^2_{t+1}-\bar\sigma^2),\qquad \text{half-life}=\frac{\ln0.5}{\ln\rho}.$$
+
+At $\rho=0.99$ it is 69 days; at $\rho=0.995$, 138 days. A small error in $\rho$ near 1 is a large error in the half-life.
+
+**A.2 The local projection and its bias.** Regress $r^2_{t+k}$ on $s_t=\sigma^2_{t+1}$. Because $E_t[r^2_{t+k}]=E_t[\sigma^2_{t+k}]$, the population slope is $b_k=\rho^{k-1}$, exactly the model's decay. The sample slope needs finite moments to converge at the usual rate. The variance of $\sigma_t^2$ exists only if
+
+$$\kappa_z\alpha^2+2\alpha\beta+\beta^2<1 .$$
+
+For $t_5$ shocks $\kappa_z=9$. With $\alpha=0.08$ and $\beta=0.91$ the left side is $1.03$, so the condition fails even though $\rho=0.99<1$. Sample slopes are then pulled down in finite samples, most of all at long lags. That is why the paper compares the data with the same measurement on simulated GARCH worlds, and not with $\ln0.5/\ln\rho$.
+
+**A.3 Level shifts look like persistence.** Suppose $r^2_t=m_t+u_t$, where $m_t$ is a level that changes rarely, independent of the short-lived component $u_t$. Then
+
+$$\mathrm{Cov}(r^2_t,r^2_{t+k})=\mathrm{Cov}(u_t,u_{t+k})+\mathrm{Cov}(m_t,m_{t+k}),$$
+
+and for lags much shorter than a regime the second term is about $\mathrm{Var}(m)$, a constant. A model with a single exponential can only fit autocovariances that do not decay by pushing $\rho$ towards 1. Within a decade $\mathrm{Var}(m)$ is small and the estimated half-life drops to about 20 days (§4.3).
+
+**A.4 Two speeds.** In the component model, $E_t[\sigma^2_{t+k}]-\bar\sigma^2=\rho_L^{\,k-1}(q_{t+1}-\bar\sigma^2)+(\alpha+\beta)^{k-1}(\sigma^2_{t+1}-q_{t+1})$ with $\rho_L>\alpha+\beta$. The transitory part controls the first weeks and the permanent part the one-year tail. One exponential cannot match both.
+
+**Where it breaks.** The leverage effect makes the response depend on the sign of the shock. A true long-memory process would decay as a power law, which two exponentials only imitate over a finite range.
 
 ## References
 

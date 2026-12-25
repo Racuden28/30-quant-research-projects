@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 03 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 03</p>
@@ -171,11 +173,11 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <h2>3. Design (pre-registered)</h2>
 <p>These choices were fixed before any result was seen. The items marked <em>(added)</em> were added after the first results, to resolve a puzzle, and are reported as such.</p>
 <ul>
-<li><strong>Rule.</strong> Signal $S_t = 1{P_t &gt; \text{MA}_{200}(P)_t}$ uses closes up to and including day $t$. It is held over the return from close $t$ to close $t+1$, so nothing on day $t+1$ is known when the decision is taken (<code>tests/test_core.py::test_signal_has_no_look_ahead</code>). Cost: 5 bp per one-way trade. Results are shown with 0, 10 and 20 bp too.</li>
+<li><strong>Rule.</strong> Signal <span class="math">S_t = 1\{P_t &gt; \text{MA}_{200}(P)_t\}</span> uses closes up to and including day <span class="math">t</span>. It is held over the return from close <span class="math">t</span> to close <span class="math">t+1</span>, so nothing on day <span class="math">t+1</span> is known when the decision is taken (<code>tests/test_core.py::test_signal_has_no_look_ahead</code>). Cost: 5 bp per one-way trade. Results are shown with 0, 10 and 20 bp too.</li>
 <li><strong>Volatility state.</strong> Trailing 21-day realised volatility, ranked against its own past 5 years (1,260 days), so each state is relative to the market's recent normal.</li>
 <li><strong>Matched volatility placebo.</strong> It is invested iff today's volatility is below the quantile of the past 5 years that equals the rule's own invested fraction over the same 5 years. It never sees prices, only volatility. It has the same average exposure as the rule and is out in exactly the highest-volatility states.</li>
 <li><strong>Spell-shuffle null.</strong> Shuffles the rule's own in/out spells at random (1,000 draws). That keeps exposure and turnover and destroys all timing information.</li>
-<li><strong>Baselines.</strong> Buy &amp; hold, plus a long-only volatility target $w_t=\min(1,\ \bar\sigma_{5y}/\sigma_t)$, the textbook continuous version of the volatility idea.</li>
+<li><strong>Baselines.</strong> Buy &amp; hold, plus a long-only volatility target <span class="math">w_t=\min(1,\ \bar\sigma_{5y}/\sigma_t)</span>, the textbook continuous version of the volatility idea.</li>
 <li><strong>Inference.</strong> Sharpe-ratio differences use the Ledoit–Wolf (2008) HAC delta-method test and a stationary block bootstrap (63-day mean blocks, 999 draws). Predictive regressions use Newey–West errors, and the pooled panel uses Driscoll–Kraay errors. Across 10 markets I apply Holm, and across the 9-rule grid within a market I apply Romano–Wolf step-down.</li>
 <li><em>(added)</em> <strong>Volatility-stratified decomposition</strong> (§5.2). It is the clean test of H1.</li>
 </ul>
@@ -300,9 +302,9 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <p><img alt="Mechanism" loading="lazy" src="figures/fig4_mechanism.png" /></p>
 <p>Panel A shows the premise is right. In the calmest decile of volatility the rule is out 9% of the time; in the most turbulent, 67%. The relation is monotone in every market.</p>
 <h3>5.2 Decomposition: volatility timing vs everything else</h3>
-<p>Write the rule's exposure in each volatility decile $k$ as $p_k$. The <strong>volatility-matched benchmark</strong> holds $p_k$ of the index on every day in decile $k$. That is the expectation of shuffling the rule's signal <em>within</em> each decile, which keeps the rule's link to volatility exactly and destroys anything else. Then:</p>
-<p>$$\underbrace{SR_{MA}-SR_{B\&amp;H}}<em>{\text{total}} = \underbrace{SR</em>{bench}-SR_{B\&amp;H}}<em>{\text{volatility timing}} + \underbrace{SR</em>{MA}-SR_{bench}}_{\text{information beyond current vol}}$$</p>
-<p>All three quantities get 95% CIs from a stationary block bootstrap that re-estimates $p_k$ inside every draw, so the serial dependence of both the signal and the returns is respected (<code>results/stratified_decomposition.csv</code>).</p>
+<p>Write the rule's exposure in each volatility decile <span class="math">k</span> as <span class="math">p_k</span>. The <strong>volatility-matched benchmark</strong> holds <span class="math">p_k</span> of the index on every day in decile <span class="math">k</span>. That is the expectation of shuffling the rule's signal <em>within</em> each decile, which keeps the rule's link to volatility exactly and destroys anything else. Then:</p>
+<div class="math display">\underbrace{SR_{MA}-SR_{B\&amp;H}}_{\text{total}} = \underbrace{SR_{bench}-SR_{B\&amp;H}}_{\text{volatility timing}} + \underbrace{SR_{MA}-SR_{bench}}_{\text{information beyond current vol}}</div>
+<p>All three quantities get 95% CIs from a stationary block bootstrap that re-estimates <span class="math">p_k</span> inside every draw, so the serial dependence of both the signal and the returns is respected (<code>results/stratified_decomposition.csv</code>).</p>
 <p><strong>Table 2. Sharpe decomposition (gross of costs)</strong></p>
 <div class="table-scroll"><table>
 <thead>
@@ -569,6 +571,18 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 bash run_all.sh          # tests, all experiments, all figures; about 6 minutes on one core
 </code></pre>
 <p>All numbers in this document are in <code>results/*.csv</code>. Seeds are fixed. Data refresh: <code>python src/fetch_data.py</code>.</p>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p03_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">S_t\in\{0,1\}</span> is the rule's position, known at close <span class="math">t</span>; <span class="math">r_{t+1}</span> is the next excess return; <span class="math">K_t</span> is the volatility decile, also known at <span class="math">t</span>; <span class="math">p_k=P(S_t=1\mid K_t=k)</span>.</p>
+<p><strong>A.1 What the benchmark removes.</strong> The volatility-matched benchmark holds <span class="math">p_{K_t}</span>. The mean return of the rule over the benchmark is</p>
+<div class="math display">E[S_tr_{t+1}]-E[p_{K_t}r_{t+1}]=\sum_k P(K_t=k)\,\mathrm{Cov}(S_t,r_{t+1}\mid K_t=k).</div>
+<p><em>Proof.</em> Condition on <span class="math">K_t=k</span>: <span class="math">E[Sr\mid k]-p_kE[r\mid k]=E[Sr\mid k]-E[S\mid k]E[r\mid k]</span>, which is the conditional covariance. Sum over <span class="math">k</span>. ∎ If the trend signal carried no information beyond the volatility decile, each covariance would be zero and the mean difference would vanish exactly.</p>
+<p><strong>A.2 The benchmark is a demanding one.</strong> Holding a fraction <span class="math">p_k</span> is smoother than being in or out. If <span class="math">S</span> and <span class="math">r</span> are independent within a decile,</p>
+<div class="math display">E[(Sr)^2\mid k]-E[(p_kr)^2\mid k]=p_k(1-p_k)\,E[r^2\mid k]\ \ge0 .</div>
+<p>So a pure-noise signal with the same <span class="math">p_k</span> has the <em>same</em> mean and <em>more</em> variance than the benchmark, hence a lower Sharpe ratio when the mean is positive. The part labelled "beyond current volatility" is biased against the rule, not in favour of it.</p>
+<p><strong>A.3 Standard error of a Sharpe ratio.</strong> Let <span class="math">g(m_1,m_2)=m_1/\sqrt{m_2-m_1^2}</span> with <span class="math">m_1=E[r]</span>, <span class="math">m_2=E[r^2]</span>. The delta method gives <span class="math">\sqrt T(\widehat{SR}-SR)\to N(0,\nabla g'\Psi\nabla g)</span>, where <span class="math">\Psi</span> is the long-run covariance of <span class="math">(r,r^2)</span>. For i.i.d. normal returns this is <span class="math">1+\tfrac12SR^2</span>. The Ledoit–Wolf test stacks two strategies and estimates <span class="math">\Psi</span> with a HAC kernel, which keeps their correlation and the autocorrelation of <span class="math">r^2</span>.</p>
+<p><strong>A.4 When does volatility timing pay?</strong> Scale exposure by <span class="math">w=\bar\sigma/\sigma_t</span>. If <span class="math">E[r\mid\sigma_t]=\kappa\sigma_t</span> (constant Sharpe ratio), the timed Sharpe ratio is <span class="math">\kappa</span> and the untimed one, ignoring the variance of the conditional mean, is <span class="math">\kappa E[\sigma]/\sqrt{E[\sigma^2]}\le\kappa</span> by Cauchy–Schwarz. The gain therefore rests on high volatility not being paid more per unit of risk. The recoveries described in §5.2 are where that assumption fails.</p>
+<p><strong>Where it breaks.</strong> Deciles are finite, so some volatility information survives inside each one. A.2 uses independence within deciles; volatility clustering makes it approximate.</p>
 <h2>References</h2>
 <p>Brock, W., Lakonishok, J., LeBaron, B. (1992). Simple technical trading rules and the stochastic properties of stock returns. <em>Journal of Finance</em> 47(5).
 Faber, M. (2007). A quantitative approach to tactical asset allocation. <em>Journal of Wealth Management</em> 9(4).
@@ -580,6 +594,8 @@ Driscoll, J., Kraay, A. (1998). Consistent covariance matrix estimation with spa
 McLean, R. D., Pontiff, J. (2016). Does academic research destroy stock return predictability? <em>Journal of Finance</em> 71(1).
 Black, F. (1976). Studies of stock price volatility changes. <em>Proceedings of the ASA</em>. (leverage effect)</p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/03-moving-average-volatility">03-moving-average-volatility on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

@@ -487,6 +487,32 @@ bash run_all.sh          # under 2 minutes on 4 cores; every CSV in results/ and
 └── figures/
 ```
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p12_*`).*
+
+**Setting.** A family of implementations of one signal is indexed by turnover $\tau$. $G(\tau)$ is the gross premium and $c$ the cost per dollar traded.
+
+**A.1 Average and marginal break-even.** Net return is $G(\tau)-c\tau$. The strategy is worth running if $c<G(\tau)/\tau$, the average break-even. The best speed solves $G'(\tau)=c$, the marginal break-even. If $G$ is concave with $G(0)=0$, then $G(\tau)=\int_0^\tau G'(u)\,du\ge\tau G'(\tau)$, so
+
+$$\underbrace{G'(\tau)}_{\text{marginal}}\le\underbrace{G(\tau)/\tau}_{\text{average}},$$
+
+with equality only on a straight line through the origin. The estimate $c_{marg}=(G_{base}-G_d)/(\tau_{base}-\tau_d)$ is the average slope of $G$ between two designs. An investor whose cost lies between the two numbers should run momentum, but more slowly than the textbook.
+
+**A.2 Signal decay sets the curvature.** Let $\alpha_k$ be the premium earned by a book formed $k$ months ago. Holding the average of the last $K$ selections earns $G_K=\tfrac1K\sum_{k<K}\alpha_k$. Partial rebalancing, $w_t=(1-\theta)w_{t-1}+\theta w^*_t$, unrolls to $w_t=\theta\sum_k(1-\theta)^kw^*_{t-k}$, so
+
+$$G_\theta=\theta\sum_{k\ge0}(1-\theta)^k\alpha_k .$$
+
+With geometric decay $\alpha_k=\alpha_0\rho^k$ this is $G_\theta=\theta\alpha_0/(1-(1-\theta)\rho)$. For $\theta=0.5$ and $\rho=0.85$ it is $0.87\,\alpha_0$: trading at half speed gives up about 13% of the premium. A slowly ageing signal is what makes the last trades nearly worthless.
+
+**A.3 The cost-timing multiplier.** Write $\tau_m=\sum_i|\Delta w_{i,m}|$ and $\bar\sigma_m$ for the mean volatility across assets in month $m$. Then
+
+$$\kappa=\frac{\sum_m\sum_i|\Delta w_{i,m}|\sigma_{i,m}}{\bar\sigma\sum_m\tau_m}=\underbrace{\frac{\sum_m\tau_m\bar\sigma_m}{\bar\sigma\sum_m\tau_m}}_{\kappa_{time}}\times\underbrace{\frac{\sum_m\sum_i|\Delta w_{i,m}|\sigma_{i,m}}{\sum_m\tau_m\bar\sigma_m}}_{\kappa_{cross}} .$$
+
+The first factor exceeds 1 if and only if turnover and volatility are positively correlated over time. Volatility scaling shrinks the book when $\bar\sigma_m$ is high and pushes it below 1.
+
+**Where it breaks.** Weight drift between trades makes A.2 approximate for partial rebalancing (within 1.2 points a year, §6.2). Costs are linear in trade size here; with market impact they are convex, which favours slower trading still.
+
 ## References
 
 * Barroso, P. and Santa-Clara, P. (2015). Momentum has its moments. *Journal of Financial Economics*.

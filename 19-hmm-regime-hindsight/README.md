@@ -264,6 +264,36 @@ bash run_all.sh      # tests, all experiments, all figures (about 8 minutes on 4
 
 `src/hmm.py` is the HMM (EM, filter, smoother, Viterbi, simulation). `src/core.py` has the data, the real-time engine, strategies and statistics. `src/build.py` builds every daily series for one market. `src/run_experiments.py` writes every CSV in `results/`, and `src/figures.py` draws every figure. Real-time fits are cached in `results/cache/` (git-ignored); `run_all.sh` rebuilds them from scratch.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p19_*`).*
+
+**Setting.** A hidden chain $s_t\in\{0,1\}$ with transition matrix $A$, and $r_t\mid s_t=k\sim N(\mu_k,\sigma_k^2)$ with density $\phi_k$. State 1 is the turbulent one.
+
+**A.1 Filter.** Bayes' rule and the Markov property give the forward recursion for $\xi_t(k)=P(s_t=k\mid r_{1:t})$:
+
+$$\xi_t(k)=\frac{\phi_k(r_t)\sum_j\xi_{t-1}(j)A_{jk}}{\sum_l\phi_l(r_t)\sum_j\xi_{t-1}(j)A_{jl}} .$$
+
+The denominators are the one-step predictive densities, and their logs add up to the log-likelihood. $\xi_t$ is known at close $t$.
+
+**A.2 Smoother.** With $\xi_{t+1\mid t}=\xi_tA$,
+
+$$P(s_t=k\mid r_{1:T})=\xi_t(k)\sum_jA_{kj}\,\frac{P(s_{t+1}=j\mid r_{1:T})}{\xi_{t+1\mid t}(j)} .$$
+
+The factor after $\xi_t(k)$ is built only from returns after $t$. A strategy that trades on the smoothed probability is conditioned on the returns it is about to earn.
+
+**A.3 Where the bias comes from.** Take rung R0, which uses $\gamma_{t+1}=P(s_{t+1}=1\mid r_{1:T})$ to earn $r_{t+1}$. Its likelihood ratio is
+
+$$\ln\frac{\phi_1(r)}{\phi_0(r)}=\ln\frac{\sigma_0}{\sigma_1}+\frac{(r-\mu_0)^2}{2\sigma_0^2}-\frac{(r-\mu_1)^2}{2\sigma_1^2}.$$
+
+With $\sigma_1>\sigma_0$ any large move raises the weight of the turbulent state, and with $\mu_1<\mu_0$, which every fit finds, a loss raises it more than a gain of the same size. The rule steps out *because* of the loss it avoids. So even if returns are unpredictable, $E[r_{t+1}\mathbf 1\{\gamma_{t+1}<\tfrac12\}]>P(\gamma_{t+1}<\tfrac12)\,E[r]$, and the variance of the days it keeps is too low as well. With a filtered probability the indicator is $\mathcal F_t$-measurable, and iterated expectations restore equality whenever returns are unpredictable.
+
+**A.4 The ladder adds up.** $SR_{R0}-SR_{R3}=(SR_{R0}-SR_{R1})+(SR_{R1}-SR_{R2})+(SR_{R2}-SR_{R3})$. Consecutive rungs differ in one ingredient only, so each bracket prices one source of look-ahead.
+
+**A.5 EM.** The expected complete-data log-likelihood separates into transitions and emissions. Maximising it gives $\hat A_{jk}\propto\sum_tP(s_t=j,s_{t+1}=k\mid r_{1:T})$ and probability-weighted means and variances. Jensen's inequality guarantees that the likelihood never falls. A regime lasts $1/(1-A_{kk})$ days on average.
+
+**Where it breaks.** The likelihood has local maxima and is unbounded as a variance goes to zero, hence the random restarts and the check on variances. Two Gaussian states are a stylisation: BIC prefers four.
+
 ## References
 
 * Hamilton, J. D. (1989). A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica* 57(2).

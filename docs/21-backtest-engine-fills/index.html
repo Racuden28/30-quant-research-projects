@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 21 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 21</p>
@@ -544,6 +546,20 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <li><a href="../09-beta-horse-race/">09</a> (non-synchronous trading) and <a href="../02-volatility-dashboard-audit/">02</a> (stale opens): the microstructure behind the index results.</li>
 <li>Next: projects 22 (purged cross-validation) and 23 (deflated Sharpe). The fill is one more researcher degree of freedom that a deflated Sharpe should count.</li>
 </ul>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p21_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">s_t</span> is the target position decided at close <span class="math">t</span> from <span class="math">\mathcal F_t</span>. <span class="math">x_{t+1}</span> is the excess return from close <span class="math">t</span> to close <span class="math">t+1</span>.</p>
+<p><strong>A.1 The delay identity.</strong> Filling at the same close earns <span class="math">\sum_ts_tx_{t+1}</span>. Filling one close later means that <span class="math">s_{t-1}</span> is held over day <span class="math">t+1</span>. The difference is</p>
+<div class="math display">\sum_ts_tx_{t+1}-\sum_ts_{t-1}x_{t+1}=\sum_t\Delta s_t\,x_{t+1},\qquad\Delta s_t=s_t-s_{t-1}.</div>
+<p>Only the days after a trade contribute. Dividing by <span class="math">\sum_t\lvert\Delta s_t\rvert</span> expresses the cost of waiting in the unit of a transaction cost. The identity is algebraic, so it holds path by path and needs no model.</p>
+<p><strong>A.2 When is it predictable?</strong> Let <span class="math">E[x_{t+1}\mid x_t]=\mu+\rho_1(x_t-\mu)</span>, with <span class="math">\rho_1</span> the first autocorrelation. If a trade is caused by the day's return, the expected delay cost per unit traded is</p>
+<div class="math display">E\left[\mathrm{sign}(\Delta s_t)\,x_{t+1}\mid\text{trade}\right]\approx\rho_1\,E\left[\mathrm{sign}(\Delta s_t)\,x_t\mid\text{trade}\right]</div>
+<p>for small <span class="math">\mu</span>. A moving-average crossing selects large returns in the direction of the trade (156–186 bp), so even <span class="math">\rho_1=0.05</span> costs 8–9 bp per trade. A regime model trades after large moves of either sign, so the bracket is small and so is the cost.</p>
+<p><strong>A.3 Why an index has <span class="math">\rho_1&gt;0</span> and its ETF does not.</strong> Let each of many stocks reflect a common factor <span class="math">m_t</span> with a delay: a fraction <span class="math">\pi</span> of the index trades late and shows yesterday's news. Then <span class="math">x_t=(1-\pi)m_t+\pi m_{t-1}</span> and</p>
+<div class="math display">\rho_1=\frac{\pi(1-\pi)}{(1-\pi)^2+\pi^2}&gt;0 .</div>
+<p>An ETF is one traded price that reflects the factor today, so <span class="math">\pi\approx0</span>. The "profit" from filling at the index close was earned at prices nobody could trade.</p>
+<p><strong>A.4 What the causality audit proves.</strong> If every decision dated <span class="math">\le\tau</span> is unchanged when the input is cut at <span class="math">\tau</span>, decisions up to <span class="math">\tau</span> are a function of data up to <span class="math">\tau</span> at that cut. Passing at random cut dates is evidence and not a proof. If a leak affects a fraction <span class="math">\varepsilon</span> of cut dates, <span class="math">n</span> independent cuts miss it with probability <span class="math">(1-\varepsilon)^n</span>.</p>
+<p><strong>Where it breaks.</strong> A.2 is linear, while trades happen on unusually large days. That, and the noise in the estimated <span class="math">\rho_1</span>, is why the measured slope is 0.59 and not 1.</p>
 <h2>References</h2>
 <p>Gatev, E., Goetzmann, W. &amp; Rouwenhorst, K. G. (2006). Pairs trading. <em>RFS</em> 19(3).
 Lo, A. &amp; MacKinlay, A. C. (1990). When are contrarian profits due to stock market overreaction? <em>RFS</em> 3(2).
@@ -553,6 +569,8 @@ Scholes, M. &amp; Williams, J. (1977). Estimating betas from nonsynchronous data
 Holm, S. (1979). A simple sequentially rejective multiple test procedure. <em>Scand. J. Statist.</em> 6(2).
 Bailey, D., Borwein, J., López de Prado, M. &amp; Zhu, Q. (2014). Pseudo-mathematics and financial charlatanism. <em>Notices of the AMS</em> 61(5).</p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/21-backtest-engine-fills">21-backtest-engine-fills on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 18 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 18</p>
@@ -487,6 +489,7 @@ between a two-year window's PC and the next year's is 5° for level, 12° for sl
 bound. But rotation does not explain the failures. Month by month, the log loss ratio of the PCA-neutral
 hedge has correlation −0.21 with the largest principal angle, and <strong>0.96 with the log of the gross hedge
 it requires</strong>.</p>
+<p><img alt="Figure 5. Loadings through time" loading="lazy" src="figures/fig5_loadings_through_time.png" /></p>
 <p>The mechanism is conditioning. With K instruments the neutral hedge solves L_H′h = −L_T′w, where L_H is the
 K×K matrix of factor loadings at the hedge maturities. On 1Y–10Y data the third PC is usually a front-end
 shape: its median loadings at 2Y/5Y/10Y are (+0.44, +0.09, −0.31). Over those three points that is almost a
@@ -896,6 +899,19 @@ principal angles, and the multiple-testing helpers.</p>
 </tr>
 </tbody>
 </table></div>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p18_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">\Delta y=(\Delta y_T,\Delta y_H)</span> are daily yield changes at the target and hedge maturities, with covariance <span class="math">\Sigma</span> partitioned accordingly. A book has DV01s <span class="math">w</span> on the targets and the hedge <span class="math">h</span> on the hedge maturities. Its P&amp;L is <span class="math">-(\Delta y_T'w+\Delta y_H'h)</span>.</p>
+<p><strong>A.1 The minimum-variance hedge.</strong> The variance <span class="math">w'\Sigma_{TT}w+2h'\Sigma_{HT}w+h'\Sigma_{HH}h</span> is minimised at</p>
+<div class="math display">h^*=-\Sigma_{HH}^{-1}\Sigma_{HT}\,w .</div>
+<p>This is an OLS regression of the book on the hedge instruments. With sample moments no other linear hedge has lower variance in the estimation window. A factor model replaces <span class="math">\Sigma</span> by <span class="math">V_j\Lambda_jV_j'+\Psi</span> and coincides with OLS when every component is kept.</p>
+<p><strong>A.2 The factor-neutral hedge.</strong> Write <span class="math">\Delta y=Vf+e</span> with <span class="math">K</span> factors and as many hedge instruments. Zero exposure requires <span class="math">V_T'w+V_H'h=0</span>, so <span class="math">h_{PCA}=-(V_H')^{-1}V_T'w</span>. The residual risk is then only</p>
+<div class="math display">\mathrm{Var}=\mathrm{Var}\left(e_T'w+e_H'h_{PCA}\right)=w'\Psi_Tw+h_{PCA}'\Psi_Hh_{PCA}</div>
+<p>for uncorrelated <span class="math">e</span>. The factors are gone, but the hedge's own idiosyncratic risk grows with <span class="math">\lVert h_{PCA}\rVert^2</span>, and nothing in the recipe limits that size.</p>
+<p><strong>A.3 Why the hedge blows up.</strong> <span class="math">\lVert h_{PCA}\rVert\le\lVert V_T'w\rVert/s_{\min}(V_H)</span>, where <span class="math">s_{\min}</span> is the smallest singular value of the loadings at the hedge points. If slope and curvature look alike at 2Y, 5Y and 10Y, two columns of <span class="math">V_H</span> are nearly parallel, <span class="math">s_{\min}</span> is close to zero and tiny unexplained moves are multiplied by a huge position. The minimum-variance hedge contains <span class="math">\Sigma_{HH}^{-1}</span> too, but <span class="math">\Psi_H</span> inside <span class="math">\Sigma_{HH}</span> acts as a ridge penalty and stops the explosion. Neutrality asks for zero factor risk at any price; minimum variance weighs that price.</p>
+<p><strong>A.4 "99% explained" for a curve book.</strong> A DV01-neutral book has <span class="math">w'\mathbf 1=0</span>, so it does not see the parallel part of a move. If the parallel part is a fraction <span class="math">\ell</span> of total variance and the model misses a fraction <span class="math">m</span> of the total, the miss relative to what a curve book is exposed to is <span class="math">m/(1-\ell)</span>. Finding 1 reports <span class="math">m=1.8\%</span> and a miss of <span class="math">15.9\%</span>, which implies <span class="math">\ell\approx89\%</span>. The headline "98% explained" is mostly one factor that a curve trade has already hedged.</p>
+<p><strong>A.5 Bucketing.</strong> Linear interpolation assigns a target at maturity <span class="math">m\in[m_1,m_2]</span> the hedge weights <span class="math">\frac{m_2-m}{m_2-m_1}</span> and <span class="math">\frac{m-m_1}{m_2-m_1}</span>. It is exact when yield changes are linear between hedge points. The hedge ratios sum to one, so its size can never exceed the book's.</p>
+<p><strong>Where it breaks.</strong> Yields do not change in a stable way: <span class="math">\Sigma</span> moves with monetary policy. P&amp;L here is linear in yields; convexity and carry are left out of the residuals.</p>
 <h2>References</h2>
 <p>Diebold, F. X. &amp; Li, C. (2006). Forecasting the term structure of government bond yields. <em>Journal of Econometrics</em> 130, 337–364.
 Diebold, F. X. &amp; Mariano, R. S. (1995). Comparing predictive accuracy. <em>Journal of Business &amp; Economic Statistics</em> 13, 253–263.
@@ -907,6 +923,8 @@ Nelson, C. R. &amp; Siegel, A. F. (1987). Parsimonious modeling of yield curves.
 Svensson, L. E. O. (1994). Estimating and interpreting forward interest rates: Sweden 1992–1994. NBER Working Paper 4871.
 Tuckman, B. &amp; Serrat, A. (2011). <em>Fixed Income Securities</em>, 3rd ed. Wiley.</p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/18-yield-curve-pca">18-yield-curve-pca on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

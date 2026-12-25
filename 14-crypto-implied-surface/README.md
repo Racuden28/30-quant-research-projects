@@ -411,6 +411,36 @@ endpoint no longer serves trades before 21 November 2024.
 - **[13 · How Long Does a Volatility Shock Last?](../13-garch-shock-half-life/)** and
   **[02 · volatility dashboard](../02-volatility-dashboard-audit/)**: the realised-volatility side of the same markets.
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p14_*`).*
+
+**Setting.** $\sigma(k)$ is the implied volatility at log-moneyness $k=\ln(K/F)$ for a fixed maturity $T$, $\psi=\sigma'(0)$ the at-the-money skew, and $x$ the log move of the forward. Deribit prices are quoted in coin.
+
+**A.1 Parity in coin units.** In dollars, $C_{usd}-P_{usd}=e^{-rT}(F-K)$. Dividing by spot gives the coin prices, $C-P=e^{-rT}(F-K)/S$. For strikes near the money $F-K$ is small, so replacing $e^{-rT}$ by 1 changes the implied forward by at most $(1-e^{-rT})|F-K|$, a second-order amount. This gives $F=K+S(C-P)$.
+
+**A.2 The three rules as values of R.** Let volatility react to the move as $\Delta\sigma_{ATM}=R\,\psi\,x$.
+
+* *Sticky moneyness:* the function $\sigma(k)$ does not change, so $R=0$.
+* *Sticky strike:* the volatility of each fixed strike does not change. After the move the new at-the-money strike sits at old moneyness $x$, so $\Delta\sigma_{ATM}=\sigma(x)-\sigma(0)\approx\psi x$ and $R=1$.
+* *Local volatility at short maturity:* implied volatility is approximately the average of local volatility between spot and strike, $\sigma(K)\approx\tfrac12[\ell(S)+\ell(K)]$. Then $\psi=\tfrac12\ell'$, while the at-the-money volatility moves with $\ell$ itself: $\Delta\sigma_{ATM}\approx\ell'x=2\psi x$, so $R=2$.
+
+An estimate of $R$ between 1 and 2 means that volatility reacts more than a fixed smile implies and less than a deterministic function of price would.
+
+**A.3 Skew from SVI.** With $w(k)=\sigma^2(k)T=a+b\left(\rho(k-m)+\sqrt{(k-m)^2+s^2}\right)$,
+
+$$\psi=\frac{w'(0)}{2\,\sigma(0)\,T},\qquad w'(0)=b\left(\rho-\frac{m}{\sqrt{m^2+s^2}}\right).$$
+
+**A.4 No butterfly arbitrage.** The risk-neutral density is proportional to
+
+$$g(k)=\left(1-\frac{k\,w'}{2w}\right)^2-\frac{w'^2}{4}\left(\frac1w+\frac14\right)+\frac{w''}{2},$$
+
+obtained by differentiating the Black–Scholes price twice in strike. The slice is free of butterfly arbitrage where $g\ge0$.
+
+**A.5 The best R in hindsight.** The skew-stickiness rule's error is $e-(R-1)\psi x$, where $e$ is the sticky-strike error. Its mean square is $A-2(R-1)B+(R-1)^2C$ with $B=E[e\,\psi x]$ and $C=E[(\psi x)^2]$, so the minimiser is $R^*=1+B/C$: one plus the slope of sticky-strike errors on $\psi x$.
+
+**Where it breaks.** A.2 is first order in $x$; on large moves the curvature of the smile matters, which is why sticky moneyness wins in 2024–26. A measured skew has noise, and noise in a regressor pulls $R$ towards zero.
+
 ## References
 
 - Alexander, C. and Imeraj, A. (2021). The Bitcoin VIX and its variance risk premium. *Journal of Alternative Investments* 23(4).

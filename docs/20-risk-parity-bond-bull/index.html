@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 20 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 20</p>
@@ -278,10 +280,10 @@ data up to <em>t − 1</em>.</p>
 <h3>3.2 The hurdle</h3>
 <p>Let <em>S_s</em> and <em>S_b</em> be the Sharpe ratios of stocks and bonds, <em>ρ</em> their correlation, and let a portfolio hold a bond
 position whose stand-alone volatility is <em>k</em> times that of its stock position. Its Sharpe ratio is</p>
-<p>$$\text{SR}(k) = S_s\,\frac{1 + k\,r}{\sqrt{1 + k^2 + 2\rho k}}, \qquad r = S_b / S_s .$$</p>
+<div class="math display">\text{SR}(k) = S_s\,\frac{1 + k\,r}{\sqrt{1 + k^2 + 2\rho k}}, \qquad r = S_b / S_s .</div>
 <p>Risk parity is <em>k</em> = 1. For 60/40, <em>k</em> = <em>a</em> = 0.4σ_b / 0.6σ_s, about 0.23–0.34 in the data. Setting SR(1) = SR(<em>a</em>)
 gives the break-even ratio</p>
-<p>$$r^*(\rho, a) = \frac{A - B}{B - aA}, \qquad A = \sqrt{2 + 2\rho}, \quad B = \sqrt{1 + a^2 + 2\rho a}.$$</p>
+<div class="math display">r^*(\rho, a) = \frac{A - B}{B - aA}, \qquad A = \sqrt{2 + 2\rho}, \quad B = \sqrt{1 + a^2 + 2\rho a}.</div>
 <p>Risk parity wins when <em>S_b</em> &gt; <em>r*</em> <em>S_s</em>, a half-plane in the (<em>S_s</em>, <em>S_b</em>) plane (Figure 2). Leverage does not
 appear, because both portfolios are compared at the same volatility. For <em>a</em> = 0.29, <em>r*</em> is 0.38 at <em>ρ</em> = −0.3,
 0.59 at <em>ρ</em> = 0 and 0.84 at <em>ρ</em> = 0.5. Three things follow:</p>
@@ -856,6 +858,20 @@ Newey–West regression.</p>
 ├── figures/
 └── study/                  ESTUDIO_20.pdf (plain-Spanish study notes)
 </code></pre>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p20_*</code>).</em></p>
+<p><strong>Setting.</strong> Stocks and bonds have Sharpe ratios <span class="math">S_s&gt;0</span> and <span class="math">S_b</span> and correlation <span class="math">\rho</span>. <span class="math">k</span> is the ratio of the bond position's volatility to the stock position's; <span class="math">r=S_b/S_s</span>.</p>
+<p><strong>A.1 Sharpe ratio of a two-asset book.</strong> In units of the stock position's volatility the excess mean is <span class="math">S_s+kS_b</span> and the variance <span class="math">1+k^2+2\rho k</span>, which gives the formula in §3.2. Leverage multiplies both the mean and the volatility and drops out.</p>
+<p><strong>A.2 The hurdle.</strong> Risk parity (<span class="math">k=1</span>) beats a book with <span class="math">k=a</span> when <span class="math">(1+r)/A&gt;(1+ar)/B</span>, that is <span class="math">r(B-aA)&gt;A-B</span>. The coefficient is positive, because</p>
+<div class="math display">B^2-a^2A^2=1-a^2+2\rho a(1-a)=(1-a)\left[1+a+2\rho a\right]&gt;0\quad\text{for }0&lt;a&lt;1,\ \rho&gt;-\frac{1+a}{2a},</div>
+<p>and the lower bound on <span class="math">\rho</span> is below <span class="math">-1</span> for every <span class="math">a&lt;1</span>. Dividing keeps the inequality and gives <span class="math">r^*=(A-B)/(B-aA)</span>.</p>
+<p><strong>A.3 When is risk parity optimal?</strong> Maximising <span class="math">\mathrm{SR}(k)</span> over <span class="math">k</span> gives</p>
+<div class="math display">k^*=\frac{r-\rho}{1-\rho r},</div>
+<p>which equals 1 if and only if <span class="math">r=1</span>. Risk parity is the tangency portfolio only when both assets have the same Sharpe ratio. At <span class="math">r=r^*</span> the two books lie on opposite sides of the optimum with the same Sharpe ratio.</p>
+<p><strong>A.4 The bond windfall.</strong> A par bond with yield <span class="math">y</span>, modified duration <span class="math">D</span> and convexity <span class="math">C</span> earns over a month</p>
+<div class="math display">R_b\approx\frac{y}{12}-D\,\Delta y+\tfrac12C(\Delta y)^2 .</div>
+<p>The first term is carry. The mean of the rest over an era is the windfall: about <span class="math">D</span> times the fall in yield divided by the length of the era. A fall of 15 points over 39 years with a duration of 7 to 8 is close to 3% a year, which is the order of the 2.9% removed in §4.3. A windfall of this kind cannot be repeated from a yield of 0.5%.</p>
+<p><strong>Where it breaks.</strong> The comparison assumes both books can be brought to the same volatility at the bill rate. Financing spreads and margin calls penalise the levered one. The formula is static: volatilities and <span class="math">\rho</span> change inside an era.</p>
 <h2>References</h2>
 <ul>
 <li>Anderson, R., Bianchi, S. &amp; Goldberg, L. (2012). Will my risk parity strategy outperform? <em>Financial Analysts Journal</em> 68(6).</li>
@@ -873,6 +889,8 @@ Newey–West regression.</p>
 <li>Swinkels, L. (2019). Treasury bond return data starting in 1962. <em>Data</em> 4(3).</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/20-risk-parity-bond-bull">20-risk-parity-bond-bull on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

@@ -363,6 +363,34 @@ bash run_all.sh        # about 15 minutes on 4 cores; ends by running the tests
 | `src/figures.py` | all figures |
 | `src/bs.py` | Black–76 pricer and implied-vol solver, reused from #4 |
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p26_*`).*
+
+**Setting.** Under Q, $dX=-\tfrac12v\,dt+\sqrt v\,dW_1$ for $X=\ln F$, $dv=\kappa(\theta-v)dt+\sigma\sqrt v\,dW_2$, and $\mathrm{corr}(dW_1,dW_2)=\rho$.
+
+**A.1 The VIX term structure.** $E[v_t]=\theta+(v_0-\theta)e^{-\kappa t}$ solves the mean equation. Averaging over $[0,\tau]$,
+
+$$\mathrm{VIX}_\tau^2=\frac1\tau\int_0^\tau E[v_t]\,dt=\theta+(v_0-\theta)\frac{1-e^{-\kappa\tau}}{\kappa\tau}.$$
+
+$\sigma$ and $\rho$ do not appear, so the term structure identifies $(v_0,\kappa,\theta)$ on its own.
+
+**A.2 VVIX does not depend on ρ.** From A.1, $\mathrm{VIX}_T^2=a+bv_T$ is a function of $v_T$ alone, and the variance process is autonomous: its law involves $\kappa,\theta,\sigma$ and not $\rho$. The VIX future $F_t=E_t[\mathrm{VIX}_T]$ is a positive continuous martingale, so $d\ln F=dF/F-\tfrac12d\langle\ln F\rangle$ and
+
+$$E\left[\langle\ln F\rangle_T\right]=-2E\left[\ln\frac{\mathrm{VIX}_T}{F_0}\right].$$
+
+This is the quantity the VVIX formula replicates from VIX options, and it pins $\sigma$.
+
+**A.3 Skewness at short maturity.** Let $M_T=\int_0^T\sqrt{v}\,dW_1$. By Itô, $E[M_T^3]=3\int_0^TE[M_tv_t]\,dt$, and $E[M_tv_t]\approx\rho\sigma v_0t$ for small $t$. So $E[M_T^3]\approx\tfrac32\rho\sigma v_0T^2$, while $\mathrm{Var}(M_T)\approx v_0T$. Hence
+
+$$\mathrm{Skew}\approx\frac32\,\rho\,\sigma\,\sqrt{\frac{T}{v_0}} .$$
+
+**A.4 The specification test.** Since $\lvert\rho\rvert\le1$, A.3 bounds the skewness that a given vol of vol can produce: $\lvert\mathrm{Skew}\rvert\le\tfrac32\sigma\sqrt{T/v_0}$. A.2 supplies $\sigma$ from an independent source. With $\sqrt{v_0}=17\%$, $\sigma=0.58$ and $T=30/365$, the bound is about $-1.5$ before mean reversion, that is, a SKEW index near 115. Published SKEW values are well above that on most days. This is the back-of-the-envelope version of the 90% rejection rate; the paper uses the exact cumulants.
+
+**A.5 Two ways out, neither of them Heston.** Jumps in price add a third cumulant $\lambda E[J^3]T$. The skewness they create falls as $T^{-1/2}$, so it is largest at short maturity and barely moves VVIX. Rough volatility makes the at-the-money skew explode as $T\to0$. Either can raise SKEW without raising the vol of vol that VVIX sees.
+
+**Where it breaks.** CBOE's indices use a finite strip of strikes, and SKEW is sensitive to the farthest puts. A.3 is a small-$T$ expansion.
+
 ## References
 
 Albrecher, Mayer, Schoutens & Tistaert (2007), *The little Heston trap*. Andersen (2008), *Simple and efficient

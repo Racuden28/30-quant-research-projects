@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 10 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 10</p>
@@ -578,6 +580,18 @@ Bollinger %b and short-term moves the audit found informative.</p>
 </tr>
 </tbody>
 </table></div>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p10_*</code>).</em></p>
+<p><strong>Setting.</strong> <span class="math">y_{t+1}</span> is a target; <span class="math">\bar y_t</span> is the prevailing-mean forecast; <span class="math">\hat y_t=\hat a_t+\hat b_tx_t</span> uses a widget <span class="math">x_t</span>. All parameters are estimated on data whose target window has closed.</p>
+<p><strong>A.1 Why a true signal can have a negative out-of-sample R².</strong> Campbell and Thompson's statistic is <span class="math">R^2_{OS}=1-\sum(y-\hat y)^2/\sum(y-\bar y)^2</span>. For a one-regressor model estimated on <span class="math">n</span> independent observations,</p>
+<div class="math display">E[R^2_{OS}]\approx R^2-\frac{1-R^2}{n},</div>
+<p>where <span class="math">R^2</span> is the population value: the last term is the price of estimating one more coefficient. A signal has to be stronger than <span class="math">1/n</span> to help. With overlapping 21-day targets the effective <span class="math">n</span> is roughly the number of months, so 60 months of training already cost about 1.7 points of <span class="math">R^2</span>.</p>
+<p><strong>A.2 Clark–West against Diebold–Mariano.</strong> Let <span class="math">\hat e_1=y-\bar y</span> and <span class="math">\hat e_2=y-\hat y</span>. Under the null that <span class="math">x</span> is useless, <span class="math">E[\hat e_1^2-\hat e_2^2]=-E[(\bar y-\hat y)^2]&lt;0</span>, because the larger model only adds noise. The Clark–West statistic averages</p>
+<div class="math display">\hat e_1^2-\left[\hat e_2^2-(\bar y-\hat y)^2\right],</div>
+<p>which has mean zero under that null. It asks whether the signal exists in the population. Diebold–Mariano omits the correction and asks whether the forecast, as estimated, is better. A widget can pass the first test and fail the second, and a user of the screen needs the second.</p>
+<p><strong>A.3 What an R² of 0.08% would be worth.</strong> For an investor who sizes by the forecast, the squared Sharpe ratio rises from <span class="math">s^2</span> to <span class="math">(s^2+R^2)/(1-R^2)</span> (Campbell and Thompson 2008). At a monthly <span class="math">R^2=0.0008</span> and <span class="math">s=0</span>, that is an annual Sharpe ratio of <span class="math">\sqrt{12\times0.0008}\approx0.10</span>. This is the best return forecast on the screen, before costs, and its confidence interval includes zero.</p>
+<p><strong>A.4 False discovery rate.</strong> Sort the <span class="math">m</span> p-values and reject the <span class="math">k</span> smallest, where <span class="math">k</span> is the largest index with <span class="math">p_{(k)}\le kq/m</span>. Under independence or positive dependence, the expected share of false rejections is at most <span class="math">q\,m_0/m\le q</span> (Benjamini and Hochberg 1995).</p>
+<p><strong>Where it breaks.</strong> A.1 assumes a stable relation. §6.3 shows that the sign of the volatility information differs between assets, so pooling the coefficient would hide it.</p>
 <h2>References</h2>
 <p>Andersen, T. &amp; Bollerslev, T. (1998). Answering the skeptics: yes, standard volatility models do provide accurate forecasts. <em>IER</em>.
 Baur, D. (2012). Asymmetric volatility in the gold market. <em>Journal of Alternative Investments</em>.
@@ -596,6 +610,8 @@ Moskowitz, T., Ooi, Y. &amp; Pedersen, L. (2012). Time series momentum. <em>JFE<
 Welch, I. &amp; Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. <em>RFS</em>.
 Working, H. (1960). Note on the correlation of first differences of averages in a random chain. <em>Econometrica</em>.</p>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/10-market-terminal">10-market-terminal on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

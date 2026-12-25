@@ -26,8 +26,14 @@ heatmap out of sample. "Fast" crisis heatmaps lose 6–13%.
 
 Correlations do rise in crises (+0.51 in COVID). A crash-day heatmap is just the wrong way to see it.
 
-Full paper, code and every number: [link to the project page]
+Full paper, code and every number in the first comment.
 
 Project 8 of 30 in my self-directed quant research series.
 
 #QuantitativeFinance #RiskManagement #Correlation #PortfolioConstruction #Python #Research
+
+---
+
+**First comment:**
+Paper and code: https://github.com/Racuden28/30-quant-research-projects/tree/main/08-correlation-crash-illusion
+Article version: https://racuden28.github.io/30-quant-research-projects/08-correlation-crash-illusion/

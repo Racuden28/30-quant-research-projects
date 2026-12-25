@@ -41,6 +41,7 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;f
 nav.top a{text-decoration:none}
 img{max-width:100%;height:auto;display:block;margin:1.5rem auto;background:var(--figure);
   border:1px solid var(--rule);border-radius:6px;padding:.5rem}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:1.2rem 0;padding:.2rem 0}
 .table-scroll{overflow-x:auto;margin:1.2rem 0}
 table{border-collapse:collapse;font-size:.86rem;min-width:100%}
 th,td{padding:.45rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -74,6 +75,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <div class="wrap">
 <nav class="top"><a href="../">← 30 Quant Research Projects</a><span>Project 19 / 30</span></nav>
 <p class="eyebrow" style="margin-top:2rem">Working paper · Project 19</p>
@@ -88,7 +90,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <p>Regime-switching models (Hamilton 1989) are among the most cited tools in empirical finance. In practice they usually appear as a two-state Gaussian hidden Markov model (HMM) fitted to daily index returns. The fit always finds the same picture: a calm state with positive drift and low volatility, and a turbulent state with high volatility and a strongly negative drift. Practitioner papers (Kritzman, Page &amp; Turkington 2012; Nystrup et al. 2015–2018) and countless tutorials then switch exposure on the inferred state and report large gains.</p>
 <p>Every one of those backtests has to answer two questions that are easy to get wrong:</p>
 <ol>
-<li><strong>Which probability?</strong> The forward filter gives $P(s_t \mid r_1,\dots,r_t)$ and only uses the past. The forward–backward smoother gives $P(s_t \mid r_1,\dots,r_T)$ and uses the whole sample, including every return after $t$. The Viterbi path does the same. Most library examples return the smoothed or Viterbi path by default, so a backtest built on them uses the future without saying so.</li>
+<li><strong>Which probability?</strong> The forward filter gives <span class="math">P(s_t \mid r_1,\dots,r_t)</span> and only uses the past. The forward–backward smoother gives <span class="math">P(s_t \mid r_1,\dots,r_T)</span> and uses the whole sample, including every return after <span class="math">t</span>. The Viterbi path does the same. Most library examples return the smoothed or Viterbi path by default, so a backtest built on them uses the future without saying so.</li>
 <li><strong>Which parameters?</strong> A model fitted once on 1928–2026 knows, in 1935, how volatile the turbulent state will turn out to be and how long its spells last.</li>
 </ol>
 <p><strong>Research question.</strong> If an HMM regime-timing strategy is rebuilt so that it only uses what was knowable at each close, how much of its backtest value survives? Which source of look-ahead accounts for the gap? And is what remains anything more than volatility timing?</p>
@@ -162,31 +164,31 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <p>The daily closes are the same file as in project <a href="../03-moving-average-volatility/">03</a> (Yahoo Finance, pulled on 2026-11-18). I reuse them on purpose: the two projects ask the same kind of question ("what does this signal know beyond volatility?") about two different signals, and on identical data their answers can be compared directly (§5.4). The cash rate is the 13-week T-bill (^IRX) for the US indices from 1960. It is zero before 1960 and for the other markets (§8). An S&amp;P 500 total-return version adds Shiller's monthly dividend yield, lagged one month so that it stays real-time (<code>data/shiller_dividends.csv</code>, from the <code>datasets/s-and-p-500</code> repository; it ends in 2023-06 and is carried forward after that).</p>
 <p>Every stress window is covered: 1987, 2000–02, 2008, 2020 and 2022.</p>
 <h2>3. Design</h2>
-<p><strong>Model.</strong> A $K$-state HMM on daily log returns (in %), with $r_t \mid s_t=k \sim \mathcal N(\mu_k,\sigma_k^2)$ and a first-order Markov chain $A$. It is fitted by Baum–Welch EM, written from scratch with numba (<code>src/hmm.py</code>). It is tested against brute-force enumeration of every state path for the likelihood and the smoothed marginals, and it recovers known parameters from simulated data (<code>tests/test_core.py</code>). States are always sorted by variance, so state 0 is "calm" and state $K-1$ is "turbulent". That fixes the label-switching problem across refits. The main specification is $K=2$, the canonical one. $K=3$ is a robustness check. BIC prefers $K=4$ in every market (<code>results/bic.csv</code>), which already says that two Gaussian regimes are a stylisation.</p>
-<p><strong>Rule.</strong> Hold the index over day $t+1$ if the probability of the turbulent state is below 0.5, otherwise hold cash. Costs are 5 bp per one-way trade.</p>
+<p><strong>Model.</strong> A <span class="math">K</span>-state HMM on daily log returns (in %), with <span class="math">r_t \mid s_t=k \sim \mathcal N(\mu_k,\sigma_k^2)</span> and a first-order Markov chain <span class="math">A</span>. It is fitted by Baum–Welch EM, written from scratch with numba (<code>src/hmm.py</code>). It is tested against brute-force enumeration of every state path for the likelihood and the smoothed marginals, and it recovers known parameters from simulated data (<code>tests/test_core.py</code>). States are always sorted by variance, so state 0 is "calm" and state <span class="math">K-1</span> is "turbulent". That fixes the label-switching problem across refits. The main specification is <span class="math">K=2</span>, the canonical one. <span class="math">K=3</span> is a robustness check. BIC prefers <span class="math">K=4</span> in every market (<code>results/bic.csv</code>), which already says that two Gaussian regimes are a stylisation.</p>
+<p><strong>Rule.</strong> Hold the index over day <span class="math">t+1</span> if the probability of the turbulent state is below 0.5, otherwise hold cash. Costs are 5 bp per one-way trade.</p>
 <p><strong>The hindsight ladder.</strong> The same rule is run on five information sets, each one removing one source of look-ahead:</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
 <th>Rung</th>
-<th>Regime probability used for the position held over day $t+1$</th>
+<th>Regime probability used for the position held over day <span class="math">t+1</span></th>
 <th>Look-ahead it still has</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>R0</strong></td>
-<td>smoothed $P(s_{t+1}\mid r_{1..T})$, i.e. tomorrow's state applied to tomorrow's return</td>
+<td>smoothed <span class="math">P(s_{t+1}\mid r_{1..T})</span>, i.e. tomorrow's state applied to tomorrow's return</td>
 <td>state (including tomorrow's return) and parameters</td>
 </tr>
 <tr>
 <td><strong>R1</strong></td>
-<td>smoothed $P(s_{t}\mid r_{1..T})$ propagated one step, $\gamma_t A$</td>
-<td>state (returns after $t$) and parameters</td>
+<td>smoothed <span class="math">P(s_{t}\mid r_{1..T})</span> propagated one step, <span class="math">\gamma_t A</span></td>
+<td>state (returns after <span class="math">t</span>) and parameters</td>
 </tr>
 <tr>
 <td><strong>R2</strong></td>
-<td>filtered $P(s_{t}\mid r_{1..t})\,A$ with full-sample parameters</td>
+<td>filtered <span class="math">P(s_{t}\mid r_{1..t})\,A</span> with full-sample parameters</td>
 <td>parameters only</td>
 </tr>
 <tr>
@@ -202,12 +204,12 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </tbody>
 </table></div>
 <p>R0 is what a backtest computes when it multiplies a smoothed or Viterbi state series by the same day's return. R1 is the "careful" version that lags the signal by a day but still uses the smoother. Because Sharpe-ratio differences telescope, the five rungs split the textbook edge exactly into state look-ahead (R0→R1→R2), parameter look-ahead (R2→R3) and costs.</p>
-<p>Each real-time refit starts from the previous fit and from a fixed default start. Every 12th refit also tries 4 random starts, and the highest likelihood wins. A test changes every return after day $t$ and checks that nothing the real-time engine reports up to $t$ changes, including the parameters (<code>test_realtime_has_no_look_ahead</code>).</p>
+<p>Each real-time refit starts from the previous fit and from a fixed default start. Every 12th refit also tries 4 random starts, and the highest likelihood wins. A test changes every return after day <span class="math">t</span> and checks that nothing the real-time engine reports up to <span class="math">t</span> changes, including the parameters (<code>test_realtime_has_no_look_ahead</code>).</p>
 <p><strong>Baselines.</strong>
 * Buy &amp; hold.
-* <strong>Volatility placebo.</strong> It is invested iff today's RiskMetrics EWMA volatility ($\lambda=0.94$) is at or below the quantile of its trailing 5-year distribution that matches the fraction of those same 5 years the real-time HMM rule was invested. It has the same average exposure as the HMM rule, it is out in exactly the highest-volatility states, and it never sees the HMM's view of returns. This is the test of H2.
+* <strong>Volatility placebo.</strong> It is invested iff today's RiskMetrics EWMA volatility (<span class="math">\lambda=0.94</span>) is at or below the quantile of its trailing 5-year distribution that matches the fraction of those same 5 years the real-time HMM rule was invested. It has the same average exposure as the HMM rule, it is out in exactly the highest-volatility states, and it never sees the HMM's view of returns. This is the test of H2.
 * The 200-day moving average, from project <a href="../03-moving-average-volatility/">03</a>, as a reference.
-* Two HMM variants: a continuous weight $1-P(\text{turbulent})$, and a "mean rule" that is invested iff the model's predicted next-day mean is above the cash rate.</p>
+* Two HMM variants: a continuous weight <span class="math">1-P(\text{turbulent})</span>, and a "mean rule" that is invested iff the model's predicted next-day mean is above the cash rate.</p>
 <p><strong>Evaluation sample.</strong> Per market, from the first day on which every strategy is defined (6 years after the data start) to 2026-11-16. All strategies use the same dates.</p>
 <p><strong>Inference.</strong> Sharpe differences use the Ledoit–Wolf (2008) HAC test and a stationary block bootstrap (63-day mean blocks, 999 draws, all strategies resampled jointly). I apply Holm across the 10 markets for every comparison and a sign test for consistency. Predictive regressions use Newey–West errors with 42 lags.</p>
 <p><strong>Model world (H3).</strong> For each market, I simulate 40 histories of the same length from that market's full-sample fitted HMM and run the whole ladder on them. Real-time refits are annual in the simulations to keep the run time manageable. §7 shows that annual and monthly refits give the same answer on real data.</p>
@@ -474,7 +476,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <p><img alt="Beyond volatility" loading="lazy" src="figures/fig8_beyond_volatility.png" /></p>
 <p>Regressions of next-month outcomes on the real-time turbulence probability, controlling for log EWMA volatility (<code>results/regressions.csv</code>):</p>
 <ul>
-<li><strong>Next-month log realised volatility.</strong> The coefficient on $P(\text{turbulent})$ is positive in 10/10 markets, 0.10 to 0.25, and significant after Holm in <strong>9/10</strong> (not Ibovespa). Going from $P=0$ to $P=1$ means about 10–28% more volatility next month than EWMA predicts. The HMM probability reacts faster than EWMA after a burst, so the regime model is a better <em>risk</em> model than RiskMetrics.</li>
+<li><strong>Next-month log realised volatility.</strong> The coefficient on <span class="math">P(\text{turbulent})</span> is positive in 10/10 markets, 0.10 to 0.25, and significant after Holm in <strong>9/10</strong> (not Ibovespa). Going from <span class="math">P=0</span> to <span class="math">P=1</span> means about 10–28% more volatility next month than EWMA predicts. The HMM probability reacts faster than EWMA after a burst, so the regime model is a better <em>risk</em> model than RiskMetrics.</li>
 <li><strong>Next-month risk-adjusted return.</strong> No relation in 9/10 markets. The exception is the Hang Seng, where the coefficient is <em>positive</em> (higher turbulence probability, higher subsequent return) and significant after Holm. That is the opposite of what the regime story says.</li>
 </ul>
 <p>That is the same split project <a href="../03-moving-average-volatility/">03</a> found for the moving average: risk everywhere, returns almost nowhere. The difference is that the 200-day rule's information beyond volatility was worth +0.12 of Sharpe over the HMM here (median, 7/10 markets), while the HMM's information beyond volatility is not worth anything as a timing signal.</p>
@@ -607,7 +609,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 </tbody>
 </table></div>
 <ul>
-<li><strong>More states.</strong> With $K=3$, the rule only exits in the most extreme state. That cuts turnover from 12 to 5 trades a year, and the rule ties buy &amp; hold (median +0.01, 5/10). Hindsight is still worth +0.28 of Sharpe at R1, so the ladder's conclusion does not depend on $K$.</li>
+<li><strong>More states.</strong> With <span class="math">K=3</span>, the rule only exits in the most extreme state. That cuts turnover from 12 to 5 trades a year, and the rule ties buy &amp; hold (median +0.01, 5/10). Hindsight is still worth +0.28 of Sharpe at R1, so the ladder's conclusion does not depend on <span class="math">K</span>.</li>
 <li><strong>Refit frequency and window.</strong> Monthly, quarterly or annual refits and a rolling 10-year window all give the same answer (median −0.06 to −0.09).</li>
 <li><strong>Dividends.</strong> On the S&amp;P 500 total-return series the real-time rule still trails buy &amp; hold (−0.13, against −0.16 on the price index), and the hindsight rungs barely move (R1 +0.57 instead of +0.49). Dividends do not drive the result.</li>
 <li><strong>Costs.</strong> Even at zero cost the median real-time rule does not beat buy &amp; hold (−0.01, 4/10). At 10 bp it trails in 9/10.</li>
@@ -675,7 +677,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <ul>
 <li><strong>Price indices, not total returns</strong>, except for the S&amp;P 500 check in §7. In principle missing dividends favour timing, because cash days do not lose them. On the S&amp;P 500, adding them changes the real-time gap from −0.16 to −0.13, so the effect is small.</li>
 <li><strong>No local cash rate outside the US.</strong> The timing rules earn zero while out of the market instead of local T-bill rates. In high-rate markets (Brazil especially) that understates timing, but the real-time rule is out on only 3–40% of days, and the hindsight and placebo comparisons are unaffected because they share the same cash leg.</li>
-<li><strong>Gaussian emissions and $K=2$.</strong> BIC prefers $K=4$. Student-t emissions, time-varying transition probabilities (Diebold, Lee &amp; Weinbach 1994) or a GARCH inside each state are all richer models. None of them can remove the smoother's look-ahead, which is the main finding. They might change the "what is left" row, so it should be read as a statement about the canonical model.</li>
+<li><strong>Gaussian emissions and <span class="math">K=2</span>.</strong> BIC prefers <span class="math">K=4</span>. Student-t emissions, time-varying transition probabilities (Diebold, Lee &amp; Weinbach 1994) or a GARCH inside each state are all richer models. None of them can remove the smoother's look-ahead, which is the main finding. They might change the "what is left" row, so it should be read as a statement about the canonical model.</li>
 <li><strong>The volatility control is EWMA.</strong> A GARCH forecast (project 13) may absorb some of the HMM probability's extra risk information in §5.5.</li>
 <li><strong>Model world.</strong> 40 histories per market, with annual refits for speed. The comparison is between distributions, so a moderate number of paths is enough to place the real data. It is not enough to estimate tails of the simulated distribution precisely.</li>
 <li><strong>Daily frequency.</strong> Weekly or monthly regime models filter out more noise and flicker less. They would also be even later to detect a crash.</li>
@@ -688,7 +690,7 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 <li><strong>"The filter is late by construction" overstated the lag.</strong> The median lag is 2 trading days, which is fast. The finding is that those 2 days are the worst ones (§5.3), and the model world shows that a <em>true</em> HMM is just as late and still pays (§6). The headline now says that, and puts the failure where the evidence puts it: in the turbulent state's mean (§5.4).</li>
 <li><strong>The first attribution only said <em>which</em> rule was out.</strong> I replaced it with a split by mechanism (late exit, flicker, late return, false alarm). That is what showed that the late exit is the largest piece in every market. A plotting bug drew Brazil's negative flicker bar on top of its positive bar; negative pieces are now drawn to the left of zero.</li>
 <li><strong>A claim about dividends was wrong.</strong> The draft said that missing dividends must flatter timing. The S&amp;P 500 total-return run shows a small effect in the other direction (−0.13 vs −0.16). The text now reports the number instead of the presumption.</li>
-<li><strong>Numerical robustness.</strong> Some random starts for $K=3$ collapsed a state and crashed EM. Those starts are now discarded (the default and warm starts always run), and the smoother guards against underflow. The HMM is tested against brute-force path enumeration and against parameter recovery, and the real-time engine is tested for look-ahead by changing the future.</li>
+<li><strong>Numerical robustness.</strong> Some random starts for <span class="math">K=3</span> collapsed a state and crashed EM. Those starts are now discarded (the default and warm starts always run), and the smoother guards against underflow. The HMM is tested against brute-force path enumeration and against parameter recovery, and the real-time engine is tested for look-ahead by changing the future.</li>
 <li><strong>Units.</strong> A figure showed state means and volatilities multiplied by 100 twice. Fixed, and every number in the text was checked against the CSVs in <code>results/</code>.</li>
 <li><strong>Post-hoc analyses are labelled.</strong> The ladder, the placebo test and the model world were planned. The attribution and belief-vs-reality analyses came after the first results, to explain them. Their direction is the same in all 10 markets.</li>
 </ol>
@@ -701,6 +703,21 @@ a.row .s{color:var(--accent);background:var(--accent-soft);padding:.2rem .45rem;
 bash run_all.sh      # tests, all experiments, all figures (about 8 minutes on 4 cores)
 </code></pre>
 <p><code>src/hmm.py</code> is the HMM (EM, filter, smoother, Viterbi, simulation). <code>src/core.py</code> has the data, the real-time engine, strategies and statistics. <code>src/build.py</code> builds every daily series for one market. <code>src/run_experiments.py</code> writes every CSV in <code>results/</code>, and <code>src/figures.py</code> draws every figure. Real-time fits are cached in <code>results/cache/</code> (git-ignored); <code>run_all.sh</code> rebuilds them from scratch.</p>
+<h2>Appendix A. Derivations</h2>
+<p><em>The closed forms below are checked numerically in <a href="https://github.com/Racuden28/30-quant-research-projects/blob/main/derivation_checks/test_derivations.py"><code>derivation_checks/test_derivations.py</code></a> (tests <code>test_p19_*</code>).</em></p>
+<p><strong>Setting.</strong> A hidden chain <span class="math">s_t\in\{0,1\}</span> with transition matrix <span class="math">A</span>, and <span class="math">r_t\mid s_t=k\sim N(\mu_k,\sigma_k^2)</span> with density <span class="math">\phi_k</span>. State 1 is the turbulent one.</p>
+<p><strong>A.1 Filter.</strong> Bayes' rule and the Markov property give the forward recursion for <span class="math">\xi_t(k)=P(s_t=k\mid r_{1:t})</span>:</p>
+<div class="math display">\xi_t(k)=\frac{\phi_k(r_t)\sum_j\xi_{t-1}(j)A_{jk}}{\sum_l\phi_l(r_t)\sum_j\xi_{t-1}(j)A_{jl}} .</div>
+<p>The denominators are the one-step predictive densities, and their logs add up to the log-likelihood. <span class="math">\xi_t</span> is known at close <span class="math">t</span>.</p>
+<p><strong>A.2 Smoother.</strong> With <span class="math">\xi_{t+1\mid t}=\xi_tA</span>,</p>
+<div class="math display">P(s_t=k\mid r_{1:T})=\xi_t(k)\sum_jA_{kj}\,\frac{P(s_{t+1}=j\mid r_{1:T})}{\xi_{t+1\mid t}(j)} .</div>
+<p>The factor after <span class="math">\xi_t(k)</span> is built only from returns after <span class="math">t</span>. A strategy that trades on the smoothed probability is conditioned on the returns it is about to earn.</p>
+<p><strong>A.3 Where the bias comes from.</strong> Take rung R0, which uses <span class="math">\gamma_{t+1}=P(s_{t+1}=1\mid r_{1:T})</span> to earn <span class="math">r_{t+1}</span>. Its likelihood ratio is</p>
+<div class="math display">\ln\frac{\phi_1(r)}{\phi_0(r)}=\ln\frac{\sigma_0}{\sigma_1}+\frac{(r-\mu_0)^2}{2\sigma_0^2}-\frac{(r-\mu_1)^2}{2\sigma_1^2}.</div>
+<p>With <span class="math">\sigma_1&gt;\sigma_0</span> any large move raises the weight of the turbulent state, and with <span class="math">\mu_1&lt;\mu_0</span>, which every fit finds, a loss raises it more than a gain of the same size. The rule steps out <em>because</em> of the loss it avoids. So even if returns are unpredictable, <span class="math">E[r_{t+1}\mathbf 1\{\gamma_{t+1}&lt;\tfrac12\}]&gt;P(\gamma_{t+1}&lt;\tfrac12)\,E[r]</span>, and the variance of the days it keeps is too low as well. With a filtered probability the indicator is <span class="math">\mathcal F_t</span>-measurable, and iterated expectations restore equality whenever returns are unpredictable.</p>
+<p><strong>A.4 The ladder adds up.</strong> <span class="math">SR_{R0}-SR_{R3}=(SR_{R0}-SR_{R1})+(SR_{R1}-SR_{R2})+(SR_{R2}-SR_{R3})</span>. Consecutive rungs differ in one ingredient only, so each bracket prices one source of look-ahead.</p>
+<p><strong>A.5 EM.</strong> The expected complete-data log-likelihood separates into transitions and emissions. Maximising it gives <span class="math">\hat A_{jk}\propto\sum_tP(s_t=j,s_{t+1}=k\mid r_{1:T})</span> and probability-weighted means and variances. Jensen's inequality guarantees that the likelihood never falls. A regime lasts <span class="math">1/(1-A_{kk})</span> days on average.</p>
+<p><strong>Where it breaks.</strong> The likelihood has local maxima and is unbounded as a variance goes to zero, hence the random restarts and the check on variances. Two Gaussian states are a stylisation: BIC prefers four.</p>
 <h2>References</h2>
 <ul>
 <li>Hamilton, J. D. (1989). A new approach to the economic analysis of nonstationary time series and the business cycle. <em>Econometrica</em> 57(2).</li>
@@ -714,6 +731,8 @@ bash run_all.sh      # tests, all experiments, all figures (about 8 minutes on 4
 <li>Holm, S. (1979). A simple sequentially rejective multiple test procedure. <em>Scandinavian Journal of Statistics</em> 6(2).</li>
 </ul>
 <footer>Code, data and every number in this article: <a href="https://github.com/Racuden28/30-quant-research-projects/tree/main/19-hmm-regime-hindsight">19-hmm-regime-hindsight on GitHub</a>.</footer>
-</div>
+</div><script src="../assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll(".math").forEach(function(e){
+katex.render(e.textContent,e,{displayMode:e.classList.contains("display"),throwOnError:false})})</script>
 </body>
 </html>

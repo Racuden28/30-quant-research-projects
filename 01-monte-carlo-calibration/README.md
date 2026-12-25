@@ -248,6 +248,8 @@ For SPY the *count* of GBM breaches is only mildly too high (24 vs 19 expected).
 problem: breaches pile up in late 2008, March 2020 and 2022, while the band is visibly too wide through
 2012–2019. The GJR-GARCH-t band moves with the market.
 
+![USO bands](figures/fig4_bands_uso.png)
+
 ### 6.6 Tail tests
 
 1-week horizon; number of the seven assets on which each test rejects at 5%:
@@ -351,6 +353,7 @@ bash run_all.sh               # about 8 minutes on 4 cores
 which runs
 
 ```bash
+python -m pytest -q tests     # 13 unit tests: closed forms, score functions, no look-ahead
 python src/backtest.py        # -> results/forecasts.csv.gz, results/fitted_params.csv.gz
 python src/evaluate.py        # tests, confidence intervals, diagnostics -> results/*.csv
 python src/figures.py         # -> figures/*.png
@@ -370,9 +373,44 @@ Every number in this paper comes from the committed file.
 ├── src/evaluate.py                  coverage, Kupiec, Christoffersen, Berkowitz, CRPS, DM, bootstrap CIs
 ├── src/figures.py                   all figures
 ├── src/fetch_data.py                rebuilds the data file
+├── tests/test_core.py               simulators vs closed forms, scores vs known answers, no look-ahead
 ├── results/                         every number quoted above, as CSV
 └── figures/                         all charts
 ```
+
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p01_*`).*
+
+**Setting.** $r_{t+1}=\mu+\sigma_{t+1}z_{t+1}$ under the physical measure P, with $\mathcal F_t$ the information at close $t$. $F_t$ is a forecaster's distribution for the $h$-day log return $y$.
+
+**A.1 GBM in log returns.** From $dS=\mu S\,dt+\sigma S\,dW$, Itô's lemma on $\ln S$ gives $d\ln S=(\mu-\tfrac12\sigma^2)dt+\sigma dW$, so $y\sim N\big((\mu-\tfrac12\sigma^2)h,\ \sigma^2h\big)$. The code estimates the drift of $\ln S$ directly, so the Itô term is already inside the sample mean.
+
+**A.2 Why a static model can be right on average and wrong in every state.** Let the true return be $\sigma_t z$ with $z\sim N(0,1)$ and let a static model quote $\pm z_\alpha\bar\sigma$. Its coverage given the state is
+
+$$c(\sigma_t)=2\Phi\!\left(z_\alpha\,\bar\sigma/\sigma_t\right)-1,$$
+
+which is strictly decreasing in $\sigma_t$. The average of $c(\sigma_t)$ over calm and stressed weeks can sit near 90% while no single state does. Inverting the formula at GBM's measured coverage (96.9% in calm weeks, 78.4% in stressed ones) gives $\sigma_t/\bar\sigma\approx0.76$ and $1.33$: a modest swing in true volatility is enough to produce the whole gap.
+
+**A.3 Jumps cannot close the gap.** In Merton's model $y$ is a Poisson mixture of normals,
+
+$$f(r)=\sum_{k\ge0}\frac{e^{-\lambda}\lambda^k}{k!}\,\phi\!\left(r;\ \mu+k\mu_J,\ \sigma^2+k\sigma_J^2\right),\qquad \mathrm{Var}(r)=\sigma^2+\lambda(\mu_J^2+\sigma_J^2).$$
+
+The increments are i.i.d., so $F_t$ does not depend on $\mathcal F_t$ beyond the estimated parameters, and A.2 applies with a different shape in place of $\Phi$. Its excess kurtosis also dies as $1/h$ when returns are summed. Fat tails change the shape of the interval, not its response to the state.
+
+**A.4 GARCH mean-reverts, EWMA does not.** With symmetric shocks and $\rho=\alpha+\tfrac12\gamma+\beta<1$, iterated expectations give
+
+$$E[\sigma^2_{t+k}\mid\mathcal F_t]=\bar\sigma^2+\rho^{\,k-1}(\sigma^2_{t+1}-\bar\sigma^2),\qquad \bar\sigma^2=\omega/(1-\rho).$$
+
+RiskMetrics is the case $\rho=1$, $\omega=0$: today's variance is held flat over the horizon. After a calm spell the true variance is expected to rise, so EWMA bands are too narrow (85.3% in calm weeks); after a storm they are too wide (92.9%).
+
+**A.5 What the tests assume.** If $F_t$ is the true conditional law and continuous, $U=F_t(y)$ is uniform, because $P(U\le u)=P(y\le F_t^{-1}(u))=u$. Berkowitz tests $\Phi^{-1}(U)\sim N(0,1)$ i.i.d. The CRPS is proper because, for a true law $G$,
+
+$$E_G[\mathrm{CRPS}(F,y)]=\int (F-G)^2dx+\int G(1-G)\,dx,$$
+
+which is minimised only at $F=G$.
+
+**Where it breaks.** Symmetric shocks fail for equities, so the $\tfrac12\gamma$ term is an approximation. PIT values of overlapping forecasts are not independent, which is why the one-month tests use non-overlapping origins.
 
 ## References
 

@@ -378,6 +378,26 @@ matches the Gaussian break-even schedule.
 **Related projects.** [01](../01-monte-carlo-calibration/) (calibration of return simulators, same data),
 13 (GARCH forecasting), 23 (deflated Sharpe: another case where a naive statistic rewards the wrong behaviour).
 
+## Appendix A. Derivations
+
+*The closed forms below are checked numerically in [`derivation_checks/test_derivations.py`](../derivation_checks/test_derivations.py) (tests `test_p06_*`).*
+
+**Setting.** $L$ is the one-day loss with continuous distribution, $q$ its true 99% quantile, $\lambda$ the scale a bank reports, $p(\lambda)=P(L>\lambda q)$, and $N$ the exceptions in 250 days.
+
+**A.1 The break-even plus factor.** An honest bank with multiplier 3 is charged in proportion to $3q$. A bank that reports $\lambda q$ and receives plus factor $a$ is charged $\lambda(3+a)q$. The two are equal when
+
+$$a^*(\lambda)=3\left(\frac1\lambda-1\right).$$
+
+A plan to produce $\bar N$ exceptions a year fixes $\lambda$ through $250\,p(\lambda)=\bar N$, that is $\lambda=Q(1-\bar N/250)/Q(0.99)$ with $Q$ the loss quantile. For the Gaussian and $\bar N=10$: $\lambda=1.751/2.326=0.753$ and $a^*=0.99$. For a $t_3$: $\lambda=2.605/4.541=0.574$ and $a^*=2.23$.
+
+**A.2 Why fat tails break the table.** The slope of exceptions in $\lambda$ at the honest report is $-\partial\ln p/\partial\ln\lambda=q\,f(q)/(1-F(q))$. This is the local tail index at $q$. It grows like $q^2$ for a Gaussian (about 6.2 at 99%) and tends to $\nu$ for a Student-t. A lower index means that the same cut in reported VaR creates fewer extra exceptions, so the penalty needed to deter it is larger.
+
+**A.3 The rule against a consistent score.** The quantile score $s(v,L)=(\mathbf 1\{L>v\}-0.01)(L-v)$ has $\partial_vE[s]=0.01-P(L>v)$, which is zero only at $v=q$ and changes sign there. A bank paid on this score is honest by its own interest. The capital charge $\lambda(3+E[\text{plus}])$ has no such property: the cap on the plus factor gives $C(\lambda)\le4\lambda$, so $C(\lambda)\to0$ as $\lambda\to0$, and only a constraint from outside the formula (the red zone) stops the shading.
+
+**A.4 The exception tests.** Under correct coverage $N\sim\mathrm{Bin}(n,p)$ and Kupiec's statistic $-2\ln\left[(1-p)^{n-N}p^N/\big((1-\hat\pi)^{n-N}\hat\pi^N\big)\right]$ with $\hat\pi=N/n$ is asymptotically $\chi^2_1$. With $n=250$ and $p=0.01$ only 2.5 exceptions are expected, so the power against modest shading is low. That is the reason the incentive matters.
+
+**Where it breaks.** A.1 is a steady state with i.i.d. losses. With volatility clustering, exceptions arrive in bursts; the GARCH Monte Carlo in §3 shows that this changes the saving by less than one point.
+
 ## References
 
 * Acerbi, C. & Szekely, B. (2014). Backtesting Expected Shortfall. *Risk*, December.
