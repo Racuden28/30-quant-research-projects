@@ -20,7 +20,7 @@ universes: the 49 Fama–French industry portfolios from 1927 to September 2026 
 history) and 22 single-country equity ETFs from 2002 to November 2026 (tradable, one closing time).
 
 Three results. **(1) Convergence is not evidence.** 36 % of opened trades converge on real industry data and
-36 % in the placebo; for country ETFs, 36 % against 32 %. **(2) Most "cointegrated" pairs are false positives.**
+36 % in the placebo; for country ETFs, 36 % against 31 %. **(2) Most "cointegrated" pairs are false positives.**
 6.5 % of industry pairs pass Engle–Granger at 5 % against 5.2 % in the placebo, so about four in five discoveries
 are what chance alone delivers; for countries 10.4 % against 5.2 %. **(3) The profit depends on whether spreads
 really revert, and only one universe's do.** Industry spreads keep drifting apart after they diverge (industry
