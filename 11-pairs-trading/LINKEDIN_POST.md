@@ -16,7 +16,7 @@ I built a placebo market: the same assets, the same volatilities, fat tails and 
 
 What I found:
 
-🎲 Convergence proves nothing. 36% of trades converge on real industry data. In the placebo market, where nothing can revert: 36%. Country ETFs: 36% vs 32%.
+🎲 Convergence proves nothing. 36% of trades converge on real industry data. In the placebo market, where nothing can revert: 36%. Country ETFs: 36% vs 31%.
 
 🔍 Most "cointegrated" pairs are luck. 6.5% of industry pairs pass the Engle–Granger test at 5%; the placebo gives 5.2%. So roughly four in five discoveries are what chance alone produces.
 
